@@ -23,11 +23,24 @@ public class DotNetTests
         Assert.Equal("dotnet build -p:Version=1.2.3 -p:ContinuousIntegrationBuild=false -p:DebugType=embedded", DotNet.Build().Version("1.2.3").ContinuousIntegrationBuild(false).Property("DebugType", "embedded").ToString());
 
         Assert.Equal(
+            "dotnet build -p:FileVersion=1.2.3.4 -p:AssemblyVersion=1.0.0.0 -p:InformationalVersion=1.2.3+abc1234 \"-p:Copyright=Copyright (c) Me\" -p:Deterministic=true",
+            DotNet.Build()
+                .FileVersion("1.2.3.4")
+                .AssemblyVersion("1.0.0.0")
+                .InformationalVersion("1.2.3+abc1234")
+                .Copyright("Copyright (c) Me")
+                .Deterministic()
+                .ToString());
+
+        Assert.Equal(
             "dotnet test --solution App.slnx --configuration Debug --no-build --verbosity minimal",
             DotNet.Test().Solution("App.slnx").Configuration("Debug").NoBuild().Verbosity(DotNetVerbosity.Minimal).ToString());
 
         Assert.Equal("dotnet build --framework net10.0 --runtime linux-x64 --no-restore", DotNet.Build().Framework("net10.0").Runtime("linux-x64").NoRestore().ToString());
-        Assert.Equal("dotnet publish App.csproj --no-self-contained", DotNet.Publish("App.csproj").SelfContained(false).ToString());
+        Assert.Equal("dotnet build -p:Deterministic=false", DotNet.Build().Deterministic(false).ToString());
+        Assert.Equal("dotnet build --self-contained", DotNet.Build().SelfContained().ToString());
+        Assert.Equal("dotnet build --no-self-contained", DotNet.Build().SelfContained(false).ToString());
+        Assert.Equal("dotnet publish App.csproj --no-self-contained",DotNet.Publish("App.csproj").SelfContained(false).ToString());
         Assert.Equal("dotnet restore", DotNet.Restore().ToString());
         Assert.Equal("dotnet clean App.slnx", DotNet.Clean("App.slnx").ToString());
         Assert.Equal(

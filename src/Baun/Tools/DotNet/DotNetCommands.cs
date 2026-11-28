@@ -33,6 +33,13 @@ public sealed class DotNetBuildCommand : DotNetMSBuildCommand<DotNetBuildCommand
     /// </summary>
     public DotNetBuildCommand NoRestore() => Arguments("--no-restore");
 
+    /// <summary>
+    /// Adds <c>--self-contained</c> or <c>--no-self-contained</c>, whether to include the .NET runtime with the app.
+    /// </summary>
+    /// <param name="selfContained">Whether the app is self-contained.</param>
+    public DotNetBuildCommand SelfContained(bool selfContained = true) =>
+        Arguments(selfContained ? "--self-contained" : "--no-self-contained");
+
     /// <inheritdoc/>
     protected override DotNetBuildCommand With(ToolCommand command) => new(command);
 }

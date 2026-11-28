@@ -46,6 +46,37 @@ public abstract class DotNetMSBuildCommand<TSelf> : ToolCommand<TSelf>
     public TSelf Version(string version) => Property("Version", version);
 
     /// <summary>
+    /// Sets the file version of the assemblies with <c>-p:FileVersion=...</c>, such as <c>1.2.3.4</c>.
+    /// </summary>
+    /// <param name="fileVersion">The file version.</param>
+    public TSelf FileVersion(string fileVersion) => Property("FileVersion", fileVersion);
+
+    /// <summary>
+    /// Sets the version of the assemblies with <c>-p:AssemblyVersion=...</c>, such as <c>1.0.0.0</c>.
+    /// </summary>
+    /// <param name="assemblyVersion">The assembly version.</param>
+    public TSelf AssemblyVersion(string assemblyVersion) => Property("AssemblyVersion", assemblyVersion);
+
+    /// <summary>
+    /// Sets the informational version of the assemblies with <c>-p:InformationalVersion=...</c>, such as <c>1.2.3+abc1234</c>.
+    /// </summary>
+    /// <param name="informationalVersion">The informational version.</param>
+    public TSelf InformationalVersion(string informationalVersion) => Property("InformationalVersion", informationalVersion);
+
+    /// <summary>
+    /// Sets the copyright of the assemblies and packages with <c>-p:Copyright=...</c>.
+    /// </summary>
+    /// <param name="copyright">The copyright notice.</param>
+    public TSelf Copyright(string copyright) => Property("Copyright", copyright);
+
+    /// <summary>
+    /// Sets the MSBuild property <c>Deterministic</c>, so the compiler produces the same assemblies from the same inputs.
+    /// </summary>
+    /// <param name="deterministic">Whether the build is deterministic.</param>
+    public TSelf Deterministic(bool deterministic = true) =>
+        Property("Deterministic", deterministic ? "true" : "false");
+
+    /// <summary>
     /// Sets the MSBuild property <c>ContinuousIntegrationBuild</c>, which makes the build deterministic, such as for a release.
     /// </summary>
     /// <param name="continuousIntegrationBuild">Whether the build runs in continuous integration.</param>

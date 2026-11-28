@@ -25,17 +25,17 @@ await DotNet.NuGetPush(package)
 
 | Commands | Methods |
 | --- | --- |
-| All except `NuGetPush` | `Runtime`, `Property` (`-p:Name=Value`), `Version` (`-p:Version=...`), `ContinuousIntegrationBuild`, `Verbosity` |
+| All except `NuGetPush` | `Runtime`, `Property` (`-p:Name=Value`), `Version` (`-p:Version=...`), `FileVersion`, `AssemblyVersion`, `InformationalVersion`, `Copyright`, `Deterministic`, `ContinuousIntegrationBuild`, `Verbosity` |
 | All except `Restore` and `NuGetPush` | `Configuration` |
 | `Build`, `Test`, `Publish`, `Clean` | `Framework` |
 | `Build`, `Test`, `Pack`, `Publish` | `NoRestore` |
 | `Build`, `Pack`, `Publish`, `Clean` | `Output` |
 | `Test`, `Pack`, `Publish` | `NoBuild` |
 | `Test` | `Solution`, `Project` (with Microsoft.Testing.Platform) |
-| `Publish` | `SelfContained` (`--self-contained` or, with `false`, `--no-self-contained`) |
+| `Build`, `Publish` | `SelfContained` (`--self-contained` or, with `false`, `--no-self-contained`) |
 | `NuGetPush` | `ApiKey`, `Source`, `SkipDuplicate` |
 
-`Verbosity` takes a `DotNetVerbosity`: Quiet, Minimal, Normal, Detailed or Diagnostic. `ContinuousIntegrationBuild` sets `-p:ContinuousIntegrationBuild=true`, which makes a release build deterministic, or `false` with `ContinuousIntegrationBuild(false)`. `ApiKey` adds the key as a [secret](../../guides/tools/#secrets).
+`Verbosity` takes a `DotNetVerbosity`: Quiet, Minimal, Normal, Detailed or Diagnostic. `FileVersion`, `AssemblyVersion`, `InformationalVersion` and `Copyright` set the MSBuild property of the same name. `Deterministic` sets `-p:Deterministic=true` and `ContinuousIntegrationBuild` sets `-p:ContinuousIntegrationBuild=true`, which make a release build deterministic. With `false`, such as `Deterministic(false)`, they set the property to `false`. `ApiKey` adds the key as a [secret](../../guides/tools/#secrets).
 
 Each command only has the options that its `dotnet` command accepts, so `DotNet.Restore().Configuration("Release")` doesn't compile, since `dotnet restore` has no `--configuration`.
 
@@ -69,7 +69,7 @@ Step Pack() => _ => _
         .RunAsync());
 ```
 
-The tests then run against the same assemblies that are packed. With `NoBuild`, Pack doesn't compile, so properties that end up in the assemblies, such as `Version` and `ContinuousIntegrationBuild`, go on Compile. Pack still needs `Version` for the version of the packages.
+The tests then run against the same assemblies that are packed. With `NoBuild`, Pack doesn't compile, so properties that end up in the assemblies, such as `Version`, `FileVersion`, `AssemblyVersion`, `InformationalVersion`, `Copyright`, `Deterministic` and `ContinuousIntegrationBuild`, go on Compile. Pack still needs `Version` for the version of the packages.
 
 Like with `Tool.Command`, each method returns a new command. The general methods, such as `Arguments`, `Secret` and `AllowFailure`, work on typed commands too, for options without a method of their own (see [Running Tools](../../guides/tools/)).
 
