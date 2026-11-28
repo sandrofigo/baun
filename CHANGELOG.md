@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added `EnvironmentVariable` and `SecretEnvironmentVariable` to tool commands, which set an environment variable for the tool, or remove an inherited one with `null`. A secret value is written to the log as `***` in the output of the tool. They work on typed commands too.
 - Added `ContinuousIntegrationBuild` to the `DotNet` commands that run MSBuild, which sets `-p:ContinuousIntegrationBuild=true` for deterministic builds, such as for a release.
 - Added `FileVersion`, `AssemblyVersion`, `InformationalVersion`, `Copyright` and `Deterministic` to the `DotNet` commands that run MSBuild, which set the MSBuild properties of the same name.
 - Added `SelfContained` to the `DotNet` command `Build`, like on `Publish`.

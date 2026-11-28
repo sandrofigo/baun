@@ -242,6 +242,94 @@ public class ToolTests
         }
     }
 
+    [Fact]
+    public async Task Sets_environment_variables_for_the_tool()
+    {
+        const string Name = "BAUN_TEST_SET_4f2a";
+        AbsolutePath project = ToolBuild.WriteEchoProject(Name);
+
+        // Outside a build, messages go to the real console, where they would end up in the output of dotnet test.
+        using var backend = SerilogBackend.ForConsole(new TestConsole(), LogLevel.Debug);
+        using IDisposable scope = Log.Use(backend);
+
+        try
+        {
+            ToolResult result = await ToolBuild.Echo(project)
+                .EnvironmentVariable(Name, "first")
+                .EnvironmentVariable(Name, "second value")
+                .RunAsync(TestContext.Current.CancellationToken);
+
+            Assert.Contains(result.StandardOutput, line => line.Contains("[second value]"));
+        }
+        finally
+        {
+            project.Parent!.Delete();
+        }
+    }
+
+    [Fact]
+    public async Task Removes_an_inherited_environment_variable_set_to_null()
+    {
+        const string Name = "BAUN_TEST_REMOVE_4f2a";
+        AbsolutePath project = ToolBuild.WriteEchoProject(Name);
+
+        using var backend = SerilogBackend.ForConsole(new TestConsole(), LogLevel.Debug);
+        using IDisposable scope = Log.Use(backend);
+
+        Environment.SetEnvironmentVariable(Name, "inherited");
+
+        try
+        {
+            ToolResult inherited = await ToolBuild.Echo(project).RunAsync(TestContext.Current.CancellationToken);
+            ToolResult removed = await ToolBuild.Echo(project)
+                .EnvironmentVariable(Name, null)
+                .RunAsync(TestContext.Current.CancellationToken);
+
+            Assert.Contains(inherited.StandardOutput, line => line.Contains("[inherited]"));
+            Assert.Contains(removed.StandardOutput, line => line.Contains("[]"));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(Name, null);
+            project.Parent!.Delete();
+        }
+    }
+
+    [Fact]
+    public async Task Logs_secret_environment_variables_as_asterisks_in_the_output()
+    {
+        var build = new ToolBuild();
+
+        var result = await RunAsync(build, "SecretEnvironmentVariable");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains(build.Result!.StandardOutput, line => line.Contains($"[{ToolBuild.SecretValue}]"));
+        Assert.Contains("[***]", result.Output);
+        Assert.DoesNotContain(ToolBuild.SecretValue, result.Output);
+    }
+
+    [Fact]
+    public void Leaves_environment_variables_out_of_the_command_and_the_command_it_adds_to_unchanged()
+    {
+        ToolCommand command = Tool.Command("git").Arguments("status");
+
+        ToolCommand other = command.EnvironmentVariable("GIT_PAGER", "cat").SecretEnvironmentVariable("GH_TOKEN", "token");
+
+        Assert.NotSame(command, other);
+        Assert.Equal("git status", other.ToString());
+    }
+
+    [Fact]
+    public void Rejects_invalid_environment_variables()
+    {
+        ToolCommand command = Tool.Command("dotnet");
+
+        Assert.Throws<ArgumentException>(() => command.EnvironmentVariable("", "value"));
+        Assert.Throws<ArgumentException>(() => command.EnvironmentVariable("A=B", "value"));
+        Assert.Throws<ArgumentException>(() => command.SecretEnvironmentVariable("NAME", ""));
+        Assert.Throws<ArgumentException>(() => command.SecretEnvironmentVariable("=NAME", "value"));
+    }
+
     private static async Task<(int ExitCode, string Output)> RunAsync(IBaunBuild build, params string[] arguments)
     {
         var console = new TestConsole().Width(250);
@@ -276,6 +364,35 @@ internal sealed partial class ToolBuild
                 throw;
             }
         });
+
+    public Step SecretEnvironmentVariable() => _ => _
+        .Executes(async () =>
+        {
+            const string Name = "BAUN_TEST_SECRET_4f2a";
+            AbsolutePath project = WriteEchoProject(Name);
+
+            try
+            {
+                Result = await Echo(project).SecretEnvironmentVariable(Name, SecretValue).RunAsync();
+            }
+            finally
+            {
+                project.Parent!.Delete();
+            }
+        });
+
+    // MSBuild reads environment variables as properties, so the project writes the value of the variable in brackets.
+    public static AbsolutePath WriteEchoProject(string variable)
+    {
+        AbsolutePath directory = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
+        directory.CreateDirectory();
+        AbsolutePath project = directory / "echo.proj";
+        File.WriteAllText(project, $"""<Project><Target Name="Echo"><Message Text="[$({variable})]" Importance="high" /></Target></Project>""");
+        return project;
+    }
+
+    public static ToolCommand Echo(AbsolutePath project) =>
+        Tool.Command("dotnet").Arguments("msbuild", project, "-nologo", "-t:Echo");
 
     public Step Unknown() => _ => _
         .Executes(async () => Result = await Tool.RunAsync("dotnet", "no-such-command-for-baun"));

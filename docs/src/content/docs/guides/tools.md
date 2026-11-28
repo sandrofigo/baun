@@ -67,7 +67,21 @@ await Tool.Command("dotnet")
 // 14:03:52 INF › dotnet nuget push App.1.0.0.nupkg --api-key *** --source https://api.nuget.org/v3/index.json
 ```
 
-The result still has the output as the tool wrote it, including secrets.
+The result still has the output as the tool wrote it, including secrets. For a secret in an environment variable, use [`SecretEnvironmentVariable`](#environment-variables).
+
+## Environment Variables
+
+`EnvironmentVariable` sets an environment variable for the tool, on top of the variables it inherits from the build. Setting the same variable again replaces its value, and `null` removes a variable the tool would inherit. `SecretEnvironmentVariable` sets a secret, such as a token, that is written to the log as `***` in the output of the tool:
+
+```csharp
+await Tool.Command("gh")
+    .Arguments("release", "create", tag)
+    .EnvironmentVariable("GH_PROMPT_DISABLED", "1")
+    .SecretEnvironmentVariable("GH_TOKEN", GitHubToken)
+    .RunAsync();
+```
+
+Environment variables aren't written to the log with the command.
 
 ## Exit Codes
 

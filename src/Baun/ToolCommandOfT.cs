@@ -46,6 +46,12 @@ public abstract class ToolCommand<TSelf>
     /// <inheritdoc cref="ToolCommand.WorkingDirectory"/>
     public TSelf WorkingDirectory(AbsolutePath? directory) => With(Command.WorkingDirectory(directory));
 
+    /// <inheritdoc cref="ToolCommand.EnvironmentVariable"/>
+    public TSelf EnvironmentVariable(string name, string? value) => With(Command.EnvironmentVariable(name, value));
+
+    /// <inheritdoc cref="ToolCommand.SecretEnvironmentVariable"/>
+    public TSelf SecretEnvironmentVariable(string name, string value) => With(Command.SecretEnvironmentVariable(name, value));
+
     /// <inheritdoc cref="ToolCommand.Logger"/>
     public TSelf Logger(ToolLogger logger) => With(Command.Logger(logger));
 

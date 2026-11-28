@@ -24,19 +24,36 @@ public sealed class ToolCommand
 
     private readonly bool allowFailure;
 
+    private readonly ImmutableDictionary<string, ToolEnvironmentVariable> environment;
+
     internal ToolCommand(string fileName)
-        : this(fileName, [], null, ToolLogger.Default, allowFailure: false)
+        : this(
+            fileName,
+            [],
+            null,
+            ToolLogger.Default,
+            allowFailure: false,
+            // Names of environment variables are case-insensitive on Windows only.
+            ImmutableDictionary.Create<string, ToolEnvironmentVariable>(
+                OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal))
     {
         ArgumentException.ThrowIfNullOrEmpty(fileName);
     }
 
-    private ToolCommand(string fileName, ImmutableArray<ToolArgument> arguments, AbsolutePath? workingDirectory, ToolLogger logger, bool allowFailure)
+    private ToolCommand(
+        string fileName,
+        ImmutableArray<ToolArgument> arguments,
+        AbsolutePath? workingDirectory,
+        ToolLogger logger,
+        bool allowFailure,
+        ImmutableDictionary<string, ToolEnvironmentVariable> environment)
     {
         FileName = fileName;
         this.arguments = arguments;
         this.workingDirectory = workingDirectory;
         this.logger = logger;
         this.allowFailure = allowFailure;
+        this.environment = environment;
     }
 
     /// <summary>
@@ -66,7 +83,7 @@ public sealed class ToolCommand
             added.Add(new ToolArgument(argument, IsSecret: false));
         }
 
-        return new(FileName, this.arguments.AddRange(added), workingDirectory, logger, allowFailure);
+        return new(FileName, this.arguments.AddRange(added), workingDirectory, logger, allowFailure, environment);
     }
 
     /// <summary>
@@ -78,14 +95,14 @@ public sealed class ToolCommand
     {
         ArgumentException.ThrowIfNullOrEmpty(value);
 
-        return new(FileName, arguments.Add(new ToolArgument(value, IsSecret: true)), workingDirectory, logger, allowFailure);
+        return new(FileName, arguments.Add(new ToolArgument(value, IsSecret: true)), workingDirectory, logger, allowFailure, environment);
     }
 
     /// <summary>
     /// Returns a command that runs in <paramref name="directory"/>.
     /// </summary>
     /// <param name="directory">The directory to run the tool in, or <see langword="null"/> for the current one.</param>
-    public ToolCommand WorkingDirectory(AbsolutePath? directory) => new(FileName, arguments, directory, logger, allowFailure);
+    public ToolCommand WorkingDirectory(AbsolutePath? directory) => new(FileName, arguments, directory, logger, allowFailure, environment);
 
     /// <summary>
     /// Returns a command that writes the output of the tool with <paramref name="logger"/>.
@@ -95,15 +112,56 @@ public sealed class ToolCommand
     {
         ArgumentNullException.ThrowIfNull(logger);
 
-        return new(FileName, arguments, workingDirectory, logger, allowFailure);
+        return new(FileName, arguments, workingDirectory, logger, allowFailure, environment);
     }
+
+    /// <summary>
+    /// Returns a command that sets the environment variable <paramref name="name"/> for the tool, on top of the
+    /// variables it inherits. Setting a variable again replaces its value.
+    /// </summary>
+    /// <param name="name">The name of the variable.</param>
+    /// <param name="value">The value, or <see langword="null"/> to remove a variable the tool would inherit.</param>
+    public ToolCommand EnvironmentVariable(string name, string? value)
+    {
+        ThrowIfInvalidEnvironmentVariableName(name);
+
+        return WithEnvironmentVariable(name, new ToolEnvironmentVariable(value, IsSecret: false));
+    }
+
+    /// <summary>
+    /// Returns a command that sets the environment variable <paramref name="name"/> for the tool to the secret
+    /// <paramref name="value"/>, such as an API key. It's passed as it is, but logged as <c>***</c> in the output of
+    /// the tool. Setting a variable again replaces its value.
+    /// </summary>
+    /// <param name="name">The name of the variable.</param>
+    /// <param name="value">The secret.</param>
+    public ToolCommand SecretEnvironmentVariable(string name, string value)
+    {
+        ThrowIfInvalidEnvironmentVariableName(name);
+        ArgumentException.ThrowIfNullOrEmpty(value);
+
+        return WithEnvironmentVariable(name, new ToolEnvironmentVariable(value, IsSecret: true));
+    }
+
+    private static void ThrowIfInvalidEnvironmentVariableName(string name)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+
+        if (name.Contains('='))
+        {
+            throw new ArgumentException($"The name of an environment variable can't contain '=', but was {name}.", nameof(name));
+        }
+    }
+
+    private ToolCommand WithEnvironmentVariable(string name, ToolEnvironmentVariable variable) =>
+        new(FileName, arguments, workingDirectory, logger, allowFailure, environment.SetItem(name, variable));
 
     /// <summary>
     /// Returns a command whose <see cref="RunAsync"/> returns the result when the tool exits with a code other than 0,
     /// instead of throwing a <see cref="ToolException"/>. Use it for tools whose exit code is an answer, such as
     /// <c>git diff --quiet</c>, which exits with 1 when there are unstaged changes.
     /// </summary>
-    public ToolCommand AllowFailure() => new(FileName, arguments, workingDirectory, logger, allowFailure: true);
+    public ToolCommand AllowFailure() => new(FileName, arguments, workingDirectory, logger, allowFailure: true, environment);
 
     /// <summary>
     /// Runs the tool, and throws if it fails, unless the command was created with <see cref="AllowFailure"/>.
@@ -138,6 +196,18 @@ public sealed class ToolCommand
         foreach (ToolArgument argument in arguments)
         {
             startInfo.ArgumentList.Add(argument.Value);
+        }
+
+        foreach ((string name, ToolEnvironmentVariable variable) in environment)
+        {
+            if (variable.Value is null)
+            {
+                startInfo.Environment.Remove(name);
+            }
+            else
+            {
+                startInfo.Environment[name] = variable.Value;
+            }
         }
 
         Log.WriteCommand(ToString());
@@ -227,6 +297,14 @@ public sealed class ToolCommand
             }
         }
 
+        foreach (ToolEnvironmentVariable variable in environment.Values)
+        {
+            if (variable is { IsSecret: true, Value: { } value })
+            {
+                line = line.Replace(value, Mask, StringComparison.Ordinal);
+            }
+        }
+
         return line;
     }
 
@@ -240,4 +318,6 @@ public sealed class ToolCommand
     }
 
     private readonly record struct ToolArgument(string Value, bool IsSecret);
+
+    private readonly record struct ToolEnvironmentVariable(string? Value, bool IsSecret);
 }
