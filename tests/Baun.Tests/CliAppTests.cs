@@ -402,7 +402,7 @@ public sealed class CliAppTests : IDisposable
         var exitCode = await RunAsync("init", "--project", "--no-bootstrap");
 
         Assert.Equal(0, exitCode);
-        Assert.Contains($"warning: Couldn't add {Path.Combine("build", "_build.csproj")} to My.sln.", console.Output);
+        Assert.Contains($"Warning: Couldn't add {Path.Combine("build", "_build.csproj")} to My.sln.", console.Output);
         Assert.Contains($"Run dotnet sln My.sln add --in-root {Path.Combine("build", "_build.csproj")} to add it.", console.Output);
     }
 
@@ -663,7 +663,7 @@ public sealed class CliAppTests : IDisposable
         var exitCode = await RunAsync("init", "--single-file");
 
         Assert.Equal(0, exitCode);
-        Assert.Contains("warning: Couldn't mark Build.cs, build.sh as executable in git.", console.Output);
+        Assert.Contains("Warning: Couldn't mark Build.cs, build.sh as executable in git.", console.Output);
         Assert.Contains("Run git add --chmod=+x -- Build.cs build.sh before committing.", console.Output);
     }
 

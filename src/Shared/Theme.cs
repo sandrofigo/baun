@@ -38,10 +38,10 @@ internal static class Theme
         console.MarkupLine($"{Success(console.Check())} {markup}");
 
     public static void WriteError(this IAnsiConsole console, string markup) =>
-        console.MarkupLine($"{Error($"{console.Cross()} error:")} {markup}");
+        console.MarkupLine($"{Error($"{console.Cross()} Error:")} {markup}");
 
     public static void WriteWarning(this IAnsiConsole console, string markup) =>
-        console.MarkupLine($"{Warning("! warning:")} {markup}");
+        console.MarkupLine($"{Warning("! Warning:")} {markup}");
 
     /// <summary>
     /// The settings for writing exceptions, in the theme's colors.
