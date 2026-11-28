@@ -14,4 +14,20 @@ internal static class BaunSymbols
     public static bool IsInBaunNamespace(INamedTypeSymbol type) =>
         type.ContainingNamespace is { Name: "Baun", ContainingNamespace.IsGlobalNamespace: true }
         && type.ContainingAssembly?.Name == "Baun";
+
+    /// <summary>
+    /// Returns whether <paramref name="type"/> derives from <c>Baun.Enumeration&lt;TSelf, TValue&gt;</c>.
+    /// </summary>
+    public static bool IsEnumeration(ITypeSymbol type)
+    {
+        for (INamedTypeSymbol? current = type.BaseType; current is not null; current = current.BaseType)
+        {
+            if (current is { Name: "Enumeration", Arity: 2 } && IsInBaunNamespace(current))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

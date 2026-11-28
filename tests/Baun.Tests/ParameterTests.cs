@@ -168,6 +168,38 @@ public sealed class ParameterTests : IDisposable
         Assert.Equal(["cli"], build.Projects);
     }
 
+    [Fact]
+    public async Task Reads_enumerations_by_the_name_of_an_item_ignoring_case()
+    {
+        var (result, build) = await RunAsync(["--status", "block"], new() { ["STATUSES"] = "Allow,ALL" });
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Same(Status.Block, build.Status);
+        Assert.Equal([Status.Allow, Status.All], build.Statuses);
+    }
+
+    [Fact]
+    public async Task Reads_enumerations_from_the_parameters_file()
+    {
+        var (result, build) = await RunAsync([], json: """{ "Status": "Default", "Statuses": ["block"] }""");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Same(Status.Default, build.Status);
+        Assert.Equal([Status.Block], build.Statuses);
+    }
+
+    [Theory]
+    [InlineData(new[] { "--status", "blocked" }, "Parameter Status: \"blocked\" from option --status is not a valid Status. Valid values: Block, Allow, All, Default.")]
+    [InlineData(new[] { "--statuses", "allow", "--statuses", "nope" }, "Parameter Statuses: item 2 \"nope\" from option --statuses is not a valid Status. Valid values: Block, Allow, All, Default.")]
+    public async Task Fails_for_an_enumeration_value_that_is_not_the_name_of_an_item(string[] arguments, string error)
+    {
+        var (result, build) = await RunAsync(arguments);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Empty(build.Executed);
+        Assert.Contains(error, result.Output);
+    }
+
     [Theory]
     [InlineData(new[] { "--retries", "abc" }, "Parameter Retries: \"abc\" from option --retries is not a valid Int32.")]
     [InlineData(new[] { "--target", "x86" }, "Parameter Target: \"x86\" from option --target is not a valid Platform. Valid values: X64, Arm64.")]
@@ -448,7 +480,7 @@ public sealed class ParameterTests : IDisposable
         var parameters = ((IBaunBuild)new ParameterBuild()).GetParameters();
 
         Assert.Equal(
-            ["Configuration", "NuGetApiKey", "Verbose", "Retries", "Target", "Projects", "Platforms", "nuget-source", "Output", "Inputs", "Solution", "ProjectFiles", "Channel", "Timeout"],
+            ["Configuration", "NuGetApiKey", "Verbose", "Retries", "Target", "Projects", "Platforms", "nuget-source", "Output", "Inputs", "Solution", "ProjectFiles", "Channel", "Timeout", "Status", "Statuses"],
             parameters.Select(parameter => parameter.Name));
         Assert.Equal(typeof(Platform?), parameters[4].Type);
         Assert.Equal("Configuration to build", parameters[0].Description);
@@ -530,6 +562,12 @@ internal sealed partial class ParameterBuild
 
     [Parameter]
     public readonly int Timeout = 30;
+
+    [Parameter]
+    public Status? Status;
+
+    [Parameter]
+    public Status[] Statuses = [];
 
     public List<string> Executed { get; } = [];
 

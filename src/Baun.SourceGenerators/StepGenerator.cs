@@ -260,7 +260,7 @@ public sealed class StepGenerator : IIncrementalGenerator
             type = ((INamedTypeSymbol)type).TypeArguments[0];
         }
 
-        if (type.TypeKind == TypeKind.Enum)
+        if (type.TypeKind == TypeKind.Enum || BaunSymbols.IsEnumeration(type))
         {
             return true;
         }

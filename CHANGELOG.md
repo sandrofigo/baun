@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `CIProvider.Current`, the CI provider the build runs on as a `CIProviderType`, and `CIProvider.IsRunning`, whether the build runs on any CI provider.
 - Added `IsLocalBuild` and `IsCIBuild` to build classes, which the source generator adds unless the class already has a member with that name, like `RootDirectory`. They return whether the build runs locally or on a CI provider, based on `CIProvider.IsRunning`.
 - Added `AzurePipelines.IsRunning`, `GitLabCI.IsRunning` and `TeamCityBuild.IsRunning`, like `GitHubActions.IsRunning`.
+- Added `Enumeration<TSelf, TValue>`, a base class for enum-like types whose items map to a value of any type, such as `Status.Block` to `"blocked"`, with an implicit conversion to the value. Enumerations can be parameters, set by the name of an item.
 - Added `EnvironmentVariables`, which reads environment variables as text, booleans or numbers and treats an empty variable as not set.
 
 ### Changed

@@ -86,7 +86,7 @@ long? buildNumber = EnvironmentVariables.GetNumber("BUILD_NUMBER"); // null if n
 
 ## Types
 
-Parameters can be `string`, `bool`, `char`, any number type, an enum, `Guid`, `Uri`, `TimeSpan`, `AbsolutePath`, [`Solution`, `Project`](../../guides/solutions-and-projects/), a nullable of these, or an array of them. Enum values are case-insensitive.
+Parameters can be `string`, `bool`, `char`, any number type, an enum, an [enumeration](../../guides/enumerations/), `Guid`, `Uri`, `TimeSpan`, `AbsolutePath`, [`Solution`, `Project`](../../guides/solutions-and-projects/), a nullable of these, or an array of them. Enum values are case-insensitive. An enumeration is set by the name of an item, also case-insensitive, not by its value.
 
 A relative path for a path, solution or project parameter is relative to the root directory, so `--output artifacts` means the same from any folder. An empty value makes it null instead of the root directory. A solution or project parameter reads its file when it's set, so a missing or invalid file is reported before any step runs.
 

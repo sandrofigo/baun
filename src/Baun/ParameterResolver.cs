@@ -333,12 +333,22 @@ internal static class ParameterResolver
                 return ToAbsolutePath(value, item is not null) is { } path ? Project.Read(path) : null;
             }
 
+            // An enumeration is set by the name of an item, not by its value, which can be of any type.
+            if (Enumeration.TryGetNamedItems(underlying) is { } items)
+            {
+                return items.FirstOrDefault(entry => string.Equals(entry.Name, value.Trim(), StringComparison.OrdinalIgnoreCase)).Item
+                       ?? throw new FormatException($"No item is named {value}.");
+            }
+
             return TypeDescriptor.GetConverter(type).ConvertFromString(null, CultureInfo.InvariantCulture, value);
         }
         catch (Exception exception) when (exception is not BuildConfigurationException)
         {
             string position = item is null ? string.Empty : $"item {item} ";
-            string validValues = underlying.IsEnum ? $" Valid values: {string.Join(", ", Enum.GetNames(underlying))}." : string.Empty;
+            IEnumerable<string>? names = underlying.IsEnum
+                ? Enum.GetNames(underlying)
+                : Enumeration.TryGetNamedItems(underlying)?.Select(entry => entry.Name);
+            string validValues = names is null ? string.Empty : $" Valid values: {string.Join(", ", names)}.";
 
             // A missing or invalid solution or project file says why.
             string reason = underlying == typeof(Solution) || underlying == typeof(Project) ? $" {exception.Message}" : string.Empty;

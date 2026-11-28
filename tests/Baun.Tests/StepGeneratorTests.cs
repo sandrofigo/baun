@@ -435,6 +435,29 @@ public class StepGeneratorTests
         Assert.Empty(diagnostics);
     }
 
+    [Theory]
+    [InlineData("Status")]
+    [InlineData("Status?")]
+    [InlineData("Status[]")]
+    public void Accepts_parameters_of_an_enumeration_type(string type)
+    {
+        var (diagnostics, _) = RunGenerator($$"""
+            sealed class Status(string value) : Enumeration<Status, string>(value)
+            {
+                public static readonly Status Block = new("blocked");
+            }
+
+            partial class Build
+            {
+                [Parameter] {{type}} Value = default!;
+
+                Step Compile() => _ => _;
+            }
+            """);
+
+        Assert.Empty(diagnostics);
+    }
+
     [Fact]
     public void Warns_about_a_parameter_in_a_class_without_steps()
     {

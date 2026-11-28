@@ -43,6 +43,7 @@ export default defineConfig({
 						'guides/paths',
 						'guides/hooks',
 						'guides/parameters',
+						'guides/enumerations',
 						'guides/logging',
 						'guides/tools',
 						'guides/solutions-and-projects',
