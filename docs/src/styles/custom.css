@@ -246,6 +246,25 @@ html {
 	padding-block: 0.5625rem;
 }
 
+/* GitHub star count in the "View on GitHub" button, added by GitHubStars.astro */
+.baun-stars {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin-inline-start: 0.25rem;
+	padding: 0.125rem 0.5rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 999rem;
+	color: var(--sl-color-gray-2);
+	font-family: var(--sl-font-mono);
+	font-size: var(--sl-text-xs);
+	line-height: 1.5;
+}
+
+.baun-stars-icon {
+	color: var(--sl-color-text-accent);
+}
+
 /* Swap pages in one step when navigating, instead of briefly painting the new page before it is complete.
    No animation, so it looks like a normal page load without the flicker. */
 @view-transition {
