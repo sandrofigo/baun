@@ -1,6 +1,6 @@
 ---
 title: CI
-description: Detecting the CI provider, GitHub Actions, GitHub releases, changelogs and log groups.
+description: Detecting the CI provider, GitHub Actions outputs and step summaries, GitHub releases, changelogs and log groups.
 ---
 
 ## CI Provider
@@ -51,6 +51,46 @@ Step Pack() => _ => _
 ```csharp
 [Parameter("Tag to release")]
 string? Tag = GitHubActions.Tag;
+```
+
+### Outputs, Environment and Step Summary
+
+`GitHubActions.SetOutput(name, value)` sets an output of the step that runs the build, which later steps and jobs of the workflow can read. A value can have several lines:
+
+```csharp
+Step Pack() => _ => _
+    .Executes(() =>
+    {
+        GitHubActions.SetOutput("version", "1.2.3");
+    });
+```
+
+Give the step an `id` to read the output in the workflow:
+
+```yaml
+steps:
+  - id: build
+    run: ./build.sh Pack
+  - run: echo "Packed ${{ steps.build.outputs.version }}"
+```
+
+The other [workflow files](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#environment-files) work the same way:
+
+| Method | Writes to | Does |
+| --- | --- | --- |
+| `SetOutput(name, value)` | `GITHUB_OUTPUT` | Sets an output of the step |
+| `SetEnvironmentVariable(name, value)` | `GITHUB_ENV` | Sets an environment variable for the later steps of the job |
+| `AppendStepSummary(markdown)` | `GITHUB_STEP_SUMMARY` | Appends Markdown to the summary page of the run |
+
+`SetEnvironmentVariable` doesn't change the environment of the running build, only that of the later steps. The paths of the files are `GitHubActions.OutputFile`, `EnvironmentFile` and `StepSummary`.
+
+Outside GitHub Actions, the variables aren't set, so the methods throw an `InvalidOperationException` that names the missing variable. To run the step locally too, write only in GitHub Actions:
+
+```csharp
+if (GitHubActions.IsRunning)
+{
+    GitHubActions.AppendStepSummary("Packed version 1.2.3");
+}
 ```
 
 ## GitHub Releases

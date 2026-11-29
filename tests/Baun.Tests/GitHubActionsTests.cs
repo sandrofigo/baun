@@ -14,8 +14,10 @@ public sealed class GitHubActionsTests : IDisposable
     private static readonly string[] Variables =
     [
         "GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_REF_NAME", "GITHUB_REF_TYPE", "GITHUB_REF_PROTECTED", "GITHUB_REPOSITORY",
-        "GITHUB_RUN_ID", "RUNNER_DEBUG", "GITHUB_TOKEN",
+        "GITHUB_RUN_ID", "RUNNER_DEBUG", "GITHUB_TOKEN", "GITHUB_OUTPUT", "GITHUB_ENV", "GITHUB_STEP_SUMMARY",
     ];
+
+    private readonly AbsolutePath root = (AbsolutePath)Directory.CreateTempSubdirectory("baun-github-actions-tests-").FullName;
 
     private readonly Dictionary<string, string?> original = Variables.ToDictionary(name => name, System.Environment.GetEnvironmentVariable);
 
@@ -29,6 +31,8 @@ public sealed class GitHubActionsTests : IDisposable
 
     public void Dispose()
     {
+        root.Delete();
+
         foreach ((string name, string? value) in original)
         {
             System.Environment.SetEnvironmentVariable(name, value);
@@ -189,5 +193,67 @@ public sealed class GitHubActionsTests : IDisposable
         var release = new GitHubRelease { Tag = "v1.2.3" };
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => GitHubReleases.DeleteAsync(release, token: "token", TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void Sets_outputs()
+    {
+        AbsolutePath file = root / "output";
+        System.Environment.SetEnvironmentVariable("GITHUB_OUTPUT", file);
+
+        GitHubActions.SetOutput("version", "1.2.3");
+        GitHubActions.SetOutput("empty", "");
+
+        Assert.Equal(file, GitHubActions.OutputFile);
+        Assert.Equal("version=1.2.3\nempty=\n", file.ReadAllText());
+    }
+
+    [Fact]
+    public void Sets_a_multiline_output_with_a_delimiter()
+    {
+        AbsolutePath file = root / "output";
+        System.Environment.SetEnvironmentVariable("GITHUB_OUTPUT", file);
+
+        GitHubActions.SetOutput("notes", "- a\n- b");
+
+        string[] lines = file.ReadAllText().Split('\n');
+        Assert.StartsWith("notes<<ghadelimiter_", lines[0]);
+        string delimiter = lines[0]["notes<<".Length..];
+        Assert.Equal(["- a", "- b", delimiter, ""], lines[1..]);
+    }
+
+    [Fact]
+    public void Sets_environment_variables_and_the_summary()
+    {
+        System.Environment.SetEnvironmentVariable("GITHUB_ENV", root / "env");
+        System.Environment.SetEnvironmentVariable("GITHUB_STEP_SUMMARY", root / "summary");
+
+        GitHubActions.SetEnvironmentVariable("CONFIGURATION", "Release");
+        GitHubActions.AppendStepSummary("# Build");
+        GitHubActions.AppendStepSummary("Done");
+
+        Assert.Equal("CONFIGURATION=Release\n", (root / "env").ReadAllText());
+        Assert.Equal("# Build\nDone\n", (root / "summary").ReadAllText());
+    }
+
+    [Fact]
+    public void Writing_throws_outside_GitHub_Actions()
+    {
+        Assert.Contains("GITHUB_OUTPUT", Assert.Throws<InvalidOperationException>(() => GitHubActions.SetOutput("a", "b")).Message);
+        Assert.Contains("GITHUB_ENV", Assert.Throws<InvalidOperationException>(() => GitHubActions.SetEnvironmentVariable("a", "b")).Message);
+        Assert.Contains("GITHUB_STEP_SUMMARY", Assert.Throws<InvalidOperationException>(() => GitHubActions.AppendStepSummary("a")).Message);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("a=b")]
+    [InlineData("a\nb")]
+    [InlineData("a\rb")]
+    public void Setting_an_output_throws_for_an_invalid_name(string name)
+    {
+        System.Environment.SetEnvironmentVariable("GITHUB_OUTPUT", root / "output");
+
+        Assert.Throws<ArgumentException>(() => GitHubActions.SetOutput(name, "value"));
+        Assert.False((root / "output").FileExists);
     }
 }

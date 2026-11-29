@@ -189,6 +189,18 @@ public static class GitHubActions
     public static AbsolutePath? StepSummary => GetPath("GITHUB_STEP_SUMMARY");
 
     /// <summary>
+    /// Gets the path of the file on the runner that holds the outputs of the current step, from <c>GITHUB_OUTPUT</c>.
+    /// Use <see cref="SetOutput"/> to write to it.
+    /// </summary>
+    public static AbsolutePath? OutputFile => GetPath("GITHUB_OUTPUT");
+
+    /// <summary>
+    /// Gets the path of the file on the runner that sets environment variables for the later steps of the job, from
+    /// <c>GITHUB_ENV</c>. Use <see cref="SetEnvironmentVariable"/> to write to it.
+    /// </summary>
+    public static AbsolutePath? EnvironmentFile => GetPath("GITHUB_ENV");
+
+    /// <summary>
     /// Gets the number of days the logs and artifacts of the run are kept, from <c>GITHUB_RETENTION_DAYS</c>.
     /// </summary>
     public static long? RetentionDays => GetNumber("GITHUB_RETENTION_DAYS");
@@ -251,4 +263,67 @@ public static class GitHubActions
     /// with <c>env: GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}</c>.
     /// </remarks>
     public static string? Token => Get("GITHUB_TOKEN");
+
+    /// <summary>
+    /// Sets the output <paramref name="name"/> of the current step to <paramref name="value"/>, by appending it to
+    /// <see cref="OutputFile"/>. Later steps read it with <c>${{ steps.&lt;id&gt;.outputs.&lt;name&gt; }}</c>.
+    /// </summary>
+    /// <param name="name">The name of the output.</param>
+    /// <param name="value">The value, which can have several lines.</param>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is empty or has <c>=</c> or a line break.</exception>
+    /// <exception cref="InvalidOperationException"><c>GITHUB_OUTPUT</c> isn't set, such as outside GitHub Actions.</exception>
+    public static void SetOutput(string name, string value) => WriteKeyValue(OutputFile, "GITHUB_OUTPUT", name, value);
+
+    /// <summary>
+    /// Sets the environment variable <paramref name="name"/> to <paramref name="value"/> for the later steps of the job,
+    /// by appending it to <see cref="EnvironmentFile"/>. It doesn't change the environment of the running build.
+    /// </summary>
+    /// <param name="name">The name of the environment variable.</param>
+    /// <param name="value">The value, which can have several lines.</param>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is empty or has <c>=</c> or a line break.</exception>
+    /// <exception cref="InvalidOperationException"><c>GITHUB_ENV</c> isn't set, such as outside GitHub Actions.</exception>
+    public static void SetEnvironmentVariable(string name, string value) => WriteKeyValue(EnvironmentFile, "GITHUB_ENV", name, value);
+
+    /// <summary>
+    /// Appends <paramref name="markdown"/> and a line break to <see cref="StepSummary"/>, which is shown on the summary
+    /// page of the run.
+    /// </summary>
+    /// <param name="markdown">The Markdown to append.</param>
+    /// <exception cref="InvalidOperationException"><c>GITHUB_STEP_SUMMARY</c> isn't set, such as outside GitHub Actions.</exception>
+    public static void AppendStepSummary(string markdown)
+    {
+        ArgumentNullException.ThrowIfNull(markdown);
+        RequireFile(StepSummary, "GITHUB_STEP_SUMMARY").AppendAllText($"{markdown}\n");
+    }
+
+    private static void WriteKeyValue(AbsolutePath? file, string variable, string name, string value)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(value);
+
+        if (name.AsSpan().IndexOfAny('=', '\n', '\r') >= 0)
+        {
+            throw new ArgumentException($"The name '{name}' can't have '=' or a line break.", nameof(name));
+        }
+
+        AbsolutePath path = RequireFile(file, variable);
+
+        if (value.AsSpan().IndexOfAny('\n', '\r') < 0)
+        {
+            path.AppendAllText($"{name}={value}\n");
+            return;
+        }
+
+        string delimiter;
+        do
+        {
+            delimiter = $"ghadelimiter_{Guid.NewGuid():N}";
+        }
+        while (value.Contains(delimiter, StringComparison.Ordinal));
+
+        path.AppendAllText($"{name}<<{delimiter}\n{value}\n{delimiter}\n");
+    }
+
+    private static AbsolutePath RequireFile(AbsolutePath? file, string variable) =>
+        file ?? throw new InvalidOperationException($"{variable} isn't set. It's only set in a GitHub Actions workflow run.");
 }
