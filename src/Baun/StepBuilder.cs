@@ -42,6 +42,11 @@ public sealed class StepBuilder
     internal bool RunsAlways { get; private set; }
 
     /// <summary>
+    /// Gets whether the step is a group, which has no work of its own and only runs its dependencies.
+    /// </summary>
+    internal bool IsGroup => actions.Count == 0;
+
+    /// <summary>
     /// Declares a value this step needs, usually a parameter that isn't needed by every run, such as an API key.
     /// </summary>
     /// <remarks>
@@ -72,6 +77,14 @@ public sealed class StepBuilder
     /// <summary>
     /// Declares steps that must run before this step.
     /// </summary>
+    /// <remarks>
+    /// A step without <see cref="Executes(Action)"/> is a group that only runs its dependencies, for example to run the
+    /// whole pipeline with one name. A group doesn't print a header or add a row to the summary:
+    /// <code>
+    /// Step Ci() => _ => _
+    ///     .DependsOn(Compile, Test, Pack);
+    /// </code>
+    /// </remarks>
     /// <param name="steps">The steps this step depends on, for example <c>DependsOn(Clean, Restore)</c>.</param>
     /// <returns>This builder, to chain further calls.</returns>
     public StepBuilder DependsOn(params Func<Step>[] steps)

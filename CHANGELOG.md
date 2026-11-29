@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `Version` is available on all `DotNet` commands that run MSBuild, not only `Pack`, so a build can compile the assemblies with the version that `Pack --no-build` then packages.
+- A step without `Executes` is a group that only runs its dependencies: it doesn't print a header, start a log group, run step hooks or add a row to the summary unless it fails, and `--help` lists the steps it runs.
 - The build summary colors each whole row in the color of the step's status.
 - The build summary shows a step that would have run but didn't because of a failure as `Not run` in the warning color, so it stands out from steps skipped with `--skip` or a false condition.
 - The errors and warnings of `baun init` and of `baun` without a build start with `✗ Error:` and `! Warning:`, capitalized like the errors of invalid arguments.

@@ -10,7 +10,7 @@ import ProceedAfterFailure from "../../../assets/control-flow/proceed-after-fail
 import AlwaysRuns from "../../../assets/control-flow/always-runs.svg";
 import Skip from "../../../assets/control-flow/skip.svg";
 
-`DependsOn` makes a step run after the steps it needs. These builder calls control further when and in which order steps run:
+`DependsOn` makes a step run after the steps it needs, and a step with only `DependsOn` [groups steps](../../guides/concept/#grouping-steps). These builder calls control further when and in which order steps run:
 
 | Call | Effect |
 | --- | --- |

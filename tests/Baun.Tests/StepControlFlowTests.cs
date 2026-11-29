@@ -86,6 +86,65 @@ public class StepControlFlowTests
     }
 
     [Fact]
+    public async Task Runs_the_dependencies_of_a_group_without_a_header_hooks_or_summary_row()
+    {
+        var build = new GroupBuild();
+
+        var result = await RunAsync(build);
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal(["Compile", "Test"], build.Executed);
+        Assert.Equal(["Compile", "Test"], build.Started);
+        Assert.Equal(["Compile", "Test"], build.Completed);
+        Assert.Matches(@"Test\s+Succeeded", result.Output);
+        Assert.DoesNotContain("Ci", result.Output);
+    }
+
+    [Fact]
+    public async Task Doesnt_run_the_dependents_of_a_group_whose_dependency_failed()
+    {
+        var build = new GroupBuild { FailCompile = true };
+
+        var result = await RunAsync(build, "Release");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Empty(build.Executed);
+        Assert.Matches(@"Release\s+Not run", result.Output);
+        Assert.DoesNotMatch(@"Ci\s+Not run", result.Output);
+    }
+
+    [Fact]
+    public async Task Skips_a_group_whose_condition_is_false_without_a_summary_row()
+    {
+        var build = new GroupBuild { CiEnabled = false };
+
+        var result = await RunAsync(build, "Release");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal(["Compile", "Test", "Release"], build.Executed);
+        Assert.Contains("Skipping Ci because CiEnabled is false", result.Output);
+        Assert.DoesNotMatch(@"Ci\s+Skipped", result.Output);
+    }
+
+    [Fact]
+    public async Task Lists_a_group_that_failed_in_the_summary()
+    {
+        var result = await RunAsync(new GroupBuild(), "Throwing");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("Bad condition", result.Output);
+        Assert.Matches(@"Throwing\s+Failed", result.Output);
+    }
+
+    [Fact]
+    public async Task Lists_the_steps_of_a_group_in_the_help()
+    {
+        var result = await RunAsync(new GroupBuild(), "--help");
+
+        Assert.Contains("Runs when no step is named; Runs Compile, Test", result.Output);
+    }
+
+    [Fact]
     public async Task Doesnt_run_a_step_that_only_runs_after_another()
     {
         var build = new OrderBuild();
@@ -491,4 +550,57 @@ internal sealed partial class SkipRequirementBuild
     public Step Release() => _ => _
         .DependsOn(Publish)
         .Executes(() => Executed.Add(nameof(Release)));
+}
+
+[Entry(nameof(Ci))]
+internal sealed partial class GroupBuild : IOnStepStarted, IOnStepCompleted
+{
+    public List<string> Executed { get; } = [];
+
+    public List<string> Started { get; } = [];
+
+    public List<string> Completed { get; } = [];
+
+    public bool FailCompile { get; init; }
+
+    public bool CiEnabled { get; init; } = true;
+
+    public Step Compile() => _ => _
+        .Executes(() =>
+        {
+            if (FailCompile)
+            {
+                throw new InvalidOperationException("Compile failed");
+            }
+
+            Executed.Add(nameof(Compile));
+        });
+
+    public Step Test() => _ => _
+        .DependsOn(Compile)
+        .Executes(() => Executed.Add(nameof(Test)));
+
+    public Step Ci() => _ => _
+        .DependsOn(Compile, Test)
+        .OnlyWhen(() => CiEnabled);
+
+    public Step Release() => _ => _
+        .DependsOn(Ci)
+        .Executes(() => Executed.Add(nameof(Release)));
+
+    public Step Throwing() => _ => _
+        .DependsOn(Compile)
+        .OnlyWhen(() => throw new InvalidOperationException("Bad condition"));
+
+    public Task OnStepStartedAsync(string step)
+    {
+        Started.Add(step);
+        return Task.CompletedTask;
+    }
+
+    public Task OnStepCompletedAsync(string step)
+    {
+        Completed.Add(step);
+        return Task.CompletedTask;
+    }
 }

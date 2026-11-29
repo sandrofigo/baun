@@ -78,7 +78,8 @@ public class BuildRunnerTests
 
         Assert.Equal(0, result.ExitCode);
         Assert.Equal(["Clean", "Restore", "Compile", "Test", "Pack"], build.Executed);
-        Assert.Matches(@"All\s+Succeeded", result.Output);
+        Assert.Matches(@"Pack\s+Succeeded", result.Output);
+        Assert.DoesNotMatch(@"\bAll\b", result.Output);
     }
 
     [Fact]

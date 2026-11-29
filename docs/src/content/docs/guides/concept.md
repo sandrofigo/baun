@@ -44,6 +44,17 @@ A step is a delegate. Each step returns a lambda, and baun calls that lambda wit
 
 Because steps are members of a class, the build class is also the natural place for anything they share, such as settings or version numbers. Use regular fields and properties for these.
 
+## Grouping Steps
+
+A step without `Executes` is a group: it only runs its dependencies, so you can run several steps under one name:
+
+```csharp
+Step Ci() => _ => _
+    .DependsOn(Compile, Test, Pack);
+```
+
+`baun Ci` runs `Compile`, `Test` and `Pack`. A group has no work of its own, so it doesn't print a header, doesn't run the [step hooks](../../guides/hooks/) and gets no row in the summary unless it fails, for example when its condition throws. `baun --help` lists the steps a group runs. A group can be the entry step, and other steps can depend on it like on any other step.
+
 ## The Entry Step
 
 The `[Entry]` attribute on the build class names the step that runs when you don't name a step on the command line. Use nameof, so the compiler checks the name and renaming the step updates it. baun reads the command-line arguments itself and sets the process exit code when a step fails.

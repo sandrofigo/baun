@@ -161,7 +161,7 @@ internal sealed class BuildRunner(
         succeeded &= await TryRunHookAsync<IOnBuildCompleted>(hook => hook.OnBuildCompletedAsync());
 
         results.AddRange(plan.Skip(results.Count).Select(step => new StepResult(step.Name, StepStatus.NotRun, null)));
-        WriteSummary(results);
+        WriteSummary(results, plan);
 
         if (!succeeded)
         {
@@ -224,6 +224,13 @@ internal sealed class BuildRunner(
             if (!run)
             {
                 results.Add(new StepResult(step.Name, StepStatus.Skipped, null));
+                continue;
+            }
+
+            // A group has no work of its own, so it gets no log group and no step hooks, only its dependencies ran.
+            if (failure is null && step.Builder.IsGroup)
+            {
+                results.Add(new StepResult(step.Name, StepStatus.Succeeded, stopwatch.Elapsed));
                 continue;
             }
 
@@ -442,8 +449,13 @@ internal sealed class BuildRunner(
         return 0;
     }
 
-    private void WriteSummary(List<StepResult> results)
+    /// <summary>
+    /// Writes the results as a table. Groups only get a row when they failed, because they have no work of their own.
+    /// </summary>
+    private void WriteSummary(List<StepResult> results, List<ResolvedStep> plan)
     {
+        var groups = plan.Where(step => step.Builder.IsGroup).Select(step => step.Name).ToHashSet();
+
         Table table = new Table()
             .Border(TableBorder.Simple)
             .BorderStyle(Theme.FaintStyle)
@@ -451,7 +463,7 @@ internal sealed class BuildRunner(
             .AddColumn(new TableColumn(Theme.Faint("Status")))
             .AddColumn(new TableColumn(Theme.Faint("Duration")).RightAligned().PadRight(0));
 
-        foreach (StepResult result in results)
+        foreach (StepResult result in results.Where(result => result.Status is StepStatus.Failed || !groups.Contains(result.Name)))
         {
             Func<string, string> paint = result.Status switch
             {
@@ -593,6 +605,11 @@ internal sealed class BuildRunner(
             if (step.IsEntry)
             {
                 notes.Add("Runs when no step is named");
+            }
+
+            if (step.Builder.IsGroup && step.Dependencies.Count > 0)
+            {
+                notes.Add($"Runs {string.Join(", ", step.Dependencies.Select(dependency => dependency.Name))}");
             }
 
             if (step.Builder.Conditions.Count > 0)
