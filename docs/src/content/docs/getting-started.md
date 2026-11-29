@@ -37,3 +37,7 @@ description: Install the baun CLI, create a build and run it.
 4. Open `build/Build.cs` (or `Build.cs` in a single-file build) and replace the sample steps with your own work. Add a step by adding a method that returns a `Step`. The [Concept](../guides/concept/) section explains how steps work.
 
 5. Commit the build folder (or Build.cs) and the bootstrap scripts. On a CI server, run the same build with `./build.sh Test` or `./build.cmd Test`, or install the tool and run `baun Test`.
+
+## Docs for AI Agents
+
+To let an AI agent write your build, point it to [baun.dev/llms.txt](https://baun.dev/llms.txt). It lists every page of these docs as Markdown, and [llms-full.txt](https://baun.dev/llms-full.txt) holds all of them in one file. Each page is also available as Markdown by adding `.md` to its URL, such as [baun.dev/guides/concept.md](https://baun.dev/guides/concept.md).

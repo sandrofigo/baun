@@ -67,6 +67,8 @@ NUKE showed how well it works to treat a build as a regular C# program. However,
 - [CI](https://baun.dev/guides/ci/): CI providers, GitHub Actions, releases and changelogs
 - [baun CLI](https://baun.dev/reference/cli/): every command and option
 
+AI agents can read the docs as Markdown, starting at [baun.dev/llms.txt](https://baun.dev/llms.txt), or all at once from [baun.dev/llms-full.txt](https://baun.dev/llms-full.txt).
+
 ## Contributing
 
 If you'd like to help more people discover baun, consider giving it a ⭐. Pull requests for bug fixes or practical additions are welcome too.

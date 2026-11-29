@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { sidebar } from './src/sidebar.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -16,6 +17,8 @@ export default defineConfig({
 			head: [
 				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://baun.dev/og.png' } },
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://baun.dev/og.png' } },
+				// Points AI agents to the Markdown index of the docs (https://llmstxt.org).
+				{ tag: 'link', attrs: { rel: 'alternate', type: 'text/plain', title: 'llms.txt', href: '/llms.txt' } },
 			],
 			customCss: ['./src/styles/custom.css'],
 			// VS Code's themes color C# types, methods and keywords apart, which Starlight's default themes don't.
@@ -33,38 +36,7 @@ export default defineConfig({
 			editLink: {
 				baseUrl: 'https://github.com/sandrofigo/baun/edit/main/docs/',
 			},
-			sidebar: [
-				{ label: 'Getting Started', slug: 'getting-started' },
-				{
-					label: 'Guides',
-					items: [
-						'guides/concept',
-						'guides/control-flow',
-						'guides/assertions',
-						'guides/paths',
-						'guides/hooks',
-						'guides/parameters',
-						'guides/enumerations',
-						'guides/logging',
-						'guides/tools',
-						'guides/solutions-and-projects',
-						'guides/ci',
-						'guides/project-or-single-file',
-					],
-				},
-				{
-					label: 'Tools',
-					items: ['tools/dotnet', 'tools/git'],
-				},
-				{
-					label: 'Reference',
-					items: ['reference/cli', 'reference/diagnostics'],
-				},
-				{
-					label: 'Contributing',
-					items: ['contributing/development'],
-				},
-			],
+			sidebar,
 		}),
 	],
 });

@@ -1,0 +1,33 @@
+// The sidebar of the site. llms.txt uses it too, so it lists the pages in the same sections and order.
+export const sidebar = [
+	{ label: 'Getting Started', slug: 'getting-started' },
+	{
+		label: 'Guides',
+		items: [
+			'guides/concept',
+			'guides/control-flow',
+			'guides/assertions',
+			'guides/paths',
+			'guides/hooks',
+			'guides/parameters',
+			'guides/enumerations',
+			'guides/logging',
+			'guides/tools',
+			'guides/solutions-and-projects',
+			'guides/ci',
+			'guides/project-or-single-file',
+		],
+	},
+	{
+		label: 'Tools',
+		items: ['tools/dotnet', 'tools/git'],
+	},
+	{
+		label: 'Reference',
+		items: ['reference/cli', 'reference/diagnostics'],
+	},
+	{
+		label: 'Contributing',
+		items: ['contributing/development'],
+	},
+];

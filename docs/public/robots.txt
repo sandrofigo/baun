@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# AI agents: the docs are available as Markdown, starting at https://baun.dev/llms.txt
+# (all docs in one file: https://baun.dev/llms-full.txt).
+
+Sitemap: https://baun.dev/sitemap-index.xml
