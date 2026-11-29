@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Builds repeat their warnings and errors before the summary, so failures are easy to find in long logs. The warnings come first and the errors last, each with the step that wrote it. Identical messages of a step are repeated once, exceptions only with their type and message, and on CI they're written in a log group named Errors and Warnings.
 - Added `SetOutput`, `SetEnvironmentVariable` and `AppendStepSummary` to `GitHubActions`, which write to `GITHUB_OUTPUT`, `GITHUB_ENV` and `GITHUB_STEP_SUMMARY`, with values of several lines, and the paths `OutputFile` and `EnvironmentFile`. They throw an `InvalidOperationException` outside GitHub Actions.
 - Added `Assert` with `True`/`False`, `NotNull`/`Null`, `NotNullOrWhiteSpace`/`NullOrWhiteSpace` for text, `NotNullOrEmpty`/`NullOrEmpty` and `NotEmpty`/`Empty` for text and collections, `FileExists`/`FileDoesNotExist`, `DirectoryExists`/`DirectoryDoesNotExist` and `Fail`, which fail the step with a message and no stack trace. The default message names the checked expression. Empty means no characters or items, and `NotEmpty`/`Empty` are for values that can't be `null`.
 - Added the extension methods `IsNullOrWhiteSpace`, `IsNullOrEmpty` and `IsEmpty` on text, and `IsNullOrEmpty` and `IsEmpty` on collections, which return whether the check holds. Their counterparts `NotNullOrWhiteSpace`, `NotNullOrEmpty` and `NotEmpty` return the checked value and fail the step like the `Assert` checks of the same name.

@@ -35,6 +35,22 @@ Each method also takes an exception as its first argument, and writes it after t
 Log.Error(exception, "Upload of {File} failed", file);
 ```
 
+## Errors and Warnings at the End
+
+Before the summary, baun repeats every warning and error of the build in one list, so you can see what went wrong without searching a long log. The warnings come first and the errors last, each in the order they were written and with the step that wrote it in front. This includes the warnings and errors of tools, such as those of `dotnet build`. A message that a step wrote more than once is repeated once, an exception is repeated as its type and message without the stack trace, and messages outside a step, such as from [build hooks](../../guides/hooks/), are marked with `Build:`. Without warnings and errors, nothing is repeated.
+
+```text
+ Errors and Warnings
+────────────────────
+
+14:03:52 WRN Compile: Program.cs(3,1): warning CS0168: The variable 'e' is declared but never used
+14:03:55 WRN Test: Skipping 2 tests
+14:03:58 ERR Test: Step Test failed
+             InvalidOperationException: 2 tests failed
+```
+
+On CI, the warnings and errors are written in a log group of their own, named Errors and Warnings (see [Log Groups](../../guides/ci/#log-groups)).
+
 ## Verbosity
 
 A build writes messages of Debug and above, which includes the output of tools (see [Running Tools](../../guides/tools/)). Pass `--verbosity <level>` to change that, such as `--verbosity information` to hide Debug messages, or `--verbosity warning` to write only warnings and errors. The level is one of the six level names, in any case. Another value, such as a number, fails the build before any step runs.

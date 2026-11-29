@@ -98,7 +98,7 @@ baun Test
 
 Step names are case-insensitive, so `baun test` runs the Test step. Running baun without a step name runs the entry step. Name several steps to run them together, such as `baun Test Pack`: each step runs once, after the steps it depends on. An unknown step fails the build and lists the available steps. The tool looks for a Build.cs file or a build project in the current folder and its build subfolder, and runs it. You don't need to remember whether a repository uses a single-file or a project build, and CI scripts stay short.
 
-baun uses [Spectre.Console](https://spectreconsole.net) for its output. Each step starts with a heading, log messages start with their time and level (see [Logging](../../guides/logging/)), failures show the exception, and the build ends with a summary table of every step's status and duration.
+baun uses [Spectre.Console](https://spectreconsole.net) for its output. Each step starts with a heading, log messages start with their time and level (see [Logging](../../guides/logging/)), failures show the exception, the warnings and errors are repeated before the end, errors last (see [Errors and Warnings at the End](../../guides/logging/#errors-and-warnings-at-the-end)), and the build ends with a summary table of every step's status and duration.
 
 ## Options
 

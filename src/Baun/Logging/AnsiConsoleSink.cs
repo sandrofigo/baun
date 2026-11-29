@@ -26,17 +26,32 @@ internal sealed class AnsiConsoleSink(IAnsiConsole console) : ILogEventSink
 
     private readonly Lock gate = new();
 
-    public void Emit(LogEvent logEvent)
+    public void Emit(LogEvent logEvent) => Write(logEvent, fullException: true);
+
+    /// <summary>
+    /// Writes <paramref name="logEvent"/> followed by its exception: the whole exception with its stack trace, or, when
+    /// <paramref name="fullException"/> is <see langword="false"/>, only its type and message, indented like the message.
+    /// </summary>
+    /// <param name="logEvent">The message to write.</param>
+    /// <param name="fullException">Whether to write the whole exception or only its type and message.</param>
+    /// <param name="source">Where the message comes from, such as the step, written with a colon before the message.</param>
+    public void Write(LogEvent logEvent, bool fullException, string? source = null)
     {
         string timestamp = logEvent.Timestamp.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-        string line = $"{Theme.Faint(timestamp)} {Level(logEvent.Level)} {RenderMessage(logEvent)}";
+        string prefix = source is null ? string.Empty : $"{Theme.Faint($"{source}:")} ";
+        string line = $"{Theme.Faint(timestamp)} {Level(logEvent.Level)} {prefix}{RenderMessage(logEvent)}";
+
+        if (!fullException && logEvent.Exception is { } summarized)
+        {
+            line += "\n" + Theme.Error($"{summarized.GetType().Name}: {summarized.Message}");
+        }
 
         lock (gate)
         {
             console.Write(new Unwrapped(new Markup(line.ReplaceLineEndings("\n" + Indent))));
             console.WriteLine();
 
-            if (logEvent.Exception is { } exception)
+            if (fullException && logEvent.Exception is { } exception)
             {
                 console.WriteException(exception, Theme.ExceptionSettings(ExceptionFormats.ShortenPaths));
             }

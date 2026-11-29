@@ -235,7 +235,7 @@ Step Release() => _ => _
 
 ## Log Groups
 
-On a CI provider that supports log groups, baun writes each step in a collapsible group named after the step. The summary and the error of a failing step are written outside the groups, so they stay visible. baun detects the CI provider, which is also `CIProvider.Current`, from its environment variables:
+On a CI provider that supports log groups, baun writes each step in a collapsible group named after the step. The summary and the error of a failing step are written outside the groups, so they stay visible. Before the summary, the [warnings and errors](../../guides/logging/#errors-and-warnings-at-the-end) of all steps are repeated in a group named Errors and Warnings. baun detects the CI provider, which is also `CIProvider.Current`, from its environment variables:
 
 | CI provider | Detected by | Check |
 | --- | --- | --- |

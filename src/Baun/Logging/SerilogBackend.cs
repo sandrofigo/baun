@@ -12,12 +12,23 @@ internal sealed class SerilogBackend(ILogger logger) : ILogBackend, IDisposable
     /// Creates a backend that writes messages of <paramref name="minimumLevel"/> and above to <paramref name="console"/>.
     /// Dispose it to flush the logger.
     /// </summary>
-    public static SerilogBackend ForConsole(Spectre.Console.IAnsiConsole console, LogLevel minimumLevel) =>
-        new(new LoggerConfiguration()
+    /// <param name="console">The console to write to.</param>
+    /// <param name="minimumLevel">The lowest level that is written.</param>
+    /// <param name="recap">Collects the warnings and errors that are written, if set.</param>
+    public static SerilogBackend ForConsole(Spectre.Console.IAnsiConsole console, LogLevel minimumLevel, LogRecap? recap = null)
+    {
+        LoggerConfiguration configuration = new LoggerConfiguration()
             .MinimumLevel.Is(ToSerilog(minimumLevel))
             .Destructure.AsScalar<CommandLine>()
-            .WriteTo.Sink(new AnsiConsoleSink(console))
-            .CreateLogger());
+            .WriteTo.Sink(new AnsiConsoleSink(console));
+
+        if (recap is not null)
+        {
+            configuration = configuration.WriteTo.Sink(recap, LogEventLevel.Warning);
+        }
+
+        return new SerilogBackend(configuration.CreateLogger());
+    }
 
     public bool IsEnabled(LogLevel level) => logger.IsEnabled(ToSerilog(level));
 

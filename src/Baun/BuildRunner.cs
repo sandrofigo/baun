@@ -4,6 +4,7 @@ using System.Reflection;
 using Baun.CI;
 using Baun.Logging;
 using Baun.Plan;
+using Serilog.Events;
 using Spectre.Console;
 
 namespace Baun;
@@ -49,6 +50,11 @@ internal sealed class BuildRunner(
     private const string OptionPrefix = "baun-";
 
     /// <summary>
+    /// The warnings and errors of the current run, which are repeated before the summary.
+    /// </summary>
+    private LogRecap recap = new();
+
+    /// <summary>
     /// Runs the build.
     /// </summary>
     /// <param name="arguments">The command-line arguments, without the program name.</param>
@@ -76,7 +82,8 @@ internal sealed class BuildRunner(
             verbosityError = exception;
         }
 
-        using SerilogBackend backend = SerilogBackend.ForConsole(console, verbosity);
+        recap = new LogRecap();
+        using SerilogBackend backend = SerilogBackend.ForConsole(console, verbosity, recap);
         using IDisposable logScope = Log.Use(backend);
 
         return await RunAsync(arguments, sources, verbosityError);
@@ -161,6 +168,7 @@ internal sealed class BuildRunner(
         succeeded &= await TryRunHookAsync<IOnBuildCompleted>(hook => hook.OnBuildCompletedAsync());
 
         results.AddRange(plan.Skip(results.Count).Select(step => new StepResult(step.Name, StepStatus.NotRun, null)));
+        WriteRecap();
         WriteSummary(results, plan);
 
         if (!succeeded)
@@ -195,6 +203,9 @@ internal sealed class BuildRunner(
 
         foreach (ResolvedStep step in plan)
         {
+            // The warnings and errors of the step, its conditions and its step hooks are repeated under its name.
+            recap.Current = step.Name;
+
             if (skipped.Contains(step))
             {
                 results.Add(new StepResult(step.Name, StepStatus.Skipped, null));
@@ -259,6 +270,7 @@ internal sealed class BuildRunner(
             }
         }
 
+        recap.Current = null;
         return !failed;
     }
 
@@ -447,6 +459,39 @@ internal sealed class BuildRunner(
             ? $"Opened the plan in the browser {Theme.Faint(path)}"
             : $"Open {Theme.Accent(path)} in a browser to see the plan");
         return 0;
+    }
+
+    /// <summary>
+    /// The name of the log group of the warnings and errors before the summary.
+    /// </summary>
+    private const string RecapTitle = "Errors and Warnings";
+
+    /// <summary>
+    /// Writes the warnings and errors of the build again, in a log group of their own, so they can be found without
+    /// searching the output. The warnings come first and the errors last, each with the step it was written in.
+    /// Exceptions are written as their type and message only. Writes nothing when there were none.
+    /// </summary>
+    private void WriteRecap()
+    {
+        if (recap.IsEmpty)
+        {
+            return;
+        }
+
+        var sink = new AnsiConsoleSink(console);
+
+        using (LogGroups.Begin(
+                   console,
+                   provider,
+                   RecapTitle,
+                   $" {RecapTitle}\n{Theme.Faint(console.Underline($" {RecapTitle}"))}",
+                   padFallback: true))
+        {
+            foreach ((string? step, LogEvent logEvent) in recap.GetEntries())
+            {
+                sink.Write(logEvent, fullException: false, step ?? "Build");
+            }
+        }
     }
 
     /// <summary>
