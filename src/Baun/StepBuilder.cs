@@ -47,7 +47,7 @@ public sealed class StepBuilder
     internal bool IsGroup => actions.Count == 0;
 
     /// <summary>
-    /// Declares a value this step needs, usually a parameter that isn't needed by every run, such as an API key.
+    /// Declares a value this step needs, usually a parameter that only some steps use, such as an API key.
     /// </summary>
     /// <remarks>
     /// baun checks the requirements of every step it is going to run, including dependencies, after it sets the
