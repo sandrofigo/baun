@@ -7,13 +7,8 @@ partial class Build
     /// </summary>
     async Task<string> GetVersionAsync()
     {
-        string tag = await Git.GetCurrentTagAsync()
-            ?? throw new InvalidOperationException("This step only runs on a commit with a release tag, such as v1.2.3.");
-
-        if (!Regex.IsMatch(tag, @"^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$"))
-        {
-            throw new InvalidOperationException($"The tag '{tag}' is not a version such as v1.2.3 or v1.2.3-preview.1.");
-        }
+        string tag = Assert.NotNull(await Git.GetCurrentTagAsync(), "This step only runs on a commit with a release tag, such as v1.2.3.");
+        Assert.True(Regex.IsMatch(tag, @"^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$"), $"The tag '{tag}' is not a version such as v1.2.3 or v1.2.3-preview.1.");
 
         return tag[1..];
     }

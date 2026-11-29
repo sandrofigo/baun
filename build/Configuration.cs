@@ -1,5 +1,5 @@
-enum Configuration
+sealed class Configuration(string value) : Enumeration<Configuration, string>(value)
 {
-    Debug,
-    Release,
+    public static readonly Configuration Debug = new("Debug");
+    public static readonly Configuration Release = new("Release");
 }

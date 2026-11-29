@@ -29,35 +29,12 @@ partial class Build
 
             DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-            if (release.Date is not { } date)
-            {
-                throw new InvalidOperationException($"The section [{version}] in {Changelog.DefaultFileName} has no date. Add today's date: ## [{version}] - {today:yyyy-MM-dd}");
-            }
-
-            if (date != today)
-            {
-                throw new InvalidOperationException($"The section [{version}] in {Changelog.DefaultFileName} is dated {date:yyyy-MM-dd}, but the release is made today ({today:yyyy-MM-dd}, UTC). Update the date and tag again.");
-            }
-
-            if (release.IsYanked)
-            {
-                throw new InvalidOperationException($"The section [{version}] in {Changelog.DefaultFileName} is marked as [YANKED].");
-            }
-
-            if (changelog.LatestRelease?.Version != version)
-            {
-                throw new InvalidOperationException($"The section [{version}] isn't the latest release in {Changelog.DefaultFileName}. It must come right after [Unreleased].");
-            }
-
-            if (release.Link is null)
-            {
-                throw new InvalidOperationException($"{Changelog.DefaultFileName} has no comparison link for [{version}]. Add one at the end of the file, for example: [{version}]: https://github.com/sandrofigo/baun/compare/vPREVIOUS...v{version}");
-            }
-
-            if (release.Notes.Length == 0)
-            {
-                throw new InvalidOperationException($"The section [{version}] in {Changelog.DefaultFileName} has no entries.");
-            }
+            DateOnly date = Assert.NotNull(release.Date, $"The section [{version}] in {Changelog.DefaultFileName} has no date. Add today's date: ## [{version}] - {today:yyyy-MM-dd}");
+            Assert.True(date == today, $"The section [{version}] in {Changelog.DefaultFileName} is dated {date:yyyy-MM-dd}, but the release is made today ({today:yyyy-MM-dd}, UTC). Update the date and tag again.");
+            Assert.False(release.IsYanked, $"The section [{version}] in {Changelog.DefaultFileName} is marked as [YANKED].");
+            Assert.True(changelog.LatestRelease?.Version == version, $"The section [{version}] isn't the latest release in {Changelog.DefaultFileName}. It must come right after [Unreleased].");
+            Assert.NotNull(release.Link, $"{Changelog.DefaultFileName} has no comparison link for [{version}]. Add one at the end of the file, for example: [{version}]: https://github.com/sandrofigo/baun/compare/vPREVIOUS...v{version}");
+            Assert.NotEmpty(release.Notes, $"The section [{version}] in {Changelog.DefaultFileName} has no entries.");
 
             Log.Information("{File} is valid and has a section for {Version}, dated today", Changelog.DefaultFileName, version);
         });
@@ -72,7 +49,7 @@ partial class Build
                 Log.Information("Deleted {ArtifactsDirectory}", ArtifactsDirectory);
             }
 
-            await DotNet.Clean(Solution).Configuration(Configuration.ToString()).RunAsync();
+            await DotNet.Clean(Solution).Configuration(Configuration).RunAsync();
         });
 
     Step Restore() => _ => _
@@ -85,7 +62,7 @@ partial class Build
         .DependsOn(Restore)
         .Executes(async () =>
         {
-            DotNetBuildCommand build = DotNet.Build(Solution).Configuration(Configuration.ToString()).NoRestore();
+            DotNetBuildCommand build = DotNet.Build(Solution).Configuration(Configuration).NoRestore();
 
             if (await Git.GetCurrentTagAsync() is not null)
             {
@@ -99,14 +76,14 @@ partial class Build
         .DependsOn(Compile)
         .Executes(async () =>
         {
-            await DotNet.Test().Solution(Solution).Configuration(Configuration.ToString()).NoBuild().RunAsync();
+            await DotNet.Test().Solution(Solution).Configuration(Configuration).NoBuild().RunAsync();
         });
 
     Step Pack() => _ => _
         .DependsOn(ValidateChangelog, Clean, Compile, Test)
         .Executes(async () =>
         {
-            DotNetPackCommand pack = DotNet.Pack(Solution).Configuration(Configuration.ToString()).Output(ArtifactsDirectory).NoBuild();
+            DotNetPackCommand pack = DotNet.Pack(Solution).Configuration(Configuration).Output(ArtifactsDirectory).NoBuild();
 
             if (await Git.GetCurrentTagAsync() is not null)
             {
@@ -121,12 +98,7 @@ partial class Build
         .Executes(async () =>
         {
             string apiKey = NuGetApiKey!;
-            IReadOnlyList<AbsolutePath> packages = ArtifactsDirectory.GlobFiles("*.nupkg");
-
-            if (packages.Count == 0)
-            {
-                throw new InvalidOperationException($"{ArtifactsDirectory} has no packages to push. Run Pack first.");
-            }
+            IReadOnlyList<AbsolutePath> packages = Assert.NotEmpty(ArtifactsDirectory.GlobFiles("*.nupkg"), $"{ArtifactsDirectory} has no packages to push. Run Pack first.");
 
             foreach (AbsolutePath package in packages)
             {
@@ -156,7 +128,7 @@ partial class Build
 
             if (GitHubActions.StepSummary is { } summary)
             {
-                await File.AppendAllTextAsync(summary, $"## [{release.Name}]({release.Url})\n\n{notes}\n");
+                summary.AppendAllText($"## [{release.Name}]({release.Url})\n\n{notes}\n");
             }
         });
 

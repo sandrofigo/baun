@@ -81,7 +81,7 @@ Step Notify() => _ => _
 
 ## Failures
 
-By default, the first step that fails stops the build, and the remaining steps are skipped. To fail a step on purpose, such as when a file is missing, use [assertions](../../guides/assertions/).
+By default, the first step that fails stops the build, and the summary shows the remaining steps as `Not run`, apart from steps skipped with `--skip` or a false condition. To fail a step on purpose, such as when a file is missing, use [assertions](../../guides/assertions/).
 
 With `ProceedAfterFailure`, the build goes on when the step fails. Steps that depend on it, directly or through other steps, are skipped, but the others run. The build still fails at the end:
 

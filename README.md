@@ -59,7 +59,9 @@ NUKE showed how well it works to treat a build as a regular C# program. However,
 - [Concept](https://baun.dev/guides/concept/): steps, dependencies and the entry step
 - [Control Flow](https://baun.dev/guides/control-flow/): conditions, ordering, triggers, failure handling and skipping steps
 - [Assertions](https://baun.dev/guides/assertions/): check values in steps, inline on text and collections too, and fail a step on purpose
+- [Paths](https://baun.dev/guides/paths/): build paths with `/`, find files, read and write text and JSON, and zip
 - [Parameters](https://baun.dev/guides/parameters/): set values from the command line, environment variables or `parameters.json`
+- [Enumerations](https://baun.dev/guides/enumerations/): enum-like types whose items map to a value of any type, usable as parameters
 - [Running Tools](https://baun.dev/guides/tools/): run command-line tools from steps
 - [dotnet](https://baun.dev/tools/dotnet/) and [git](https://baun.dev/tools/git/): typed commands for the .NET CLI and git
 - [CI](https://baun.dev/guides/ci/): CI providers, GitHub Actions, releases and changelogs
