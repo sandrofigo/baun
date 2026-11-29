@@ -12,7 +12,7 @@ namespace Baun;
 /// Like any failure, it stops the build unless the step has <see cref="StepBuilder.ProceedAfterFailure"/>. Every check
 /// takes an optional message that replaces the default one, which names the checked expression or path:
 /// <code>
-/// Assert.NotEmpty(Version);
+/// Assert.NotNullOrWhiteSpace(Version);
 /// AbsolutePath package = Assert.FileExists(OutputDirectory / "Baun.nupkg");
 /// Assert.True(IsCIBuild, "Releases only run in CI");
 /// </code>
@@ -139,47 +139,16 @@ public static class Assert
     /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
     /// <returns><paramref name="value"/>.</returns>
     /// <exception cref="AssertionException"><paramref name="value"/> is <see langword="null"/>, empty or only white space.</exception>
-    public static string NotEmpty(
+    public static string NotNullOrWhiteSpace(
         [NotNull] string? value,
         string? message = null,
         [CallerArgumentExpression(nameof(value))] string expression = "")
     {
-        if (value is null)
-        {
-            Fail(message ?? $"Assertion failed: {expression} is null");
-        }
+        NotNullOrEmpty(value, message, expression);
 
         if (string.IsNullOrWhiteSpace(value))
         {
-            Fail(message ?? $"Assertion failed: {expression} is empty");
-        }
-
-        return value;
-    }
-
-    /// <summary>
-    /// Fails the step if <paramref name="value"/> is <see langword="null"/> or has no items.
-    /// </summary>
-    /// <typeparam name="TCollection">The type of the collection.</typeparam>
-    /// <param name="value">The collection that must have items.</param>
-    /// <param name="message">The message to fail with instead of the default one.</param>
-    /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
-    /// <returns><paramref name="value"/>.</returns>
-    /// <exception cref="AssertionException"><paramref name="value"/> is <see langword="null"/> or has no items.</exception>
-    public static TCollection NotEmpty<TCollection>(
-        [NotNull] TCollection? value,
-        string? message = null,
-        [CallerArgumentExpression(nameof(value))] string expression = "")
-        where TCollection : IEnumerable
-    {
-        if (value is null)
-        {
-            Fail(message ?? $"Assertion failed: {expression} is null");
-        }
-
-        if (!HasItems(value))
-        {
-            Fail(message ?? $"Assertion failed: {expression} is empty");
+            Fail(message ?? $"Assertion failed: {expression} is white space");
         }
 
         return value;
@@ -193,30 +162,184 @@ public static class Assert
     /// <param name="message">The message to fail with instead of the default one.</param>
     /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
     /// <exception cref="AssertionException"><paramref name="value"/> has content.</exception>
-    public static void Empty(
+    public static void NullOrWhiteSpace(
         string? value,
         string? message = null,
         [CallerArgumentExpression(nameof(value))] string expression = "")
     {
         if (!string.IsNullOrWhiteSpace(value))
         {
+            Fail(message ?? $"Assertion failed: {expression} is not null, empty or white space");
+        }
+    }
+
+    /// <summary>
+    /// Fails the step if <paramref name="value"/> is <see langword="null"/> or empty.
+    /// </summary>
+    /// <param name="value">The text that must not be empty.</param>
+    /// <param name="message">The message to fail with instead of the default one.</param>
+    /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
+    /// <returns><paramref name="value"/>.</returns>
+    /// <exception cref="AssertionException"><paramref name="value"/> is <see langword="null"/> or empty.</exception>
+    public static string NotNullOrEmpty(
+        [NotNull] string? value,
+        string? message = null,
+        [CallerArgumentExpression(nameof(value))] string expression = "")
+    {
+        NotNull(value, message, expression);
+        return NotEmpty(value, message, expression);
+    }
+
+    /// <summary>
+    /// Fails the step if <paramref name="value"/> isn't <see langword="null"/> or empty.
+    /// </summary>
+    /// <param name="value">The text that must be <see langword="null"/> or empty.</param>
+    /// <param name="message">The message to fail with instead of the default one.</param>
+    /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
+    /// <exception cref="AssertionException"><paramref name="value"/> isn't <see langword="null"/> or empty.</exception>
+    public static void NullOrEmpty(
+        string? value,
+        string? message = null,
+        [CallerArgumentExpression(nameof(value))] string expression = "")
+    {
+        if (!string.IsNullOrEmpty(value))
+        {
+            Fail(message ?? $"Assertion failed: {expression} is not null or empty");
+        }
+    }
+
+    /// <summary>
+    /// Fails the step if <paramref name="value"/> is empty. Use <see cref="NotNullOrEmpty(string?, string?, string)"/>
+    /// for text that can be <see langword="null"/>; here <see langword="null"/> fails the step too.
+    /// </summary>
+    /// <param name="value">The text that must not be empty.</param>
+    /// <param name="message">The message to fail with instead of the default one.</param>
+    /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
+    /// <returns><paramref name="value"/>.</returns>
+    /// <exception cref="AssertionException"><paramref name="value"/> is empty or <see langword="null"/>.</exception>
+    public static string NotEmpty(
+        [NotNull] string value,
+        string? message = null,
+        [CallerArgumentExpression(nameof(value))] string expression = "")
+    {
+        NotNull(value, message, expression);
+
+        if (value.Length == 0)
+        {
+            Fail(message ?? $"Assertion failed: {expression} is empty");
+        }
+
+        return value;
+    }
+
+    /// <summary>
+    /// Fails the step if <paramref name="value"/> isn't empty. Use <see cref="NullOrEmpty(string?, string?, string)"/>
+    /// for text that can be <see langword="null"/>; here <see langword="null"/> fails the step.
+    /// </summary>
+    /// <param name="value">The text that must be empty.</param>
+    /// <param name="message">The message to fail with instead of the default one.</param>
+    /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
+    /// <exception cref="AssertionException"><paramref name="value"/> isn't empty or is <see langword="null"/>.</exception>
+    public static void Empty(
+        [NotNull] string value,
+        string? message = null,
+        [CallerArgumentExpression(nameof(value))] string expression = "")
+    {
+        NotNull(value, message, expression);
+
+        if (value.Length > 0)
+        {
             Fail(message ?? $"Assertion failed: {expression} is not empty");
         }
     }
 
     /// <summary>
-    /// Fails the step if <paramref name="value"/> has items. A <see langword="null"/> collection counts as empty.
+    /// Fails the step if <paramref name="value"/> is <see langword="null"/> or has no items.
     /// </summary>
-    /// <param name="value">The collection that must have no items.</param>
+    /// <typeparam name="TCollection">The type of the collection.</typeparam>
+    /// <param name="value">The collection that must have items.</param>
+    /// <param name="message">The message to fail with instead of the default one.</param>
+    /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
+    /// <returns><paramref name="value"/>.</returns>
+    /// <exception cref="AssertionException"><paramref name="value"/> is <see langword="null"/> or has no items.</exception>
+    public static TCollection NotNullOrEmpty<TCollection>(
+        [NotNull] TCollection? value,
+        string? message = null,
+        [CallerArgumentExpression(nameof(value))] string expression = "")
+        where TCollection : IEnumerable
+    {
+        if (value is null)
+        {
+            Fail(message ?? $"Assertion failed: {expression} is null");
+        }
+
+        return NotEmpty(value, message, expression);
+    }
+
+    /// <summary>
+    /// Fails the step if <paramref name="value"/> has items.
+    /// </summary>
+    /// <param name="value">The collection that must be <see langword="null"/> or have no items.</param>
     /// <param name="message">The message to fail with instead of the default one.</param>
     /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
     /// <exception cref="AssertionException"><paramref name="value"/> has items.</exception>
-    public static void Empty(
+    public static void NullOrEmpty(
         IEnumerable? value,
         string? message = null,
         [CallerArgumentExpression(nameof(value))] string expression = "")
     {
-        if (value is not null && HasItems(value))
+        if (value is not null && CollectionExtensions.HasItems(value))
+        {
+            Fail(message ?? $"Assertion failed: {expression} is not null or empty");
+        }
+    }
+
+    /// <summary>
+    /// Fails the step if <paramref name="value"/> has no items. Use
+    /// <see cref="NotNullOrEmpty{TCollection}(TCollection, string?, string)"/> for a collection that can be
+    /// <see langword="null"/>; here <see langword="null"/> fails the step too.
+    /// </summary>
+    /// <typeparam name="TCollection">The type of the collection.</typeparam>
+    /// <param name="value">The collection that must have items.</param>
+    /// <param name="message">The message to fail with instead of the default one.</param>
+    /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
+    /// <returns><paramref name="value"/>.</returns>
+    /// <exception cref="AssertionException"><paramref name="value"/> has no items or is <see langword="null"/>.</exception>
+    public static TCollection NotEmpty<TCollection>(
+        [NotNull] TCollection value,
+        string? message = null,
+        [CallerArgumentExpression(nameof(value))] string expression = "")
+        where TCollection : IEnumerable
+    {
+        if (value is null)
+        {
+            Fail(message ?? $"Assertion failed: {expression} is null");
+        }
+
+        if (!CollectionExtensions.HasItems(value))
+        {
+            Fail(message ?? $"Assertion failed: {expression} is empty");
+        }
+
+        return value;
+    }
+
+    /// <summary>
+    /// Fails the step if <paramref name="value"/> has items. Use <see cref="NullOrEmpty(IEnumerable?, string?, string)"/>
+    /// for a collection that can be <see langword="null"/>; here <see langword="null"/> fails the step.
+    /// </summary>
+    /// <param name="value">The collection that must have no items.</param>
+    /// <param name="message">The message to fail with instead of the default one.</param>
+    /// <param name="expression">The expression of <paramref name="value"/>, filled in by the compiler.</param>
+    /// <exception cref="AssertionException"><paramref name="value"/> has items or is <see langword="null"/>.</exception>
+    public static void Empty(
+        [NotNull] IEnumerable value,
+        string? message = null,
+        [CallerArgumentExpression(nameof(value))] string expression = "")
+    {
+        NotNull(value, message, expression);
+
+        if (CollectionExtensions.HasItems(value))
         {
             Fail(message ?? $"Assertion failed: {expression} is not empty");
         }
@@ -288,27 +411,5 @@ public static class Assert
         }
 
         return path;
-    }
-
-    /// <summary>
-    /// Returns whether <paramref name="collection"/> has at least one item, without going through all of them.
-    /// </summary>
-    private static bool HasItems(IEnumerable collection)
-    {
-        if (collection is ICollection { Count: var count })
-        {
-            return count > 0;
-        }
-
-        IEnumerator enumerator = collection.GetEnumerator();
-
-        try
-        {
-            return enumerator.MoveNext();
-        }
-        finally
-        {
-            (enumerator as IDisposable)?.Dispose();
-        }
     }
 }

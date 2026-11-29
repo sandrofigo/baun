@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added `Assert` with `True`/`False`, `NotNull`/`Null`, `NotEmpty`/`Empty` for text and collections, `FileExists`/`FileDoesNotExist`, `DirectoryExists`/`DirectoryDoesNotExist` and `Fail`, which fail the step with a message and no stack trace. The default message names the checked expression.
+- Added `Assert` with `True`/`False`, `NotNull`/`Null`, `NotNullOrWhiteSpace`/`NullOrWhiteSpace` for text, `NotNullOrEmpty`/`NullOrEmpty` and `NotEmpty`/`Empty` for text and collections, `FileExists`/`FileDoesNotExist`, `DirectoryExists`/`DirectoryDoesNotExist` and `Fail`, which fail the step with a message and no stack trace. The default message names the checked expression. Empty means no characters or items, and `NotEmpty`/`Empty` are for values that can't be `null`.
+- Added the extension methods `IsNullOrWhiteSpace`, `IsNullOrEmpty` and `IsEmpty` on text, and `IsNullOrEmpty` and `IsEmpty` on collections, which return whether the check holds. Their counterparts `NotNullOrWhiteSpace`, `NotNullOrEmpty` and `NotEmpty` return the checked value and fail the step like the `Assert` checks of the same name.
 - Added `EnvironmentVariable` and `SecretEnvironmentVariable` to tool commands, which set an environment variable for the tool, or remove an inherited one with `null`. A secret value is written to the log as `***` in the output of the tool. They work on typed commands too.
 - Added `ContinuousIntegrationBuild` to the `DotNet` commands that run MSBuild, which sets `-p:ContinuousIntegrationBuild=true` for deterministic builds, such as for a release.
 - Added `FileVersion`, `AssemblyVersion`, `InformationalVersion`, `Copyright` and `Deterministic` to the `DotNet` commands that run MSBuild, which set the MSBuild properties of the same name.

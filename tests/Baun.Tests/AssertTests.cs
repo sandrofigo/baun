@@ -66,39 +66,95 @@ public class AssertTests
     [Theory]
     [InlineData(null, "Assertion failed: value is null")]
     [InlineData("", "Assertion failed: value is empty")]
-    [InlineData("  ", "Assertion failed: value is empty")]
-    public void NotEmpty_fails_on_text_without_content(string? value, string message)
+    [InlineData("  ", "Assertion failed: value is white space")]
+    public void NotNullOrWhiteSpace_fails_on_text_without_content(string? value, string message)
     {
-        Assert.Equal(message, Assert.Throws<AssertionException>(() => Check.NotEmpty(value)).Message);
-        Check.Empty(value);
+        Assert.Equal(message, Assert.Throws<AssertionException>(() => Check.NotNullOrWhiteSpace(value)).Message);
+        Check.NullOrWhiteSpace(value);
     }
 
     [Fact]
-    public void NotEmpty_returns_text_with_content_and_Empty_fails_on_it()
+    public void NotNullOrWhiteSpace_returns_text_with_content_and_NullOrWhiteSpace_fails_on_it()
     {
-        string version = "1.0.0";
+        string? version = "1.0.0";
 
-        Assert.Equal("1.0.0", Check.NotEmpty(version));
-        Assert.Equal("Assertion failed: version is not empty", Assert.Throws<AssertionException>(() => Check.Empty(version)).Message);
+        string checkedVersion = Check.NotNullOrWhiteSpace(version);
+
+        Assert.Equal("1.0.0", checkedVersion);
+        Assert.Equal(
+            "Assertion failed: version is not null, empty or white space",
+            Assert.Throws<AssertionException>(() => Check.NullOrWhiteSpace(version)).Message);
+    }
+
+    [Theory]
+    [InlineData(null, "Assertion failed: value is null")]
+    [InlineData("", "Assertion failed: value is empty")]
+    public void NotNullOrEmpty_fails_on_null_or_empty_text(string? value, string message)
+    {
+        Assert.Equal(message, Assert.Throws<AssertionException>(() => Check.NotNullOrEmpty(value)).Message);
+        Check.NullOrEmpty(value);
     }
 
     [Fact]
-    public void NotEmpty_and_Empty_check_collections()
+    public void NotNullOrEmpty_counts_white_space_as_content_and_NullOrEmpty_fails_on_it()
+    {
+        string? blank = "  ";
+
+        Assert.Equal("  ", Check.NotNullOrEmpty(blank));
+        Assert.Equal("Assertion failed: blank is not null or empty", Assert.Throws<AssertionException>(() => Check.NullOrEmpty(blank)).Message);
+    }
+
+    [Fact]
+    public void NotEmpty_and_Empty_check_text_and_fail_on_null()
+    {
+        string empty = "";
+        string blank = "  ";
+        string missing = null!;
+
+        Assert.Equal("  ", Check.NotEmpty(blank));
+        Check.Empty(empty);
+
+        Assert.Equal("Assertion failed: empty is empty", Assert.Throws<AssertionException>(() => Check.NotEmpty(empty)).Message);
+        Assert.Equal("Assertion failed: blank is not empty", Assert.Throws<AssertionException>(() => Check.Empty(blank)).Message);
+        Assert.Equal("Assertion failed: missing is null", Assert.Throws<AssertionException>(() => Check.NotEmpty(missing)).Message);
+        Assert.Equal("Assertion failed: missing is null", Assert.Throws<AssertionException>(() => Check.Empty(missing)).Message);
+    }
+
+    [Fact]
+    public void NotNullOrEmpty_and_NullOrEmpty_check_collections()
+    {
+        List<string>? files = ["a.txt"];
+        string[]? none = [];
+        List<string>? missing = null;
+
+        List<string> checkedFiles = Check.NotNullOrEmpty(files);
+
+        Assert.Same(files, checkedFiles);
+        Check.NullOrEmpty(none);
+        Check.NullOrEmpty(missing);
+
+        Assert.Equal("Assertion failed: none is empty", Assert.Throws<AssertionException>(() => Check.NotNullOrEmpty(none)).Message);
+        Assert.Equal("Assertion failed: missing is null", Assert.Throws<AssertionException>(() => Check.NotNullOrEmpty(missing)).Message);
+        Assert.Equal("Assertion failed: files is not null or empty", Assert.Throws<AssertionException>(() => Check.NullOrEmpty(files)).Message);
+    }
+
+    [Fact]
+    public void NotEmpty_and_Empty_check_collections_and_fail_on_null()
     {
         List<string> files = ["a.txt"];
         string[] none = [];
-        List<string>? missing = null;
+        List<string> missing = null!;
         IEnumerable<int> lazy = Enumerable.Range(0, 2).Where(i => i > 0);
 
         Assert.Same(files, Check.NotEmpty(files));
         Assert.Same(lazy, Check.NotEmpty(lazy));
         Check.Empty(none);
-        Check.Empty(missing);
 
         Assert.Equal("Assertion failed: none is empty", Assert.Throws<AssertionException>(() => Check.NotEmpty(none)).Message);
-        Assert.Equal("Assertion failed: missing is null", Assert.Throws<AssertionException>(() => Check.NotEmpty(missing)).Message);
         Assert.Equal("Assertion failed: files is not empty", Assert.Throws<AssertionException>(() => Check.Empty(files)).Message);
         Assert.Equal("Assertion failed: lazy is not empty", Assert.Throws<AssertionException>(() => Check.Empty(lazy)).Message);
+        Assert.Equal("Assertion failed: missing is null", Assert.Throws<AssertionException>(() => Check.NotEmpty(missing)).Message);
+        Assert.Equal("Assertion failed: missing is null", Assert.Throws<AssertionException>(() => Check.Empty(missing)).Message);
     }
 
     [Fact]
