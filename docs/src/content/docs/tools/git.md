@@ -1,6 +1,6 @@
 ---
 title: git
-description: Run git from steps and read information about the repository.
+description: Run git from steps and read information about the repository, such as its tags and branches.
 ---
 
 `Git` runs git, with `Git.Command` and `Git.RunAsync` like their counterparts on `Tool` (see [Running Tools](../../guides/tools/)):
@@ -27,6 +27,26 @@ Step Pack() => _ => _
     .Executes(async () =>
     {
         Tag ??= await Git.GetCurrentTagAsync();
+        // ...
+    });
+```
+
+## Branches
+
+`GitRepository` reads the branches of the repository:
+
+- `GitRepository.GetDefaultBranchAsync()` returns the default branch of the remote origin, such as main. It reads the `origin/HEAD` ref that `git clone` sets, and asks the remote when that ref is missing, as in many CI checkouts. Pass `remote` to read another remote, such as `GetDefaultBranchAsync(remote: "upstream")`. It returns null when the repository has no such remote.
+- `GitRepository.GetCurrentBranchAsync()` returns the branch that is checked out.
+
+They call `Git.GetDefaultBranchAsync()` and `Git.GetCurrentBranchAsync()`, which do the same. Like the methods above, they take an optional directory in the repository and a cancellation token, and throw a `ToolException` outside a repository. For example, to publish only from the default branch:
+
+```csharp
+Step Publish() => _ => _
+    .Executes(async () =>
+    {
+        string? branch = await GitRepository.GetCurrentBranchAsync();
+        string? defaultBranch = await GitRepository.GetDefaultBranchAsync();
+        Assert.True(branch == defaultBranch, $"Publish from {defaultBranch}, not {branch}.");
         // ...
     });
 ```

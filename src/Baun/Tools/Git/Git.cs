@@ -2,7 +2,7 @@ namespace Baun.Tools.Git;
 
 /// <summary>
 /// Runs <c>git</c> and reads information about the repository, such as <see cref="GetCurrentTagAsync"/>,
-/// <see cref="GetCurrentTagsAsync"/> and <see cref="GetCurrentBranchAsync"/>. It writes the output of git with <see cref="Logger"/>, which logs its errors and
+/// <see cref="GetCurrentTagsAsync"/>, <see cref="GetCurrentBranchAsync"/> and <see cref="GetDefaultBranchAsync"/>. It writes the output of git with <see cref="Logger"/>, which logs its errors and
 /// warnings as such.
 /// </summary>
 public static class Git
@@ -11,6 +11,13 @@ public static class Git
     /// The file name of the tool, <c>git</c>.
     /// </summary>
     public const string FileName = "git";
+
+    /// <summary>
+    /// The name of the remote that <see cref="GetDefaultBranchAsync"/> reads by default, <c>origin</c>.
+    /// </summary>
+    public const string DefaultRemote = "origin";
+
+    private const string BranchRefPrefix = "ref: refs/heads/";
 
     private static ToolLogger logger = new GitLogger();
 
@@ -88,6 +95,63 @@ public static class Git
         ToolResult result = await RunAsync(["branch", "--show-current"], workingDirectory, cancellationToken);
 
         return FirstLine(result);
+    }
+
+    /// <summary>
+    /// Returns the default branch of <paramref name="remote"/>, such as <c>main</c>, or <see langword="null"/> if the
+    /// repository has no such remote or the remote has no default branch. It reads the local <c>origin/HEAD</c> ref,
+    /// which <c>git clone</c> sets, and asks the remote if that ref is missing, as in many CI checkouts.
+    /// </summary>
+    /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
+    /// <param name="remote">The remote whose default branch to return. Defaults to <c>origin</c>.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <exception cref="ToolException">
+    /// git failed, for example outside a repository or because the remote couldn't be reached.
+    /// </exception>
+    public static async Task<string?> GetDefaultBranchAsync(
+        AbsolutePath? workingDirectory = null, string remote = DefaultRemote, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(remote);
+
+        // --quiet makes git exit with 1 and write nothing when the ref is missing, instead of an error.
+        ToolResult local = await Command("symbolic-ref", "--quiet", "--short", $"refs/remotes/{remote}/HEAD")
+            .WorkingDirectory(workingDirectory)
+            .AllowFailure()
+            .RunAsync(cancellationToken);
+
+        if (local.ExitCode == 0 && FirstLine(local) is { } reference)
+        {
+            string prefix = remote + "/";
+
+            return reference.StartsWith(prefix, StringComparison.Ordinal) ? reference[prefix.Length..] : reference;
+        }
+
+        if (local.ExitCode != 1)
+        {
+            throw new ToolException(FileName, local);
+        }
+
+        ToolResult remotes = await RunAsync(["remote"], workingDirectory, cancellationToken);
+
+        if (!Lines(remotes).Contains(remote, StringComparer.Ordinal))
+        {
+            return null;
+        }
+
+        ToolResult symbolicRefs = await RunAsync(["ls-remote", "--symref", remote, "HEAD"], workingDirectory, cancellationToken);
+
+        foreach (string line in Lines(symbolicRefs))
+        {
+            // The line of the default branch is "ref: refs/heads/main<TAB>HEAD".
+            string[] parts = line.Split('\t');
+
+            if (parts is [string target, "HEAD"] && target.StartsWith(BranchRefPrefix, StringComparison.Ordinal))
+            {
+                return target[BranchRefPrefix.Length..];
+            }
+        }
+
+        return null;
     }
 
     private static string? FirstLine(ToolResult result) => Lines(result).FirstOrDefault();

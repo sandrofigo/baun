@@ -8,13 +8,18 @@ public sealed class GitTests : IDisposable
 {
     private readonly AbsolutePath repository = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
 
+    private readonly AbsolutePath clone = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
+
+    private readonly TestConsole console = new();
+
     // Outside a build, messages go to the real console, where they would end up in the output of dotnet test.
-    private readonly SerilogBackend backend = SerilogBackend.ForConsole(new TestConsole(), LogLevel.Debug);
+    private readonly SerilogBackend backend;
 
     private readonly IDisposable scope;
 
     public GitTests()
     {
+        backend = SerilogBackend.ForConsole(console, LogLevel.Debug);
         scope = Log.Use(backend);
         repository.CreateDirectory();
     }
@@ -24,6 +29,7 @@ public sealed class GitTests : IDisposable
         scope.Dispose();
         backend.Dispose();
         repository.Delete();
+        clone.Delete();
     }
 
     [Fact]
@@ -83,9 +89,48 @@ public sealed class GitTests : IDisposable
     }
 
     [Fact]
+    public async Task Returns_the_default_branch_of_the_remote_from_its_head_ref()
+    {
+        await InitAsync();
+        await CloneAsync();
+
+        Assert.Equal("release", await Git.GetDefaultBranchAsync(clone, cancellationToken: TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Asks_the_remote_for_the_default_branch_without_a_head_ref()
+    {
+        await InitAsync();
+        await CloneAsync();
+        await CloneGitAsync("remote", "set-head", "origin", "--delete");
+
+        Assert.Equal("release", await Git.GetDefaultBranchAsync(clone, cancellationToken: TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Returns_the_default_branch_of_another_remote()
+    {
+        await InitAsync();
+        await CloneAsync();
+        await CloneGitAsync("remote", "rename", "origin", "upstream");
+
+        Assert.Equal("release", await Git.GetDefaultBranchAsync(clone, "upstream", TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Returns_no_default_branch_without_the_remote()
+    {
+        await InitAsync();
+
+        Assert.Null(await Git.GetDefaultBranchAsync(repository, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.DoesNotContain("fatal:", console.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Throws_outside_a_repository()
     {
         await Assert.ThrowsAsync<ToolException>(() => Git.GetCurrentTagAsync(repository, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ToolException>(() => Git.GetDefaultBranchAsync(repository, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Theory]
@@ -106,9 +151,14 @@ public sealed class GitTests : IDisposable
         await CommitAsync();
     }
 
+    private Task CloneAsync() => GitAsync("clone", repository, clone);
+
     private Task CommitAsync() =>
         GitAsync("-c", "user.name=baun", "-c", "user.email=baun@example.com", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--message", "Commit");
 
     private Task GitAsync(params string[] arguments) =>
         Git.RunAsync(arguments, repository, TestContext.Current.CancellationToken);
+
+    private Task CloneGitAsync(params string[] arguments) =>
+        Git.RunAsync(arguments, clone, TestContext.Current.CancellationToken);
 }
