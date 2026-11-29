@@ -325,22 +325,29 @@ internal sealed class BuildRunner(
 
     /// <summary>
     /// Logs that <paramref name="step"/> failed with <paramref name="failure"/>. A missing requirement is logged as its
-    /// message only, like before the build starts.
+    /// message only, like before the build starts, and so is a failed <see cref="Assert"/>.
     /// </summary>
     private static void LogFailure(ResolvedStep step, Exception failure)
     {
-        if (failure is BuildConfigurationException)
+        if (failure is BuildConfigurationException or AssertionException)
         {
-            foreach (string line in failure.Message.ReplaceLineEndings("\n").Split('\n'))
-            {
-                Log.WriteText(LogLevel.Error, line);
-            }
-
+            LogMessage(failure);
             Log.Error("Step {Step} failed", step.Name);
             return;
         }
 
         Log.Error(failure, "Step {Step} failed", step.Name);
+    }
+
+    /// <summary>
+    /// Logs each line of the message of <paramref name="failure"/> as an error.
+    /// </summary>
+    private static void LogMessage(Exception failure)
+    {
+        foreach (string line in failure.Message.ReplaceLineEndings("\n").Split('\n'))
+        {
+            Log.WriteText(LogLevel.Error, line);
+        }
     }
 
     /// <summary>
@@ -370,7 +377,18 @@ internal sealed class BuildRunner(
         catch (Exception exception)
         {
             // IOnBuildFailed runs the hook OnBuildFailedAsync.
-            Log.Error(exception, "Hook {Hook} failed", typeof(THook).Name[1..] + "Async");
+            string name = typeof(THook).Name[1..] + "Async";
+
+            if (exception is AssertionException)
+            {
+                LogMessage(exception);
+                Log.Error("Hook {Hook} failed", name);
+            }
+            else
+            {
+                Log.Error(exception, "Hook {Hook} failed", name);
+            }
+
             return false;
         }
     }

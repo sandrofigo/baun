@@ -40,6 +40,7 @@ export default defineConfig({
 					items: [
 						'guides/concept',
 						'guides/control-flow',
+						'guides/assertions',
 						'guides/paths',
 						'guides/hooks',
 						'guides/parameters',
