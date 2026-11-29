@@ -121,15 +121,12 @@ partial class Build
             {
                 Tag = $"v{version}",
                 Notes = notes,
-                Prerelease = version.Contains('-'),
+                Prerelease = version.Contains('-')
             });
 
             Log.Information("Released {Release}: {Url}", release.Name, release.Url);
 
-            if (GitHubActions.StepSummary is { } summary)
-            {
-                summary.AppendAllText($"## [{release.Name}]({release.Url})\n\n{notes}\n");
-            }
+            GitHubActions.AppendStepSummary($"## [{release.Name}]({release.Url})\n\n{notes}");
         });
 
     Step FormatChangelog() => _ => _
