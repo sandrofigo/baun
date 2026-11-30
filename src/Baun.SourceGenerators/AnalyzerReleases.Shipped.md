@@ -32,3 +32,11 @@ BAUN011 | Baun | Error | StepGenerator
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 BAUN012 | Baun | Warning | StepGenerator
+
+## Release 0.11.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+BAUN013 | Baun | Error | StepGenerator
