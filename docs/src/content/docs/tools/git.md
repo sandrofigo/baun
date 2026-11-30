@@ -35,23 +35,25 @@ Step Pack() => _ => _
 
 ## Tags and Branches
 
-`GitRepository` reads the tags and branches of the repository:
+`GitRepository.Current` is the repository of the build, at `RootDirectory`. It reads the tags and branches of the repository:
 
-- `GitRepository.GetCurrentTagAsync()` returns the tag of the commit that is checked out, with the highest version when it has several.
-- `GitRepository.GetCurrentTagsAsync()` returns all tags of the commit that is checked out, with the highest version first.
-- `GitRepository.GetDefaultBranchAsync()` returns the default branch of the remote origin, such as main. It reads the `origin/HEAD` ref that `git clone` sets, and asks the remote when that ref is missing, as in many CI checkouts. Pass `remote` to read another remote, such as `GetDefaultBranchAsync(remote: "upstream")`. It returns null when the repository has no such remote.
-- `GitRepository.GetCurrentBranchAsync()` returns the branch that is checked out.
-- `GitRepository.GetBranchesAsync()` returns the local branches, sorted by name, or an empty list before the first commit.
-- `GitRepository.GetRemoteBranchesAsync()` returns the branches of the remote origin without its name, such as main for origin/main, sorted by name. It reads the remote-tracking branches that `git fetch` updates, so it doesn't contact the remote. Pass `remote` to read another remote. It returns an empty list when the repository has no such remote.
+- `GetCurrentTagAsync()` returns the tag of the commit that is checked out, with the highest version when it has several.
+- `GetCurrentTagsAsync()` returns all tags of the commit that is checked out, with the highest version first.
+- `GetDefaultBranchAsync()` returns the default branch of the remote origin, such as main. It reads the `origin/HEAD` ref that `git clone` sets, and asks the remote when that ref is missing, as in many CI checkouts. Pass `remote` to read another remote, such as `GetDefaultBranchAsync("upstream")`. It returns null when the repository has no such remote.
+- `GetCurrentBranchAsync()` returns the branch that is checked out.
+- `GetBranchesAsync()` returns the local branches, sorted by name, or an empty list before the first commit.
+- `GetRemoteBranchesAsync()` returns the branches of the remote origin without its name, such as main for origin/main, sorted by name. It reads the remote-tracking branches that `git fetch` updates, so it doesn't contact the remote. Pass `remote` to read another remote. It returns an empty list when the repository has no such remote.
 
-They call the methods of the same name on `Git`, which do the same. Like the methods above, they take an optional directory in the repository and a cancellation token, and throw a `ToolException` outside a repository. For example, to publish only from the default branch:
+They run the methods of the same name on `Git` in the directory of the repository, so they only take a cancellation token, and `remote` where it applies. They throw a `ToolException` when the directory isn't in a repository. To read another repository, create one for a directory in it, such as `new GitRepository(RootDirectory / "external" / "lib")`. Creating one doesn't run git.
+
+For example, to publish only from the default branch:
 
 ```csharp
 Step Publish() => _ => _
     .Executes(async () =>
     {
-        string? branch = await GitRepository.GetCurrentBranchAsync();
-        string? defaultBranch = await GitRepository.GetDefaultBranchAsync();
+        string? branch = await GitRepository.Current.GetCurrentBranchAsync();
+        string? defaultBranch = await GitRepository.Current.GetDefaultBranchAsync();
         Assert.True(branch == defaultBranch, $"Publish from {defaultBranch}, not {branch}.");
         // ...
     });

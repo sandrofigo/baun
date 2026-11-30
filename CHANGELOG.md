@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `Enumeration<TSelf, TValue>`, a base class for enum-like types whose items map to a value of any type, such as `Status.Block` to `"blocked"`, with an implicit conversion to the value. Enumerations can be parameters, set by the name of an item.
 - Added `Git.GetDefaultBranchAsync`, which returns the default branch of a remote, such as `main`, from its `origin/HEAD` ref or else by asking the remote.
 - Added `Git.GetBranchesAsync`, which returns the local branches sorted by name, and `Git.GetRemoteBranchesAsync`, which returns the remote-tracking branches of a remote without its name, such as `main` for `origin/main`.
-- Added `GitRepository` with `GetCurrentTagAsync`, `GetCurrentTagsAsync`, `GetDefaultBranchAsync`, `GetCurrentBranchAsync`, `GetBranchesAsync` and `GetRemoteBranchesAsync`, which call their counterparts on `Git`.
+- Added `GitRepository`, a repository read through a directory in it, with `GitRepository.Current` for the repository of the build at `RootDirectory`. Its `GetCurrentTagAsync`, `GetCurrentTagsAsync`, `GetDefaultBranchAsync`, `GetCurrentBranchAsync`, `GetBranchesAsync` and `GetRemoteBranchesAsync` run their counterparts on `Git` in that directory, so it isn't passed each time.
 - Added `EnvironmentVariables`, which reads environment variables as text, booleans or numbers and treats an empty variable as not set.
 
 ### Changed
