@@ -24,7 +24,7 @@ baun writes the command as an Information message, followed by the output of the
 14:03:52 INF › dotnet test --no-build --configuration Release
 ```
 
-On consoles without Unicode, the command starts with `>` instead of `›`. The output of a tool is written without colors, because baun reads it instead of the terminal. To change the level of the lines, use a [tool logger](#tool-loggers).
+To change the level of the lines, use a [tool logger](#tool-loggers).
 
 ## Arguments and Results
 
@@ -96,7 +96,7 @@ bool hasUnstagedChanges = diff.ExitCode != 0;
 
 ## Tools That Can't Start
 
-A tool that can't be started throws an `InvalidOperationException` that names the tool and says why, such as that it isn't installed or in the PATH, that the working directory doesn't exist, or that the file isn't executable. That's also the case with `AllowFailure`.
+A tool that can't be started, such as one that isn't in the PATH, throws an `InvalidOperationException` that says why, also with `AllowFailure`.
 
 ## Tool Loggers
 

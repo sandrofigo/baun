@@ -141,7 +141,7 @@ Parameter Solution is required. Pass --solution, set SOLUTION or add it to .baun
 
 Set shared values such as the solution in `parameters.json`. `baun --help` marks required parameters.
 
-A required parameter doesn't need `= null!`: baun suppresses the nullable warning `CS8618` for parameters. If the build class declares its own constructor, the compiler reports the warning on the constructor, which baun doesn't suppress. Value types such as int and builds without nullable reference types have no required parameters.
+A required parameter doesn't need `= null!`, because baun suppresses the nullable warning for parameters. Value types such as `int` are never required.
 
 ## Step Requirements
 

@@ -88,7 +88,7 @@ if (ReleaseNotes.IsNullOrEmpty())
 | `collection.NotNullOrEmpty()` | the collection is `null` or has no items | `collection.IsNullOrEmpty()` |
 | `collection.NotEmpty()` | the collection has no items | `collection.IsEmpty()` |
 
-They follow the same rules for `null`: `NotNullOrWhiteSpace` and `NotNullOrEmpty` turn a `string?` into a `string`, or a nullable collection into one that isn't `null`. `NotEmpty` and `IsEmpty` are for values that can't be `null`; on `null`, `NotEmpty` fails the step and `IsEmpty` throws an `ArgumentNullException`, like `Enumerable.Any`. The checks on collections only read the first item, so a lazy collection isn't enumerated to the end.
+They follow the same [rules for `null`](#null-empty-and-white-space) as the `Assert` checks.
 
 ## Failing a Step
 

@@ -35,13 +35,17 @@ A project build is a regular .NET console project, for example in a `build` fold
 </Project>
 ```
 
-The build project keeps its settings to itself, so the settings of your repository can't break it. `baun init` creates an empty `Directory.Build.props` and `Directory.Build.targets` in the build folder, so the build project doesn't import the files of the same name in your repository, with settings such as TreatWarningsAsErrors, analyzers or package metadata. Add settings for the build to these files, since init never overwrites them. Central package management is off, so the version of Baun stays in the project file, also when your repository manages package versions centrally in a Directory.Packages.props.
+`baun init` adds an empty `Directory.Build.props` and `Directory.Build.targets` to the build folder, so the build doesn't pick up your repository's settings, such as TreatWarningsAsErrors or analyzers, which could break it. Put settings for the build in these files, because init never overwrites them. Central package management is off, so the version of Baun stays in the project file.
 
-`build/Build.cs` holds the build class, as in the [Concept](../../guides/concept/) section. Init also adds an `.editorconfig` and, for Rider and ReSharper, a `_build.csproj.DotSettings` file, so IDEs don't ask for private on steps, warn about using the parameter in `_ => _` or flag PascalCase parameter fields such as NuGetApiKey. Like the bootstrap scripts, init always overwrites these files. The Baun package hides these files, along with the Directory.Build files, from the project's items, so they don't clutter the project in IDEs, and shows `.baun/parameters.json` in a `.baun` folder of the project. Without the [baun CLI](../../reference/cli/), you run a step with the .NET SDK directly:
+Init also adds an `.editorconfig` and a `_build.csproj.DotSettings` file, so IDEs don't flag the conventions of baun builds, such as `_ => _`. Without the [baun CLI](../../reference/cli/), you run a step with the .NET SDK directly:
 
 ```shell
 dotnet run --project build -- Test
 ```
+
+## Debugging a Build
+
+A project build is a regular console app, so you debug it like one: open `build/_build.csproj` in Visual Studio, Rider or VS Code, set breakpoints in your steps and start debugging. Pass the step and options as program arguments in the run configuration, such as `Pack --configuration Release`. Any working directory inside the repository works, such as the IDE's default output folder, because baun finds the [root directory](../../guides/paths/#root-directory) by searching upward for the `.baun` folder.
 
 ## Organizing Larger Builds
 
@@ -52,32 +56,7 @@ In a project build, you can spread the build class across as many files as you l
 [Entry(nameof(Test))]
 partial class Build
 {
-    Step Clean() => _ => _
-        .Executes(() =>
-        {
-            // delete output directories
-        });
-
-    Step Compile() => _ => _
-        .DependsOn(Clean)
-        .Executes(() =>
-        {
-            // dotnet build
-        });
-
-    Step Test() => _ => _
-        .DependsOn(Compile)
-        .Executes(() =>
-        {
-            // dotnet test
-        });
-
-    Step Pack() => _ => _
-        .DependsOn(Test)
-        .Executes(() =>
-        {
-            // dotnet pack
-        });
+    // Clean, Compile, Test and Pack
 }
 ```
 

@@ -35,7 +35,7 @@ await DotNet.NuGetPush(package)
 | `Build`, `Publish` | `SelfContained` (`--self-contained` or, with `false`, `--no-self-contained`) |
 | `NuGetPush` | `ApiKey`, `Source`, `SkipDuplicate` |
 
-`Verbosity` takes a `DotNetVerbosity`: Quiet, Minimal, Normal, Detailed or Diagnostic. `FileVersion`, `AssemblyVersion`, `InformationalVersion` and `Copyright` set the MSBuild property of the same name. `Deterministic` sets `-p:Deterministic=true` and `ContinuousIntegrationBuild` sets `-p:ContinuousIntegrationBuild=true`, which make a release build deterministic. With `false`, such as `Deterministic(false)`, they set the property to `false`. `ApiKey` adds the key as a [secret](../../guides/tools/#secrets).
+`Verbosity` takes a `DotNetVerbosity`: Quiet, Minimal, Normal, Detailed or Diagnostic. The version methods, `Copyright`, `Deterministic` and `ContinuousIntegrationBuild` set the MSBuild property of the same name; use the last two for deterministic release builds. `ApiKey` adds the key as a [secret](../../guides/tools/#secrets).
 
 Each command only has the options that its `dotnet` command accepts, so `DotNet.Restore().Configuration("Release")` doesn't compile, since `dotnet restore` has no `--configuration`.
 

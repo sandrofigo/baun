@@ -96,9 +96,9 @@ Run a step from your repository:
 baun Test
 ```
 
-Step names are case-insensitive, so `baun test` runs the Test step. Running baun without a step name runs the entry step. Name several steps to run them together, such as `baun Test Pack`: each step runs once, after the steps it depends on. An unknown step fails the build and lists the available steps. The tool looks for a Build.cs file or a build project in the current folder and its build subfolder, and runs it. You don't need to remember whether a repository uses a single-file or a project build, and CI scripts stay short.
+Step names are case-insensitive, so `baun test` runs the Test step. Running baun without a step name runs the entry step. Name several steps to run them together, such as `baun Test Pack`: each step runs once, after the steps it depends on (see [How a Run Works](../../guides/concept/#how-a-run-works)). An unknown step fails the build and lists the available steps. The tool looks for a Build.cs file or a build project in the current folder and its build subfolder, so it works the same for single-file and project builds.
 
-baun uses [Spectre.Console](https://spectreconsole.net) for its output. Each step starts with a heading, log messages start with their time and level (see [Logging](../../guides/logging/)), failures show the exception, the warnings and errors are repeated before the end, errors last (see [Errors and Warnings at the End](../../guides/logging/#errors-and-warnings-at-the-end)), and the build ends with a summary table of every step's status and duration.
+Each step starts with a heading, the warnings and errors are repeated before the end (see [Errors and Warnings at the End](../../guides/logging/#errors-and-warnings-at-the-end)), and the build ends with a summary of every step's status and duration.
 
 ## Options
 
@@ -135,9 +135,9 @@ The source generator warns about such steps ([BAUN007](../../reference/diagnosti
 
 ## Viewing the Plan
 
-Run `baun --plan` to open the steps a run would execute, in order and with their dependencies, without running them. Name steps to see their plan, such as `baun Pack --plan`. baun reads the parameters as it does for a run, so the plan fails for the same mistakes, such as an unknown step, but it doesn't check the requirements of the steps, so a missing required parameter doesn't hide the plan. A parameter named Plan takes the option over, and `--baun-plan` opens the plan instead (see [Built-in Options](../../guides/parameters/#built-in-options)).
+Run `baun --plan` to open the steps a run would execute, in order and with their dependencies, without running them. Name steps to see their plan, such as `baun Pack --plan`. The plan fails for the same mistakes as a run, such as an unknown step, but doesn't check the requirements of the steps, so a missing required parameter doesn't hide it.
 
-The plan opens in the browser as a graph of all steps on a canvas. The steps that run are numbered in the order they run, and the others are dimmed. The lines show how the steps relate, as in the [Control Flow](../../guides/control-flow/) guide: a solid line is a dependency, a dashed line an order from `After` or `Before`, and a dotted line a trigger. Drag to pan, scroll to zoom and hover a step to highlight its flow, the steps that run when you run it on its own, with their dependencies and the steps they trigger. baun writes the page to `.baun/temp/plan.html`, overwriting it each time, and init ignores that folder in git. On a CI server, in an SSH session, without a display, with redirected output or when the browser can't start, baun prints the path of the page instead, so you can open it yourself.
+The plan opens in the browser as a graph of all steps. The steps that run are numbered in the order they run, and the others are dimmed. A solid line is a dependency, a dashed line an order from `After` or `Before`, and a dotted line a trigger. Hover a step to highlight the steps that run with it. When no browser can open, such as on a CI server, baun prints the path of the page, `.baun/temp/plan.html`, instead.
 
 ## Help and Version
 

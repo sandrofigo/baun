@@ -37,7 +37,7 @@ Log.Error(exception, "Upload of {File} failed", file);
 
 ## Errors and Warnings at the End
 
-Before the summary, baun repeats every warning and error of the build in one list, so you can see what went wrong without searching a long log. The warnings come first and the errors last, each in the order they were written and with the step that wrote it in front. This includes the warnings and errors of tools, such as those of `dotnet build`. A message that a step wrote more than once is repeated once, an exception is repeated as its type and message without the stack trace, and messages outside a step, such as from [build hooks](../../guides/hooks/), are marked with `Build:`. Without warnings and errors, nothing is repeated.
+Before the summary, baun repeats every warning and error of the build in one list, so you can see what went wrong without searching a long log. The warnings come first and the errors last, each with the step that wrote it in front, including those of tools such as `dotnet build`.
 
 ```text
  Errors and Warnings

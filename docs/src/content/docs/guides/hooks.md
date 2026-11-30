@@ -37,7 +37,7 @@ partial class Build : IOnStepFailed, IOnBuildFailed
 
 The step argument is the name of the step, such as Compile. The step hooks don't run for a skipped step, such as one whose [condition](../../guides/control-flow/#conditions) is false, or for a [group](../../guides/concept/#grouping-steps) that succeeds. When a step that [proceeds after a failure](../../guides/control-flow/#failures) fails, `IOnBuildFailed` runs after the remaining steps.
 
-`IOnBuildInitialized` and the build hooks after it only run for a build that starts its steps, not for `--help`, `--plan` or an error such as a missing parameter. The build hooks run before the summary, so what they write appears above it.
+`IOnBuildInitialized` and the build hooks after it only run for a build that starts its steps, not for `--help`, `--plan` or an error such as a missing parameter. See [How a Run Works](../../guides/concept/#how-a-run-works) for the order of a run.
 
 ## Exceptions in Hooks
 

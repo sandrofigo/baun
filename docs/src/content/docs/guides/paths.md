@@ -15,9 +15,7 @@ Step Clean() => _ => _
 
 ## Root Directory
 
-The root directory is the nearest folder that contains a `.baun` folder, searched from the current folder up through its parents. Without one, it's the current folder. `baun init` creates this folder (see [Parameters](../../guides/parameters/)).
-
-The source generator adds the property, unless the build class already has a member named `RootDirectory`. Outside the build class, use `BaunBuild.RootDirectory`.
+The root directory is the nearest folder that contains a `.baun` folder, searched from the current folder up through its parents. Without one, it's the current folder. `baun init` creates this folder (see [Parameters](../../guides/parameters/)). Outside the build class, use `BaunBuild.RootDirectory`.
 
 ## Temp Directory
 
@@ -35,9 +33,7 @@ Step Download() => _ => _
     });
 ```
 
-`CreateTempFile` adds `.tmp` without an extension. baun doesn't delete temp files, so you can look at them after a run. Delete them yourself when you no longer need them.
-
-The source generator adds `TempDirectory` unless the build class already has a member with that name. Outside the build class, use `BaunBuild.TempDirectory`.
+baun doesn't delete temp files, so you can look at them after a run. Outside the build class, use `BaunBuild.TempDirectory`.
 
 ## AbsolutePath
 
@@ -51,7 +47,7 @@ AbsolutePath Package => ArtifactsDirectory / "packages" / "App.1.0.0.nupkg";
 - A path converts to a string implicitly, so you can pass it to the file APIs of .NET and to process arguments.
 - To turn a string into a path, cast it: `(AbsolutePath)"/tmp/output"`. The cast throws for a relative path, and `/` throws for a rooted one.
 - `Name`, `Extension` and `Parent` return the parts of a path.
-- Two paths are equal when they name the same file, ignoring case on Windows and macOS. A trailing separator doesn't count.
+- Two paths are equal when they name the same file, ignoring case on Windows and macOS.
 
 ## File Helpers
 
@@ -98,8 +94,7 @@ settings.WriteJson(new Settings { Name = "App" }, indented: false); // {"Name":"
 Settings? read = settings.ReadJson<Settings>();
 ```
 
-- Written properties keep their C# names. Pass `options`, such as `new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }`, to change that. `indented` still decides the formatting.
-- Reading ignores the case of property names and allows comments and trailing commas. Passed `options` are used as they are.
+Written properties keep their C# names, and reading ignores their case and allows comments and trailing commas. Pass `JsonSerializerOptions` as `options` to change that.
 
 ## Zip Archives
 

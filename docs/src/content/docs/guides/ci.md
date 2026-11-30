@@ -29,7 +29,7 @@ Step OpenReport() => _ => _
 
 Each supported CI provider also has a class with an `IsRunning` property: `GitHubActions.IsRunning`, `AzurePipelines.IsRunning`, `GitLabCI.IsRunning` and `TeamCityBuild.IsRunning`. The check above can also be written as `if (AzurePipelines.IsRunning)`.
 
-Like the properties of `GitHubActions`, they read the environment variables each time they're used, so you can set them yourself to try a CI run locally: `CI=true baun Publish`. [Log Groups](#log-groups) lists the variables of each CI provider.
+These checks, like the properties of `GitHubActions`, read the environment variables each time they're used, so you can set them yourself to try a CI run locally: `CI=true baun Publish`. [Log Groups](#log-groups) lists the variables of each CI provider.
 
 ## GitHub Actions
 
@@ -46,7 +46,7 @@ Step Pack() => _ => _
     });
 ```
 
-`GitHubActions.IsRunning` is true when the build runs in GitHub Actions. Properties with a path, such as `GitHubActions.Workspace`, return an `AbsolutePath`. A property is null, or false, when its variable isn't set or is empty, such as outside GitHub Actions. The variables are read each time a property is used, so you can set them yourself to try a run locally: `GITHUB_REF_TYPE=tag GITHUB_REF_NAME=v1.2.3 baun Pack`. To also accept a value on the command line, use the property as a parameter's initial value:
+A property is null, or false, when its variable isn't set or is empty, such as outside GitHub Actions. Properties with a path, such as `GitHubActions.Workspace`, return an `AbsolutePath`. To also accept a value on the command line, use the property as a parameter's initial value:
 
 ```csharp
 [Parameter("Tag to release")]
@@ -187,9 +187,7 @@ release!.RemoveAsset("app-preview.zip");
 await GitHubReleases.CreateOrUpdateAsync(release);
 ```
 
-`Assets` has the files attached on GitHub, and `AddedAssets` and `RemovedAssets` the changes that aren't saved yet. Each asset has its `Id`, `Name`, `Size` in bytes and `DownloadUrl`.
-
-Adding two files with the same name throws an `ArgumentException`, because GitHub names an asset after its file. An added file that doesn't exist throws a `FileNotFoundException` when you save, before anything is sent to GitHub.
+`Assets` has the files attached on GitHub, each with its `Name` and `DownloadUrl`. Adding two files with the same name throws an `ArgumentException`, because GitHub names an asset after its file. A missing file throws a `FileNotFoundException` when you save, before anything is sent to GitHub.
 
 ### Token
 
@@ -218,7 +216,7 @@ A changelog has:
 - `LatestRelease`: the release with the highest version
 - `GetRelease("1.2.3")`: a release by version, which throws if there's none. `TryGetRelease` doesn't throw.
 
-Each release has its version, date and whether it's yanked, its link from the end of the file if it has one, such as the URL in `[1.2.3]: https://github.com/...`, and its categories, such as Added and Fixed, with their entries.
+Each release has its version, date and categories, such as Added and Fixed, with their entries.
 
 `GetReleaseNotes("1.2.3")`, or a release's `Notes`, returns the categories with entries as Markdown, in the order of Keep a Changelog and without the release heading, so they work as the notes of a GitHub release:
 

@@ -23,7 +23,7 @@ description: Install the baun CLI, create a build and run it.
    baun init
    ```
 
-   baun asks whether to create a project build (`build/_build.csproj` and `build/Build.cs`) or a single-file build (`Build.cs`). A project build is the recommended choice: it works best with IDEs and lets you split the build across several files as it grows. A [single file](../guides/project-or-single-file/#single-file-builds) is a good fit for small builds. `baun init` also adds [bootstrap scripts](../reference/cli/#running-without-the-net-sdk), so others can run the build without installing anything first.
+   baun asks whether to create a project build (`build/_build.csproj` and `build/Build.cs`) or a single-file build (`Build.cs`). Pick a project build unless the build is small, because it works best with IDEs and can grow across several files (see [Project or Single File](../guides/project-or-single-file/)). `baun init` also adds [bootstrap scripts](../reference/cli/#running-without-the-net-sdk), so others can run the build without installing anything first.
 
 3. Run the build:
 
@@ -37,6 +37,14 @@ description: Install the baun CLI, create a build and run it.
 4. Open `build/Build.cs` (or `Build.cs` in a single-file build) and replace the sample steps with your own work. Add a step by adding a method that returns a `Step`. The [Concept](../guides/concept/) section explains how steps work.
 
 5. Commit the build folder (or Build.cs) and the bootstrap scripts. On a CI server, run the same build with `./build.sh Test` or `./build.cmd Test`, or install the tool and run `baun Test`.
+
+## Next Steps
+
+- [Concept](../guides/concept/): how steps, dependencies and a run work
+- [Control Flow](../guides/control-flow/): conditions, ordering, triggers and failures
+- [Parameters](../guides/parameters/): pass values such as a configuration or an API key
+- [Running Tools](../guides/tools/) and [dotnet](../tools/dotnet/): run command-line tools from steps
+- [CI](../guides/ci/): run on a CI server, publish releases and read changelogs
 
 ## Docs for AI Agents
 
