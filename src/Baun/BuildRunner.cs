@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
-using System.Text.RegularExpressions;
 using Baun.CI;
 using Baun.Logging;
 using Baun.Plan;
@@ -28,7 +27,7 @@ namespace Baun;
 /// <param name="planFolder">
 /// The folder the plan page is written to. Defaults to the temp directory of baun for the current directory (see <see cref="BaunBuild.TempDirectory"/>).
 /// </param>
-internal sealed partial class BuildRunner(
+internal sealed class BuildRunner(
     IBaunBuild build,
     IAnsiConsole console,
     ParameterSources? parameterSources = null,
@@ -802,15 +801,7 @@ internal sealed partial class BuildRunner(
             references.Select(reference => byMethod.TryGetValue(reference.Method, out ResolvedStep? resolved)
                 ? resolved
                 : throw new BuildConfigurationException(
-                    $"Step {step.Name} {relation} {GetPropertyName(reference) ?? "a lambda"}, which is not a step of {build.GetType().Name}."));
-
-        // A lambda in a property getter compiles to a method such as <get_Helper>b__4_0. A lambda nested in a step's
-        // lambda has the step's name, so that name is only used if it's not a step.
-        string? GetPropertyName(Step reference) =>
-            LambdaInGetterPattern().Match(reference.Method.Name) is { Success: true } match
-            && steps.All(other => other.Name != match.Groups["name"].Value)
-                ? match.Groups["name"].Value
-                : null;
+                    $"Step {step.Name} {relation} a lambda, which is not a step of {build.GetType().Name}."));
 
         static void AddOnce(List<ResolvedStep> list, ResolvedStep step)
         {
@@ -1119,9 +1110,6 @@ internal sealed partial class BuildRunner(
         duration.TotalSeconds < 1
             ? "< 1s"
             : string.Create(CultureInfo.InvariantCulture, $"{Math.Floor(duration.TotalSeconds):0}s");
-
-    [GeneratedRegex(@"^<get_(?<name>[^>]+)>")]
-    private static partial Regex LambdaInGetterPattern();
 
     private sealed class ResolvedStep(string name, bool isEntry, StepBuilder builder)
     {
