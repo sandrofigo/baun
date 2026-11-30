@@ -775,6 +775,26 @@ public class StepGeneratorTests
     }
 
     [Fact]
+    public async Task Suppresses_the_make_static_warning_for_steps()
+    {
+        var compilation = CreateCompilation("""
+            partial class Build
+            {
+                Step Compile => _ => _;
+                int NotAStep => 1;
+            }
+            """, OutputKind.DynamicallyLinkedLibrary, NullableContextOptions.Enable);
+
+        CSharpGeneratorDriver.Create(new StepGenerator()).RunGeneratorsAndUpdateCompilation(compilation, out var generated, out _);
+        var diagnostics = await generated
+            .WithAnalyzers([new MakeStaticAnalyzer(), new StepStaticSuppressor()])
+            .GetAnalyzerDiagnosticsAsync();
+
+        var warning = Assert.Single(diagnostics, diagnostic => !diagnostic.IsSuppressed);
+        Assert.Contains("'NotAStep'", warning.GetMessage());
+    }
+
+    [Fact]
     public void Registers_the_inferred_required_parameters_of_a_compiled_build()
     {
         var parameters = ((IBaunBuild)new RequiredParameterBuild()).GetParameters();
@@ -844,4 +864,30 @@ internal sealed partial class SplitBuild
 
     public Step Deploy => _ => _
         .DependsOn(Compile);
+}
+
+/// <summary>
+/// Reports CA1822 on every instance property, standing in for the analyzer of the .NET SDK.
+/// </summary>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+internal sealed class MakeStaticAnalyzer : DiagnosticAnalyzer
+{
+    private static readonly DiagnosticDescriptor Rule = new(
+        "CA1822", "Mark members as static", "Member '{0}' does not access instance data and can be marked as static", "Performance", DiagnosticSeverity.Warning, isEnabledByDefault: true);
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [Rule];
+
+    public override void Initialize(AnalysisContext context)
+    {
+        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        context.RegisterSymbolAction(
+            symbolContext =>
+            {
+                if (!symbolContext.Symbol.IsStatic)
+                {
+                    symbolContext.ReportDiagnostic(Diagnostic.Create(Rule, symbolContext.Symbol.Locations[0], symbolContext.Symbol.Name));
+                }
+            },
+            SymbolKind.Property);
+    }
 }
