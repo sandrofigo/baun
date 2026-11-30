@@ -804,13 +804,42 @@ public class StepGeneratorTests
             }
             """, OutputKind.DynamicallyLinkedLibrary, NullableContextOptions.Enable);
 
-        CSharpGeneratorDriver.Create(new StepGenerator()).RunGeneratorsAndUpdateCompilation(compilation, out var generated, out _);
+        CSharpGeneratorDriver.Create(new StepGenerator())
+            .RunGeneratorsAndUpdateCompilation(compilation, out var generated, out _, TestContext.Current.CancellationToken);
+        var analyzers = GetNetAnalyzers("CA1822").Add(new StepStaticSuppressor());
+        var options = new CompilationWithAnalyzersOptions(
+            new AnalyzerOptions([]), onAnalyzerException: null, concurrentAnalysis: true, logAnalyzerExecutionTime: false, reportSuppressedDiagnostics: true);
         var diagnostics = await generated
-            .WithAnalyzers([new MakeStaticAnalyzer(), new StepStaticSuppressor()])
-            .GetAnalyzerDiagnosticsAsync();
+            .WithAnalyzers(analyzers, options)
+            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
 
-        var warning = Assert.Single(diagnostics, diagnostic => !diagnostic.IsSuppressed);
-        Assert.Contains("'NotAStep'", warning.GetMessage());
+        var warnings = diagnostics.Where(diagnostic => diagnostic.Id == "CA1822").ToArray();
+        Assert.Equal(2, warnings.Length);
+        Assert.Contains(warnings, warning => warning.IsSuppressed && warning.GetMessage().Contains("'Compile'"));
+        Assert.Contains(warnings, warning => !warning.IsSuppressed && warning.GetMessage().Contains("'NotAStep'"));
+    }
+
+    /// <summary>
+    /// Returns the analyzers of the .NET SDK that report <paramref name="id"/>, from the Microsoft.CodeAnalysis.NetAnalyzers
+    /// package the test project copies to its output.
+    /// </summary>
+    private static ImmutableArray<DiagnosticAnalyzer> GetNetAnalyzers(string id)
+    {
+        var loader = new AnalyzerAssemblyLoader();
+
+        return Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "NetAnalyzers"), "*.dll")
+            .SelectMany(path => new AnalyzerFileReference(path, loader).GetAnalyzers(LanguageNames.CSharp))
+            .Where(analyzer => analyzer.SupportedDiagnostics.Any(descriptor => descriptor.Id == id))
+            .ToImmutableArray();
+    }
+
+    private sealed class AnalyzerAssemblyLoader : IAnalyzerAssemblyLoader
+    {
+        public void AddDependencyLocation(string fullPath)
+        {
+        }
+
+        public System.Reflection.Assembly LoadFromPath(string fullPath) => System.Reflection.Assembly.LoadFrom(fullPath);
     }
 
     [Fact]
@@ -883,30 +912,4 @@ internal sealed partial class SplitBuild
 
     public Step Deploy => _ => _
         .DependsOn(Compile);
-}
-
-/// <summary>
-/// Reports CA1822 on every instance property, standing in for the analyzer of the .NET SDK.
-/// </summary>
-[DiagnosticAnalyzer(LanguageNames.CSharp)]
-internal sealed class MakeStaticAnalyzer : DiagnosticAnalyzer
-{
-    private static readonly DiagnosticDescriptor Rule = new(
-        "CA1822", "Mark members as static", "Member '{0}' does not access instance data and can be marked as static", "Performance", DiagnosticSeverity.Warning, isEnabledByDefault: true);
-
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [Rule];
-
-    public override void Initialize(AnalysisContext context)
-    {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.RegisterSymbolAction(
-            symbolContext =>
-            {
-                if (!symbolContext.Symbol.IsStatic)
-                {
-                    symbolContext.ReportDiagnostic(Diagnostic.Create(Rule, symbolContext.Symbol.Locations[0], symbolContext.Symbol.Name));
-                }
-            },
-            SymbolKind.Property);
-    }
 }
