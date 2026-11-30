@@ -34,16 +34,16 @@ partial class Build
     string Configuration = "Release";
 
     Step Compile => _ => _
-        .Executes(async () =>
+        .Executes(() =>
         {
-            await DotNet.Build().Configuration(Configuration).RunAsync();
+            DotNet.Build().Configuration(Configuration).Run();
         });
 
     Step Test => _ => _
         .DependsOn(Compile)
-        .Executes(async () =>
+        .Executes(() =>
         {
-            await DotNet.Test().Configuration(Configuration).RunAsync();
+            DotNet.Test().Configuration(Configuration).Run();
         });
 }
 ```

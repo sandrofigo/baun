@@ -6,20 +6,22 @@ description: Run the .NET CLI from steps with typed commands.
 `DotNet` runs the .NET CLI with typed commands: Build, Test, Pack, Publish, Restore, Clean and NuGetPush. Each takes the project or solution, which is optional except for the package to push, and has methods for its options:
 
 ```csharp
-await DotNet.Pack(Solution)
+DotNet.Pack(Solution)
     .Configuration(Configuration)
     .Output(ArtifactsDirectory)
     .Version("1.2.3")
     .ContinuousIntegrationBuild()
-    .RunAsync();
+    .Run();
 
-await DotNet.NuGetPush(package)
+DotNet.NuGetPush(package)
     .ApiKey(NuGetApiKey)
     .Source("https://api.nuget.org/v3/index.json")
     .SkipDuplicate()
     .Arguments("--timeout", "600")
-    .RunAsync();
+    .Run();
 ```
+
+`Run` waits for dotnet to exit. For async code, use `RunAsync` instead.
 
 ## Options
 
@@ -45,28 +47,28 @@ To restore and build only once, give each step one job and skip that job in the 
 
 ```csharp
 Step Restore => _ => _
-    .Executes(async () => await DotNet.Restore(Solution).RunAsync());
+    .Executes(() => DotNet.Restore(Solution).Run());
 
 Step Compile => _ => _
     .DependsOn(Restore)
-    .Executes(async () => await DotNet.Build(Solution)
+    .Executes(() => DotNet.Build(Solution)
         .Configuration(Configuration)
         .NoRestore()
         .Version(Version)
-        .RunAsync());
+        .Run());
 
 Step Test => _ => _
     .DependsOn(Compile)
-    .Executes(async () => await DotNet.Test().Solution(Solution).Configuration(Configuration).NoBuild().RunAsync());
+    .Executes(() => DotNet.Test().Solution(Solution).Configuration(Configuration).NoBuild().Run());
 
 Step Pack => _ => _
     .DependsOn(Compile, Test)
-    .Executes(async () => await DotNet.Pack(Solution)
+    .Executes(() => DotNet.Pack(Solution)
         .Configuration(Configuration)
         .Output(ArtifactsDirectory)
         .NoBuild()
         .Version(Version)
-        .RunAsync());
+        .Run());
 ```
 
 The tests then run against the same assemblies that are packed. With `NoBuild`, Pack doesn't compile, so properties that end up in the assemblies, such as `Version`, `FileVersion`, `AssemblyVersion`, `InformationalVersion`, `Copyright`, `Deterministic` and `ContinuousIntegrationBuild`, go on Compile. Pack still needs `Version` for the version of the packages.
@@ -75,10 +77,10 @@ Like with `Tool.Command`, each method returns a new command. The general methods
 
 ## Other Commands
 
-For other commands, `DotNet.Command` returns a plain command and `DotNet.RunAsync` runs one, like their counterparts on `Tool`. Like there, each command and `DotNet.RunAsync` also have a synchronous `Run`, which waits for dotnet to exit:
+For other commands, `DotNet.Command` returns a plain command and `DotNet.Run` runs one, like their counterparts on `Tool`:
 
 ```csharp
-await DotNet.RunAsync("format", "--verify-no-changes");
+DotNet.Run("format", "--verify-no-changes");
 ```
 
 ## Output

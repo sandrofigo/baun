@@ -10,11 +10,11 @@ description: Read .sln, .slnx and project files.
 Solution Solution = Solution.Read(RootDirectory / "App.slnx");
 
 Step Test => _ => _
-    .Executes(async () =>
+    .Executes(() =>
     {
         foreach (Project project in Solution.GlobProjects("*.Tests", "!*.Integration.Tests"))
         {
-            await DotNet.Test().Project(project).RunAsync();
+            DotNet.Test().Project(project).Run();
         }
     });
 ```

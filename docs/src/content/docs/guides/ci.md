@@ -37,7 +37,7 @@ These checks, like the properties of `GitHubActions`, read the environment varia
 
 ```csharp
 Step Pack => _ => _
-    .Executes(async () =>
+    .Executes(() =>
     {
         if (GitHubActions.Tag is { } tag)
         {
@@ -95,13 +95,13 @@ if (GitHubActions.IsRunning)
 
 ## GitHub Releases
 
-A `GitHubRelease` is a release you change in code, then save to GitHub with `GitHubReleases.CreateOrUpdateAsync`. Changing it doesn't call GitHub: the changes, also the added and removed assets, are sent when you save it.
+A `GitHubRelease` is a release you change in code, then save to GitHub with `GitHubReleases.CreateOrUpdate`. Changing it doesn't call GitHub: the changes, also the added and removed assets, are sent when you save it. Each method of `GitHubReleases` has an async counterpart, such as `CreateOrUpdateAsync`.
 
 Create a new release with its tag and save it:
 
 ```csharp
 Step Release => _ => _
-    .Executes(async () =>
+    .Executes(() =>
     {
         var release = new GitHubRelease
         {
@@ -110,7 +110,7 @@ Step Release => _ => _
             Prerelease = true,
         };
 
-        await GitHubReleases.CreateOrUpdateAsync(release);
+        GitHubReleases.CreateOrUpdate(release);
         Log.Information("Released {Url}", release.Url);
     });
 ```
@@ -132,17 +132,17 @@ A release has:
 
 ### Changing an Existing Release
 
-`GitHubReleases.GetAsync(tag)` gets an existing release, or null if there's none. It also finds drafts unless you pass `includeDrafts: false`, and takes a `repository` and a [token](#token). Change the release, then save it:
+`GitHubReleases.Get(tag)` gets an existing release, or null if there's none. It also finds drafts unless you pass `includeDrafts: false`, and takes a `repository` and a [token](#token). Change the release, then save it:
 
 ```csharp
-GitHubRelease? release = await GitHubReleases.GetAsync("v1.2.3");
+GitHubRelease? release = GitHubReleases.Get("v1.2.3");
 
 if (release is not null)
 {
     release.Name = "Version 1.2.3";
     release.Draft = false;
 
-    await GitHubReleases.CreateOrUpdateAsync(release);
+    GitHubReleases.CreateOrUpdate(release);
 }
 ```
 
@@ -150,12 +150,12 @@ A release you got or saved is updated by its ID, so you can also change its `Tag
 
 ### Deleting a Release
 
-`GitHubReleases.DeleteAsync(release)` deletes a release you got or saved, and keeps its tag. Afterwards, the release is new again, so saving it creates it again. Deleting a release that was never saved throws an `InvalidOperationException`.
+`GitHubReleases.Delete(release)` deletes a release you got or saved, and keeps its tag. Afterwards, the release is new again, so saving it creates it again. Deleting a release that was never saved throws an `InvalidOperationException`.
 
 ```csharp
-if (await GitHubReleases.GetAsync("v1.2.3-rc.1") is { } candidate)
+if (GitHubReleases.Get("v1.2.3-rc.1") is { } candidate)
 {
-    await GitHubReleases.DeleteAsync(candidate);
+    GitHubReleases.Delete(candidate);
 }
 ```
 
@@ -165,14 +165,14 @@ if (await GitHubReleases.GetAsync("v1.2.3-rc.1") is { } candidate)
 
 ```csharp
 Step Release => _ => _
-    .Executes(async () =>
+    .Executes(() =>
     {
         AbsolutePath artifacts = RootDirectory / "artifacts";
 
         var release = new GitHubRelease { Tag = GitHubActions.Tag! }
             .AddAssets(artifacts.GlobFiles("*.nupkg", "*.zip"));
 
-        await GitHubReleases.CreateOrUpdateAsync(release);
+        GitHubReleases.CreateOrUpdate(release);
     });
 ```
 
@@ -181,17 +181,15 @@ An added file replaces an attached asset with the same name, and the other asset
 `RemoveAsset("app.zip")` removes an added file, or deletes an attached asset when the release is saved. It ignores case and returns whether there was an asset with the name:
 
 ```csharp
-GitHubRelease? release = await GitHubReleases.GetAsync("v1.2.3");
+GitHubRelease? release = GitHubReleases.Get("v1.2.3");
 
 release!.RemoveAsset("app-preview.zip");
-await GitHubReleases.CreateOrUpdateAsync(release);
+GitHubReleases.CreateOrUpdate(release);
 ```
 
 `Assets` has the files attached on GitHub, each with its `Name` and `DownloadUrl`. Adding two files with the same name throws an `ArgumentException`, because GitHub names an asset after its file. A missing file throws a `FileNotFoundException` when you save, before anything is sent to GitHub.
 
 ### Token
-
-Each method of `GitHubReleases` has a synchronous counterpart without `Async`, such as `GitHubReleases.Get(tag)`, which waits for GitHub to answer.
 
 The methods of `GitHubReleases` take a `token`, which defaults to `GitHubActions.Token`. The API URL is `GitHubActions.ApiUrl`. Without a token or a repository, they throw an `InvalidOperationException` that says which one is missing.
 
@@ -224,12 +222,12 @@ Each release has its version, date and categories, such as Added and Fixed, with
 
 ```csharp
 Step Release => _ => _
-    .Executes(async () =>
+    .Executes(() =>
     {
         string tag = GitHubActions.Tag!;
         string notes = Changelog.Read().GetReleaseNotes(tag.TrimStart('v'));
 
-        await GitHubReleases.CreateOrUpdateAsync(new GitHubRelease { Tag = tag, Notes = notes });
+        GitHubReleases.CreateOrUpdate(new GitHubRelease { Tag = tag, Notes = notes });
     });
 ```
 

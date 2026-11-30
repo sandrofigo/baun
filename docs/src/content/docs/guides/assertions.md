@@ -8,15 +8,15 @@ description: Check values in steps with Assert and fail a step on purpose.
 ```csharp
 Step Publish => _ => _
     .DependsOn(Pack)
-    .Executes(async () =>
+    .Executes(() =>
     {
         Assert.NotNullOrWhiteSpace(Version);
         AbsolutePath package = Assert.FileExists(OutputDirectory / $"App.{Version}.nupkg");
 
-        ToolResult status = await Git.RunAsync("status", "--porcelain");
+        ToolResult status = Git.Run("status", "--porcelain");
         Assert.NullOrWhiteSpace(status.StandardOutput, "The working tree has uncommitted changes");
 
-        await DotNet.NuGetPush(package).RunAsync();
+        DotNet.NuGetPush(package).Run();
     });
 ```
 

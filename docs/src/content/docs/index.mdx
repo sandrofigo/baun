@@ -12,14 +12,14 @@ hero:
         <pre><code><span class="p">[</span><span class="t">Entry</span><span class="p">(</span><span class="k">nameof</span><span class="p">(</span>Test<span class="p">))]</span>
       <span class="k">partial class</span> <span class="t">Build</span>
       <span class="p">{</span>
-          <span class="t">Step</span> <span class="m">Compile</span><span class="p">() =&gt;</span> _ <span class="p">=&gt;</span> _
-              <span class="p">.</span><span class="m">Executes</span><span class="p">(</span><span class="k">async</span> <span class="p">() =&gt;</span>
-                  <span class="k">await</span> <span class="t">DotNet</span><span class="p">.</span><span class="m">Build</span><span class="p">().</span><span class="m">RunAsync</span><span class="p">());</span>
+          <span class="t">Step</span> <span class="m">Compile</span> <span class="p">=&gt;</span> _ <span class="p">=&gt;</span> _
+              <span class="p">.</span><span class="m">Executes</span><span class="p">(() =&gt;</span>
+                  <span class="t">DotNet</span><span class="p">.</span><span class="m">Build</span><span class="p">().</span><span class="m">Run</span><span class="p">());</span>
 
-          <span class="t">Step</span> <span class="m">Test</span><span class="p">() =&gt;</span> _ <span class="p">=&gt;</span> _
+          <span class="t">Step</span> <span class="m">Test</span> <span class="p">=&gt;</span> _ <span class="p">=&gt;</span> _
               <span class="p">.</span><span class="m">DependsOn</span><span class="p">(</span>Compile<span class="p">)</span>
-              <span class="p">.</span><span class="m">Executes</span><span class="p">(</span><span class="k">async</span> <span class="p">() =&gt;</span>
-                  <span class="k">await</span> <span class="t">DotNet</span><span class="p">.</span><span class="m">Test</span><span class="p">().</span><span class="m">RunAsync</span><span class="p">());</span>
+              <span class="p">.</span><span class="m">Executes</span><span class="p">(() =&gt;</span>
+                  <span class="t">DotNet</span><span class="p">.</span><span class="m">Test</span><span class="p">().</span><span class="m">Run</span><span class="p">());</span>
       <span class="p">}</span></code></pre>
       </figure>
   actions:

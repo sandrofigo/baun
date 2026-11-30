@@ -3,18 +3,18 @@ title: Running Tools
 description: Run command-line tools such as dotnet and git from steps.
 ---
 
-`Tool.RunAsync` runs a command-line tool, such as dotnet or git, writes it and its output to the log, and fails the step if the tool fails:
+`Tool.Run` runs a command-line tool, such as dotnet or git, writes it and its output to the log, and fails the step if the tool fails:
 
 ```csharp
 Step Test => _ => _
     .DependsOn(Compile)
-    .Executes(async () =>
+    .Executes(() =>
     {
-        await Tool.RunAsync("dotnet", "test", "--no-build", "--configuration", Configuration);
+        Tool.Run("dotnet", "test", "--no-build", "--configuration", Configuration);
     });
 ```
 
-`Tool.Run` does the same, but waits for the tool to exit, for code that doesn't otherwise need to be async. Every `RunAsync` on this page has such a counterpart without `Async`.
+Every `Run` on this page has an async counterpart, such as `Tool.RunAsync`, for async code.
 
 For [dotnet](../../tools/dotnet/) and [git](../../tools/git/), baun has typed commands with a method for each option.
 
@@ -33,7 +33,7 @@ To change the level of the lines, use a [tool logger](#tool-loggers).
 Each argument is passed as it is, so an argument with spaces, such as a path, doesn't need quotes. You can also pass a list of arguments, a working directory and a cancellation token:
 
 ```csharp
-await Tool.RunAsync("dotnet", arguments, RootDirectory / "src", cancellationToken);
+Tool.Run("dotnet", arguments, RootDirectory / "src", cancellationToken);
 ```
 
 Canceling stops the tool, along with the processes it started.
@@ -41,19 +41,19 @@ Canceling stops the tool, along with the processes it started.
 The result has the exit code and the lines of the standard output and standard error, so you can use what a tool writes:
 
 ```csharp
-ToolResult result = await Tool.RunAsync("git", "rev-parse", "HEAD");
+ToolResult result = Tool.Run("git", "rev-parse", "HEAD");
 string commit = result.StandardOutput[0];
 ```
 
 ## Building Commands
 
-`Tool.Command` builds a command step by step instead: `Arguments` adds arguments, `WorkingDirectory` sets the directory to run in, and `RunAsync` runs it. Each method returns a new command, so a command can be the base of others:
+`Tool.Command` builds a command step by step instead: `Arguments` adds arguments, `WorkingDirectory` sets the directory to run in, and `Run` runs it. Each method returns a new command, so a command can be the base of others:
 
 ```csharp
 ToolCommand gh = Tool.Command("gh").WorkingDirectory(RootDirectory);
 
-await gh.Arguments("release", "view", tag).RunAsync();
-await gh.Arguments("release", "upload", tag, package).RunAsync();
+gh.Arguments("release", "view", tag).Run();
+gh.Arguments("release", "upload", tag, package).Run();
 ```
 
 ## Secrets
@@ -61,11 +61,11 @@ await gh.Arguments("release", "upload", tag, package).RunAsync();
 `Secret` adds an argument, such as an API key, that is passed to the tool as it is, but written to the log as `***`, both in the command and in the output of the tool:
 
 ```csharp
-await Tool.Command("dotnet")
+Tool.Command("dotnet")
     .Arguments("nuget", "push", package)
     .Arguments("--api-key").Secret(NuGetApiKey)
     .Arguments("--source", "https://api.nuget.org/v3/index.json")
-    .RunAsync();
+    .Run();
 // 14:03:52 INF › dotnet nuget push App.1.0.0.nupkg --api-key *** --source https://api.nuget.org/v3/index.json
 ```
 
@@ -76,11 +76,11 @@ The result still has the output as the tool wrote it, including secrets. For a s
 `EnvironmentVariable` sets an environment variable for the tool, on top of the variables it inherits from the build. Setting the same variable again replaces its value, and `null` removes a variable the tool would inherit. `SecretEnvironmentVariable` sets a secret, such as a token, that is written to the log as `***` in the output of the tool:
 
 ```csharp
-await Tool.Command("gh")
+Tool.Command("gh")
     .Arguments("release", "create", tag)
     .EnvironmentVariable("GH_PROMPT_DISABLED", "1")
     .SecretEnvironmentVariable("GH_TOKEN", GitHubToken)
-    .RunAsync();
+    .Run();
 ```
 
 Environment variables aren't written to the log with the command.
@@ -92,7 +92,7 @@ If the tool exits with a code other than 0, it throws a `ToolException`, which f
 Some tools answer with their exit code. For example, `git diff --quiet` exits with 1 when there are unstaged changes. `AllowFailure` returns the result for any exit code instead of throwing:
 
 ```csharp
-ToolResult diff = await Tool.Command("git").Arguments("diff", "--quiet").AllowFailure().RunAsync();
+ToolResult diff = Tool.Command("git").Arguments("diff", "--quiet").AllowFailure().Run();
 bool hasUnstagedChanges = diff.ExitCode != 0;
 ```
 
@@ -117,7 +117,7 @@ class TestLogger : DotNetLogger
 Use it for one command with `Logger`, or for every command a tool creates from then on with the tool's `Logger` property, such as `DotNet.Logger`, `Git.Logger` or `Tool.Logger`:
 
 ```csharp
-await DotNet.Test().Solution(Solution).Logger(new TestLogger()).RunAsync();
+DotNet.Test().Solution(Solution).Logger(new TestLogger()).Run();
 
 DotNet.Logger = new TestLogger();
 ```
@@ -146,7 +146,7 @@ static class Gh
 ```
 
 ```csharp
-await Gh.ReleaseCreate("v1.2.3").Title("1.2.3").Draft().RunAsync();
+Gh.ReleaseCreate("v1.2.3").Title("1.2.3").Draft().Run();
 ```
 
-Your command gets the general methods, such as `Arguments`, `Secret` and `RunAsync`, from the base class, and its `Command` property returns the plain command it wraps.
+Your command gets the general methods, such as `Arguments`, `Secret`, `Run` and `RunAsync`, from the base class, and its `Command` property returns the plain command it wraps.

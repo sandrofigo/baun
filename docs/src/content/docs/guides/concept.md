@@ -17,16 +17,16 @@ partial class Build
 
     Step Compile => _ => _
         .DependsOn(Clean)
-        .Executes(async () =>
+        .Executes(() =>
         {
-            await DotNet.Build().RunAsync();
+            DotNet.Build().Run();
         });
 
     Step Test => _ => _
         .DependsOn(Compile)
-        .Executes(async () =>
+        .Executes(() =>
         {
-            await DotNet.Test().RunAsync();
+            DotNet.Test().Run();
         });
 }
 ```
@@ -79,9 +79,9 @@ All steps of a run work on the same build instance, so a step can store a value 
 string Version = "0.0.0";
 
 Step SetVersion => _ => _
-    .Executes(async () =>
+    .Executes(() =>
     {
-        if (await GitRepository.Current.GetCurrentTagAsync() is { } tag)
+        if (GitRepository.Current.GetCurrentTag() is { } tag)
         {
             Version = tag.TrimStart('v');
         }
@@ -89,9 +89,9 @@ Step SetVersion => _ => _
 
 Step Pack => _ => _
     .DependsOn(SetVersion)
-    .Executes(async () =>
+    .Executes(() =>
     {
-        await DotNet.Pack().Version(Version).RunAsync();
+        DotNet.Pack().Version(Version).Run();
     });
 ```
 
