@@ -258,13 +258,13 @@ public sealed class GitHubReleaseTests : IDisposable
     [Fact]
     public void Throws_for_an_empty_tag_when_getting_synchronously()
     {
-        Assert.Throws<ArgumentException>(() => GitHubReleases.Get("", repository: Repository, token: "token"));
+        Assert.Throws<ArgumentException>(() => GitHubReleases.Get("", repository: Repository, token: "token", cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
     public void Throws_when_deleting_a_new_release_synchronously()
     {
-        Assert.Throws<InvalidOperationException>(() => GitHubReleases.Delete(new GitHubRelease { Tag = "v1.2.3" }, "token"));
+        Assert.Throws<InvalidOperationException>(() => GitHubReleases.Delete(new GitHubRelease { Tag = "v1.2.3" }, "token", TestContext.Current.CancellationToken));
     }
 
     [Fact]

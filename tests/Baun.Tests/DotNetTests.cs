@@ -134,6 +134,8 @@ public class DotNetTests
     [Fact]
     public void Runs_dotnet_synchronously()
     {
+        using var log = new TestLog();
+
         ToolResult result = DotNet.Run(["--version"], cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Matches(@"^\d+\.\d+\.\d+", result.StandardOutput[0]);
@@ -142,6 +144,8 @@ public class DotNetTests
     [Fact]
     public void Runs_a_typed_command_synchronously()
     {
+        using var log = new TestLog();
+
         ToolResult result = DotNet.Build("no-such-project-for-baun.csproj").AllowFailure().Run(TestContext.Current.CancellationToken);
 
         Assert.NotEqual(0, result.ExitCode);
