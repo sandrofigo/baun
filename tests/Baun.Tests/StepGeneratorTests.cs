@@ -9,7 +9,7 @@ namespace Baun.Tests;
 public class StepGeneratorTests
 {
     [Fact]
-    public void Registers_every_step_under_its_method_name_in_declaration_order()
+    public void Registers_every_step_under_its_property_name_in_declaration_order()
     {
         var steps = ((IBaunBuild)new SampleBuild()).GetSteps();
 
@@ -202,7 +202,7 @@ public class StepGeneratorTests
     }
 
     [Fact]
-    public void Ignores_methods_returning_another_type_named_step()
+    public void Ignores_members_of_another_type_named_step()
     {
         var (diagnostics, sources) = RunGenerator("""
             namespace Other
@@ -212,6 +212,8 @@ public class StepGeneratorTests
                 class Build
                 {
                     Step Compile => () => { };
+
+                    Step Test() => () => { };
                 }
             }
             """);
