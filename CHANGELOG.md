@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-11-30
+
 ### Changed
 
 - `baun init` turns off the suggestion of ReSharper and Rider to make private members static in project builds, since steps must be instance properties. In an existing build, run `baun init` to update its IDE settings.
@@ -269,7 +271,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single-file (`Build.cs`) and project (`build/Build.csproj`) builds, with Spectre.Console output.
 - `baun` tool (`Baun.Cli`) that runs builds and creates or updates them with `baun init`, including bootstrap scripts that install the .NET SDK locally when it's missing.
 
-[Unreleased]: https://github.com/sandrofigo/baun/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/sandrofigo/baun/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/sandrofigo/baun/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/sandrofigo/baun/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/sandrofigo/baun/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/sandrofigo/baun/compare/v0.9.1...v0.10.0
