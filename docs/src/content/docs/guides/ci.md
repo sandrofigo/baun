@@ -191,6 +191,8 @@ await GitHubReleases.CreateOrUpdateAsync(release);
 
 ### Token
 
+Each method of `GitHubReleases` has a synchronous counterpart without `Async`, such as `GitHubReleases.Get(tag)`, which waits for GitHub to answer.
+
 The methods of `GitHubReleases` take a `token`, which defaults to `GitHubActions.Token`. The API URL is `GitHubActions.ApiUrl`. Without a token or a repository, they throw an `InvalidOperationException` that says which one is missing.
 
 The token needs permission to write releases. GitHub Actions doesn't set `GITHUB_TOKEN` as an environment variable by itself, so pass the token of the run to the step that runs the build:

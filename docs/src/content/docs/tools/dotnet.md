@@ -75,7 +75,7 @@ Like with `Tool.Command`, each method returns a new command. The general methods
 
 ## Other Commands
 
-For other commands, `DotNet.Command` returns a plain command and `DotNet.RunAsync` runs one, like their counterparts on `Tool`:
+For other commands, `DotNet.Command` returns a plain command and `DotNet.RunAsync` runs one, like their counterparts on `Tool`. Like there, each command and `DotNet.RunAsync` also have a synchronous `Run`, which waits for dotnet to exit:
 
 ```csharp
 await DotNet.RunAsync("format", "--verify-no-changes");

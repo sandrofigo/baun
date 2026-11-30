@@ -118,9 +118,68 @@ public static class GitHubReleases
         return DeleteCoreAsync(CreateApi(token), ResolveRepository(release.Repository), release, cancellationToken);
     }
 
+    /// <summary>
+    /// Gets the release for <paramref name="tag"/>, or <see langword="null"/> if there's none, like
+    /// <see cref="GetAsync"/>, but waits for GitHub to answer.
+    /// </summary>
+    /// <param name="tag">The tag of the release, such as <c>v1.2.3</c>.</param>
+    /// <param name="includeDrafts">Whether to also find a draft release for <paramref name="tag"/>.</param>
+    /// <param name="repository">The repository of the release. Defaults to <see cref="GitHubActions.Repository"/>.</param>
+    /// <param name="token">A token that may read releases of the repository. Defaults to <see cref="GitHubActions.Token"/>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The release, or <see langword="null"/>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="tag"/> or <paramref name="token"/> is empty.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="repository"/> isn't passed and <see cref="GitHubActions.Repository"/> is <see langword="null"/>,
+    /// or <paramref name="token"/> isn't passed and <see cref="GitHubActions.Token"/> is <see langword="null"/>.
+    /// </exception>
+    public static GitHubRelease? Get(
+        string tag,
+        bool includeDrafts = true,
+        GitHubRepository? repository = null,
+        string? token = null,
+        CancellationToken cancellationToken = default) =>
+        GetAsync(tag, includeDrafts, repository, token, cancellationToken).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Saves <paramref name="release"/> to GitHub, like <see cref="CreateOrUpdateAsync"/>, but waits for the saving and
+    /// the uploads to finish.
+    /// </summary>
+    /// <param name="release">The release to save.</param>
+    /// <param name="token">
+    /// A token that may write releases of the repository. Defaults to <see cref="GitHubActions.Token"/>.
+    /// </param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns><paramref name="release"/>, with the values from GitHub.</returns>
+    /// <exception cref="ArgumentException">
+    /// The tag of <paramref name="release"/> or <paramref name="token"/> is empty.
+    /// </exception>
+    /// <exception cref="FileNotFoundException">An added asset doesn't exist.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// <see cref="GitHubRelease.Repository"/> and <see cref="GitHubActions.Repository"/> are <see langword="null"/>,
+    /// or <paramref name="token"/> isn't passed and <see cref="GitHubActions.Token"/> is <see langword="null"/>.
+    /// </exception>
+    public static GitHubRelease CreateOrUpdate(GitHubRelease release, string? token = null, CancellationToken cancellationToken = default) =>
+        CreateOrUpdateAsync(release, token, cancellationToken).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Deletes <paramref name="release"/> from GitHub and keeps its tag, like <see cref="DeleteAsync"/>, but waits for
+    /// GitHub to answer.
+    /// </summary>
+    /// <param name="release">The release to delete, from <see cref="Get"/> or <see cref="CreateOrUpdate"/>.</param>
+    /// <param name="token">A token that may write releases of the repository. Defaults to <see cref="GitHubActions.Token"/>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <exception cref="ArgumentException"><paramref name="token"/> is empty.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="release"/> isn't on GitHub, or <paramref name="token"/> isn't passed and
+    /// <see cref="GitHubActions.Token"/> is <see langword="null"/>.
+    /// </exception>
+    public static void Delete(GitHubRelease release, string? token = null, CancellationToken cancellationToken = default) =>
+        DeleteAsync(release, token, cancellationToken).GetAwaiter().GetResult();
+
     internal static async Task<GitHubRelease?> GetCoreAsync(
         IGitHubApi api, GitHubRepository repository, string tag, bool includeDrafts, CancellationToken cancellationToken) =>
-        await api.GetReleaseByTag(repository, tag, includeDrafts, cancellationToken) is { } snapshot
+        await api.GetReleaseByTag(repository, tag, includeDrafts, cancellationToken).ConfigureAwait(false) is { } snapshot
             ? new GitHubRelease(repository, snapshot)
             : null;
 
@@ -144,7 +203,7 @@ public static class GitHubReleases
         bool? draftOnGitHub = id is null ? null : release.IsDraftOnGitHub;
 
         // A new release is matched to an existing one by its tag, so a step that saves it can be run again.
-        if (id is null && await api.GetReleaseByTag(repository, release.Tag, includeDrafts: true, cancellationToken) is { } existing)
+        if (id is null && await api.GetReleaseByTag(repository, release.Tag, includeDrafts: true, cancellationToken).ConfigureAwait(false) is { } existing)
         {
             id = existing.Id;
             draftOnGitHub = existing.Draft;
@@ -157,9 +216,9 @@ public static class GitHubReleases
 
         GitHubReleaseSnapshot snapshot = id is null
             ? await api.CreateRelease(
-                repository, new NewGitHubRelease(release.Tag, release.Name ?? release.Tag, release.Notes, draft, release.Prerelease), cancellationToken)
+                repository, new NewGitHubRelease(release.Tag, release.Name ?? release.Tag, release.Notes, draft, release.Prerelease), cancellationToken).ConfigureAwait(false)
             : await api.UpdateRelease(
-                repository, id.Value, new GitHubReleaseChanges(release.Tag, release.Name, release.Notes, draft, release.Prerelease), cancellationToken);
+                repository, id.Value, new GitHubReleaseChanges(release.Tag, release.Name, release.Notes, draft, release.Prerelease), cancellationToken).ConfigureAwait(false);
 
         List<GitHubReleaseAsset> assets = [.. snapshot.Assets];
 
@@ -171,7 +230,7 @@ public static class GitHubReleases
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            await api.DeleteAsset(repository, asset.Id, cancellationToken);
+            await api.DeleteAsset(repository, asset.Id, cancellationToken).ConfigureAwait(false);
             assets.Remove(asset);
         }
 
@@ -179,14 +238,14 @@ public static class GitHubReleases
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            assets.Add(await api.UploadAsset(repository, snapshot.Id, file, cancellationToken));
+            assets.Add(await api.UploadAsset(repository, snapshot.Id, file, cancellationToken).ConfigureAwait(false));
         }
 
         if (publishAfterUpload)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            snapshot = await api.UpdateRelease(repository, snapshot.Id, new GitHubReleaseChanges(Draft: false), cancellationToken);
+            snapshot = await api.UpdateRelease(repository, snapshot.Id, new GitHubReleaseChanges(Draft: false), cancellationToken).ConfigureAwait(false);
         }
 
         release.Repository = repository;
@@ -199,7 +258,7 @@ public static class GitHubReleases
     internal static async Task DeleteCoreAsync(
         IGitHubApi api, GitHubRepository repository, GitHubRelease release, CancellationToken cancellationToken)
     {
-        await api.DeleteRelease(repository, release.Id!.Value, cancellationToken);
+        await api.DeleteRelease(repository, release.Id!.Value, cancellationToken).ConfigureAwait(false);
         release.Detach();
     }
 

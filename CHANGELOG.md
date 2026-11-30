@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added synchronous counterparts of `Tool.RunAsync`, `DotNet.RunAsync`, the `RunAsync` of tool commands and typed commands, and the methods of `GitHubReleases`, such as `Tool.Run`, `DotNet.Build().Run()` and `GitHubReleases.Get`, which wait for them to finish, for code that doesn't otherwise need to be async.
+
 ### Changed
 
 - Steps are properties instead of methods, such as `Step Compile => _ => _`. A method that returns a `Step` is the error BAUN013. `DependsOn`, `After`, `Before`, `Triggers` and `TriggeredBy` take `Step` values. To migrate, remove the `()` after each step's name.

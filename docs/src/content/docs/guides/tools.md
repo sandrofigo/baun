@@ -14,6 +14,8 @@ Step Test => _ => _
     });
 ```
 
+`Tool.Run` does the same, but waits for the tool to exit, for code that doesn't otherwise need to be async. Every `RunAsync` on this page has such a counterpart without `Async`.
+
 For [dotnet](../../tools/dotnet/) and [git](../../tools/git/), baun has typed commands with a method for each option.
 
 ## Output

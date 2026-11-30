@@ -61,6 +61,9 @@ public abstract class ToolCommand<TSelf>
     /// <inheritdoc cref="ToolCommand.RunAsync"/>
     public Task<ToolResult> RunAsync(CancellationToken cancellationToken = default) => Command.RunAsync(cancellationToken);
 
+    /// <inheritdoc cref="ToolCommand.Run"/>
+    public ToolResult Run(CancellationToken cancellationToken = default) => Command.Run(cancellationToken);
+
     /// <inheritdoc cref="ToolCommand.ToString"/>
     public override string ToString() => Command.ToString();
 }

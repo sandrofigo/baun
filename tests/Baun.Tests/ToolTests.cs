@@ -171,6 +171,38 @@ public class ToolTests
     }
 
     [Fact]
+    public void Runs_a_tool_synchronously()
+    {
+        ToolResult result = Tool.Run("dotnet", ["--version"], cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Matches(@"^\d+\.\d+\.\d+", result.StandardOutput[0]);
+    }
+
+    [Fact]
+    public void Throws_when_a_tool_run_synchronously_fails()
+    {
+        Assert.Throws<ToolException>(() => Tool.Run("dotnet", ["no-such-command-for-baun"], cancellationToken: TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void Returns_the_exit_code_of_a_command_run_synchronously_that_allows_failure()
+    {
+        ToolResult result = Tool.Command("dotnet").Arguments("no-such-command-for-baun").AllowFailure().Run(TestContext.Current.CancellationToken);
+
+        Assert.NotEqual(0, result.ExitCode);
+    }
+
+    [Fact]
+    public void Throws_when_the_working_directory_of_a_command_run_synchronously_does_not_exist()
+    {
+        AbsolutePath directory = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
+
+        Assert.Throws<InvalidOperationException>(
+            () => Tool.Command("dotnet").Arguments("--version").WorkingDirectory(directory).Run(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task Throws_when_the_file_of_a_tool_given_as_a_path_does_not_exist()
     {
         AbsolutePath file = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName() / "tool";

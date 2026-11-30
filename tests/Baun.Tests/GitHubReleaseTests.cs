@@ -256,6 +256,18 @@ public sealed class GitHubReleaseTests : IDisposable
     }
 
     [Fact]
+    public void Throws_for_an_empty_tag_when_getting_synchronously()
+    {
+        Assert.Throws<ArgumentException>(() => GitHubReleases.Get("", repository: Repository, token: "token"));
+    }
+
+    [Fact]
+    public void Throws_when_deleting_a_new_release_synchronously()
+    {
+        Assert.Throws<InvalidOperationException>(() => GitHubReleases.Delete(new GitHubRelease { Tag = "v1.2.3" }, "token"));
+    }
+
+    [Fact]
     public async Task Deleting_makes_the_release_new_again()
     {
         var api = new FakeGitHubApi(Existing(draft: false));

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Octokit;
 
 namespace Baun.CI.GitHub;
@@ -28,7 +29,7 @@ internal sealed class OctokitGitHubApi : IGitHubApi
     {
         try
         {
-            return Map(await client.Repository.Release.Get(repository.Owner, repository.Name, tag));
+            return Map(await client.Repository.Release.Get(repository.Owner, repository.Name, tag).ConfigureAwait(false));
         }
         catch (NotFoundException) when (includeDrafts)
         {
@@ -46,7 +47,7 @@ internal sealed class OctokitGitHubApi : IGitHubApi
             cancellationToken.ThrowIfCancellationRequested();
 
             IReadOnlyList<Release> all = await client.Repository.Release.GetAll(
-                repository.Owner, repository.Name, new ApiOptions { PageSize = pageSize, PageCount = 1, StartPage = page });
+                repository.Owner, repository.Name, new ApiOptions { PageSize = pageSize, PageCount = 1, StartPage = page }).ConfigureAwait(false);
 
             if (all.FirstOrDefault(release => release.Draft && release.TagName == tag) is { } draft)
             {
@@ -67,7 +68,7 @@ internal sealed class OctokitGitHubApi : IGitHubApi
             Body = release.Notes,
             Draft = release.Draft,
             Prerelease = release.Prerelease,
-        }));
+        }).ConfigureAwait(false));
 
     // Octokit leaves out the properties that are null, so GitHub keeps their values.
     public async Task<GitHubReleaseSnapshot> UpdateRelease(GitHubRepository repository, long id, GitHubReleaseChanges changes, CancellationToken cancellationToken) =>
@@ -78,11 +79,11 @@ internal sealed class OctokitGitHubApi : IGitHubApi
             Body = changes.Notes,
             Draft = changes.Draft,
             Prerelease = changes.Prerelease,
-        }));
+        }).ConfigureAwait(false));
 
     public async Task DeleteRelease(GitHubRepository repository, long id, CancellationToken cancellationToken)
     {
-        await client.Repository.Release.Delete(repository.Owner, repository.Name, id);
+        await client.Repository.Release.Delete(repository.Owner, repository.Name, id).ConfigureAwait(false);
         releases.TryRemove(id, out _);
     }
 
@@ -90,14 +91,15 @@ internal sealed class OctokitGitHubApi : IGitHubApi
     {
         if (!releases.TryGetValue(releaseId, out Release? release))
         {
-            Map(await client.Repository.Release.Get(repository.Owner, repository.Name, releaseId));
+            Map(await client.Repository.Release.Get(repository.Owner, repository.Name, releaseId).ConfigureAwait(false));
             release = releases[releaseId];
         }
 
-        await using FileStream stream = File.OpenRead(file);
+        FileStream stream = File.OpenRead(file);
+        await using ConfiguredAsyncDisposable disposal = stream.ConfigureAwait(false);
         var upload = new ReleaseAssetUpload(file.Name, "application/octet-stream", stream, UploadTimeout);
 
-        return Map(await client.Repository.Release.UploadAsset(release, upload, cancellationToken));
+        return Map(await client.Repository.Release.UploadAsset(release, upload, cancellationToken).ConfigureAwait(false));
     }
 
     public Task DeleteAsset(GitHubRepository repository, long id, CancellationToken cancellationToken) =>

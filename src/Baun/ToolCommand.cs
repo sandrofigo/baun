@@ -157,11 +157,25 @@ public sealed class ToolCommand
         new(FileName, arguments, workingDirectory, logger, allowFailure, environment.SetItem(name, variable));
 
     /// <summary>
-    /// Returns a command whose <see cref="RunAsync"/> returns the result when the tool exits with a code other than 0,
+    /// Returns a command whose <see cref="RunAsync"/> and <see cref="Run"/> return the result when the tool exits with a code other than 0,
     /// instead of throwing a <see cref="ToolException"/>. Use it for tools whose exit code is an answer, such as
     /// <c>git diff --quiet</c>, which exits with 1 when there are unstaged changes.
     /// </summary>
     public ToolCommand AllowFailure() => new(FileName, arguments, workingDirectory, logger, allowFailure: true, environment);
+
+    /// <summary>
+    /// Runs the tool, and throws if it fails, unless the command was created with <see cref="AllowFailure"/>. Like
+    /// <see cref="RunAsync"/>, but waits for the tool to exit.
+    /// </summary>
+    /// <param name="cancellationToken">Stops the tool, with the processes it started, when it's canceled.</param>
+    /// <returns>What the tool wrote, as it wrote it, so including secrets, with its exit code.</returns>
+    /// <exception cref="ToolException">
+    /// The tool exited with a code other than 0, and the command wasn't created with <see cref="AllowFailure"/>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// The tool couldn't be started, for example because it isn't installed or the working directory doesn't exist.
+    /// </exception>
+    public ToolResult Run(CancellationToken cancellationToken = default) => RunAsync(cancellationToken).GetAwaiter().GetResult();
 
     /// <summary>
     /// Runs the tool, and throws if it fails, unless the command was created with <see cref="AllowFailure"/>.

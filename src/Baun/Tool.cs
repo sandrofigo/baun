@@ -67,4 +67,36 @@ public static class Tool
         AbsolutePath? workingDirectory = null,
         CancellationToken cancellationToken = default) =>
         Command(fileName).Arguments(arguments).WorkingDirectory(workingDirectory).RunAsync(cancellationToken);
+
+    /// <summary>
+    /// Runs <paramref name="fileName"/> with <paramref name="arguments"/> in the current directory, and throws if it
+    /// fails. Like <see cref="RunAsync(string, string[])"/>, but waits for the tool to exit.
+    /// </summary>
+    /// <param name="fileName">The tool to run, such as <c>dotnet</c>. It's searched in the <c>PATH</c>.</param>
+    /// <param name="arguments">
+    /// The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+    /// </param>
+    /// <returns>What the tool wrote.</returns>
+    /// <exception cref="ToolException">The tool exited with a code other than 0.</exception>
+    public static ToolResult Run(string fileName, params string[] arguments) =>
+        Run(fileName, arguments, workingDirectory: null);
+
+    /// <summary>
+    /// Runs <paramref name="fileName"/> with <paramref name="arguments"/>, and throws if it fails. Like
+    /// <see cref="RunAsync(string, IEnumerable{string}, AbsolutePath?, CancellationToken)"/>, but waits for the tool to exit.
+    /// </summary>
+    /// <param name="fileName">The tool to run, such as <c>dotnet</c>. It's searched in the <c>PATH</c>.</param>
+    /// <param name="arguments">
+    /// The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+    /// </param>
+    /// <param name="workingDirectory">The directory to run the tool in, or <see langword="null"/> for the current one.</param>
+    /// <param name="cancellationToken">Stops the tool, with the processes it started, when it's canceled.</param>
+    /// <returns>What the tool wrote.</returns>
+    /// <exception cref="ToolException">The tool exited with a code other than 0.</exception>
+    public static ToolResult Run(
+        string fileName,
+        IEnumerable<string> arguments,
+        AbsolutePath? workingDirectory = null,
+        CancellationToken cancellationToken = default) =>
+        Command(fileName).Arguments(arguments).WorkingDirectory(workingDirectory).Run(cancellationToken);
 }
