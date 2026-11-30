@@ -2,4 +2,5 @@
 dotnet_style_require_accessibility_modifiers = omit_if_default
 csharp_default_private_modifier = implicit
 resharper_all_underscore_local_parameter_name_highlighting = none
+resharper_member_can_be_made_static_local_highlighting = none
 resharper_csharp_naming_rule.private_instance_fields = AaBb, _+aaBb, aaBb

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `baun init` turns off the suggestion of ReSharper and Rider to make private members static in project builds, since steps must be instance properties. In an existing build, run `baun init` to update its IDE settings.
+
 ## [0.12.0] - 2026-11-30
 
 ### Added

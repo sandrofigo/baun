@@ -259,6 +259,18 @@ public sealed class CliAppTests : IDisposable
     }
 
     [Fact]
+    public async Task Init_turns_off_the_make_static_inspection_of_resharper_for_steps()
+    {
+        await RunAsync("init", "--project");
+
+        string editorConfig = File.ReadAllText(root / "build" / ".editorconfig");
+        string dotSettings = File.ReadAllText(root / "build" / "_build.csproj.DotSettings");
+
+        Assert.Contains("resharper_member_can_be_made_static_local_highlighting = none", editorConfig);
+        Assert.Contains("InspectionSeverities/=MemberCanBeMadeStatic_002ELocal/@EntryIndexedValue\">DO_NOT_SHOW</s:String>", dotSettings);
+    }
+
+    [Fact]
     public async Task Init_writes_the_dot_settings_as_rider_saves_them()
     {
         // Rider rewrites the file when it opens the project unless it's already in the form Rider saves it in.

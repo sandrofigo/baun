@@ -37,7 +37,7 @@ A project build is a regular .NET console project, for example in a `build` fold
 
 `baun init` adds an empty `Directory.Build.props` and `Directory.Build.targets` to the build folder, so the build doesn't pick up your repository's settings, such as TreatWarningsAsErrors or analyzers, which could break it. Put settings for the build in these files, because init never overwrites them. Central package management is off, so the version of Baun stays in the project file.
 
-Init also adds an `.editorconfig` and a `_build.csproj.DotSettings` file, so IDEs don't flag the conventions of baun builds, such as `_ => _`. Without the [baun CLI](../../reference/cli/), you run a step with the .NET SDK directly:
+Init also adds an `.editorconfig` and a `_build.csproj.DotSettings` file, so IDEs don't flag the conventions of baun builds, such as `_ => _` or steps that could be static. Without the [baun CLI](../../reference/cli/), you run a step with the .NET SDK directly:
 
 ```shell
 dotnet run --project build -- Test
