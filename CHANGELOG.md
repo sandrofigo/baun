@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `Git.GetBranchesAsync`, which returns the local branches sorted by name, and `Git.GetRemoteBranchesAsync`, which returns the remote-tracking branches of a remote without its name, such as `main` for `origin/main`.
 - Added `GitRepository`, a repository read through a directory in it, with `GitRepository.Current` for the repository of the build at `RootDirectory`. Its `GetCurrentTagAsync`, `GetCurrentTagsAsync`, `GetDefaultBranchAsync`, `GetCurrentBranchAsync`, `GetBranchesAsync` and `GetRemoteBranchesAsync` run their counterparts on `Git` in that directory, so it isn't passed each time.
 - Added `EnvironmentVariables`, which reads environment variables as text, booleans or numbers and treats an empty variable as not set.
+- Added synchronous counterparts of the methods of `Git` and `GitRepository`, such as `Git.Run`, `Git.GetCurrentTag` and `GitRepository.GetCurrentBranch`, which wait for git to exit, for code that doesn't otherwise need to be async.
 
 ### Changed
 

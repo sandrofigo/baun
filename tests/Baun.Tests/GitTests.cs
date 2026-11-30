@@ -133,6 +133,41 @@ public sealed class GitTests : IDisposable
         await Assert.ThrowsAsync<ToolException>(() => Git.GetDefaultBranchAsync(repository, cancellationToken: TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task Reads_the_repository_synchronously_like_the_async_methods()
+    {
+        await InitAsync();
+        await GitAsync("branch", "feature/login");
+        await GitAsync("tag", "v1.0.0");
+        await GitAsync("tag", "v1.10.0");
+        await CloneAsync();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        Assert.Equal("v1.10.0", Git.GetCurrentTag(repository, cancellationToken));
+        Assert.Equal(["v1.10.0", "v1.0.0"], Git.GetCurrentTags(repository, cancellationToken));
+        Assert.Equal("release", Git.GetCurrentBranch(repository, cancellationToken));
+        Assert.Equal(["feature/login", "release"], Git.GetBranches(repository, cancellationToken));
+        Assert.Equal(["feature/login", "release"], Git.GetRemoteBranches(clone, cancellationToken: cancellationToken));
+        Assert.Equal("release", Git.GetDefaultBranch(clone, cancellationToken: cancellationToken));
+    }
+
+    [Fact]
+    public async Task Runs_git_synchronously()
+    {
+        await InitAsync();
+
+        ToolResult result = Git.Run(["branch", "--show-current"], repository, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["release"], result.StandardOutput);
+    }
+
+    [Fact]
+    public void Throws_outside_a_repository_synchronously()
+    {
+        Assert.Throws<ToolException>(() => Git.GetCurrentTag(repository, TestContext.Current.CancellationToken));
+        Assert.Throws<ToolException>(() => Git.Run(["status"], repository, TestContext.Current.CancellationToken));
+    }
+
     [Theory]
     [InlineData(ToolStream.StandardError, "fatal: not a git repository (or any of the parent directories): .git", LogLevel.Error)]
     [InlineData(ToolStream.StandardError, "error: pathspec 'x' did not match any file(s) known to git", LogLevel.Error)]

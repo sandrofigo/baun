@@ -67,7 +67,7 @@ public static class Git
     /// <param name="cancellationToken">Stops git when it's canceled.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<string?> GetCurrentTagAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
-        (await GetCurrentTagsAsync(workingDirectory, cancellationToken)).FirstOrDefault();
+        (await GetCurrentTagsAsync(workingDirectory, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
 
     /// <summary>
     /// Returns all tags of the commit that is checked out, such as <c>v1.2.3</c> and <c>latest</c>, sorted by version
@@ -78,7 +78,7 @@ public static class Git
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<IReadOnlyList<string>> GetCurrentTagsAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
-        ToolResult result = await RunAsync(["tag", "--points-at", "HEAD", "--sort=-version:refname"], workingDirectory, cancellationToken);
+        ToolResult result = await RunAsync(["tag", "--points-at", "HEAD", "--sort=-version:refname"], workingDirectory, cancellationToken).ConfigureAwait(false);
 
         return [.. Lines(result)];
     }
@@ -92,7 +92,7 @@ public static class Git
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<string?> GetCurrentBranchAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
-        ToolResult result = await RunAsync(["branch", "--show-current"], workingDirectory, cancellationToken);
+        ToolResult result = await RunAsync(["branch", "--show-current"], workingDirectory, cancellationToken).ConfigureAwait(false);
 
         return FirstLine(result);
     }
@@ -106,7 +106,7 @@ public static class Git
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<IReadOnlyList<string>> GetBranchesAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
-        ToolResult result = await RunAsync(["for-each-ref", "--format=%(refname:short)", "refs/heads"], workingDirectory, cancellationToken);
+        ToolResult result = await RunAsync(["for-each-ref", "--format=%(refname:short)", "refs/heads"], workingDirectory, cancellationToken).ConfigureAwait(false);
 
         return [.. Lines(result)];
     }
@@ -128,7 +128,7 @@ public static class Git
         string prefix = $"refs/remotes/{remote}/";
 
         // The full ref name, since the short name of refs/remotes/origin/HEAD is just "origin" in newer versions of git.
-        ToolResult result = await RunAsync(["for-each-ref", "--format=%(refname)", prefix], workingDirectory, cancellationToken);
+        ToolResult result = await RunAsync(["for-each-ref", "--format=%(refname)", prefix], workingDirectory, cancellationToken).ConfigureAwait(false);
 
         return [.. Lines(result)
             .Where(reference => reference.StartsWith(prefix, StringComparison.Ordinal))
@@ -156,7 +156,8 @@ public static class Git
         ToolResult local = await Command("symbolic-ref", "--quiet", "--short", $"refs/remotes/{remote}/HEAD")
             .WorkingDirectory(workingDirectory)
             .AllowFailure()
-            .RunAsync(cancellationToken);
+            .RunAsync(cancellationToken)
+            .ConfigureAwait(false);
 
         if (local.ExitCode == 0 && FirstLine(local) is { } reference)
         {
@@ -170,14 +171,14 @@ public static class Git
             throw new ToolException(FileName, local);
         }
 
-        ToolResult remotes = await RunAsync(["remote"], workingDirectory, cancellationToken);
+        ToolResult remotes = await RunAsync(["remote"], workingDirectory, cancellationToken).ConfigureAwait(false);
 
         if (!Lines(remotes).Contains(remote, StringComparer.Ordinal))
         {
             return null;
         }
 
-        ToolResult symbolicRefs = await RunAsync(["ls-remote", "--symref", remote, "HEAD"], workingDirectory, cancellationToken);
+        ToolResult symbolicRefs = await RunAsync(["ls-remote", "--symref", remote, "HEAD"], workingDirectory, cancellationToken).ConfigureAwait(false);
 
         foreach (string line in Lines(symbolicRefs))
         {
@@ -192,6 +193,89 @@ public static class Git
 
         return null;
     }
+
+    /// <summary>
+    /// Runs <c>git</c> with <paramref name="arguments"/> in the current directory, and throws if it fails. Like
+    /// <see cref="RunAsync(string[])"/>, but waits for git to exit.
+    /// </summary>
+    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
+    /// <returns>What git wrote.</returns>
+    /// <exception cref="ToolException">git exited with a code other than 0.</exception>
+    public static ToolResult Run(params string[] arguments) => RunAsync(arguments).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Runs <c>git</c> with <paramref name="arguments"/>, and throws if it fails. Like
+    /// <see cref="RunAsync(IEnumerable{string}, AbsolutePath?, CancellationToken)"/>, but waits for git to exit.
+    /// </summary>
+    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
+    /// <param name="workingDirectory">The directory to run in, or <see langword="null"/> for the current one.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <returns>What git wrote.</returns>
+    /// <exception cref="ToolException">git exited with a code other than 0.</exception>
+    public static ToolResult Run(IEnumerable<string> arguments, AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
+        RunAsync(arguments, workingDirectory, cancellationToken).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Returns the tag of the commit that is checked out, like <see cref="GetCurrentTagAsync"/>, but waits for git to exit.
+    /// </summary>
+    /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
+    public static string? GetCurrentTag(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
+        GetCurrentTagAsync(workingDirectory, cancellationToken).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Returns all tags of the commit that is checked out, like <see cref="GetCurrentTagsAsync"/>, but waits for git to exit.
+    /// </summary>
+    /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
+    public static IReadOnlyList<string> GetCurrentTags(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
+        GetCurrentTagsAsync(workingDirectory, cancellationToken).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Returns the branch that is checked out, like <see cref="GetCurrentBranchAsync"/>, but waits for git to exit.
+    /// </summary>
+    /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
+    public static string? GetCurrentBranch(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
+        GetCurrentBranchAsync(workingDirectory, cancellationToken).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Returns the local branches of the repository, like <see cref="GetBranchesAsync"/>, but waits for git to exit.
+    /// </summary>
+    /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
+    public static IReadOnlyList<string> GetBranches(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
+        GetBranchesAsync(workingDirectory, cancellationToken).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Returns the branches of <paramref name="remote"/> without its name, like <see cref="GetRemoteBranchesAsync"/>, but
+    /// waits for git to exit.
+    /// </summary>
+    /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
+    /// <param name="remote">The remote whose branches to return. Defaults to <c>origin</c>.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
+    public static IReadOnlyList<string> GetRemoteBranches(
+        AbsolutePath? workingDirectory = null, string remote = DefaultRemote, CancellationToken cancellationToken = default) =>
+        GetRemoteBranchesAsync(workingDirectory, remote, cancellationToken).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Returns the default branch of <paramref name="remote"/>, like <see cref="GetDefaultBranchAsync"/>, but waits for git
+    /// to exit.
+    /// </summary>
+    /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
+    /// <param name="remote">The remote whose default branch to return. Defaults to <c>origin</c>.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <exception cref="ToolException">
+    /// git failed, for example outside a repository or because the remote couldn't be reached.
+    /// </exception>
+    public static string? GetDefaultBranch(
+        AbsolutePath? workingDirectory = null, string remote = DefaultRemote, CancellationToken cancellationToken = default) =>
+        GetDefaultBranchAsync(workingDirectory, remote, cancellationToken).GetAwaiter().GetResult();
 
     private static string? FirstLine(ToolResult result) => Lines(result).FirstOrDefault();
 

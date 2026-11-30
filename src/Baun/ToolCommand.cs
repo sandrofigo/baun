@@ -221,10 +221,11 @@ public sealed class ToolCommand
         {
             // Both streams are read at the same time, so a tool can't block on a full buffer of the other one.
             await Task.WhenAll(
-                ReadLinesAsync(process.StandardOutput, standardOutput, ToolStream.StandardOutput, cancellationToken),
-                ReadLinesAsync(process.StandardError, standardError, ToolStream.StandardError, cancellationToken));
+                    ReadLinesAsync(process.StandardOutput, standardOutput, ToolStream.StandardOutput, cancellationToken),
+                    ReadLinesAsync(process.StandardError, standardError, ToolStream.StandardError, cancellationToken))
+                .ConfigureAwait(false);
 
-            await process.WaitForExitAsync(cancellationToken);
+            await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -310,7 +311,7 @@ public sealed class ToolCommand
 
     private async Task ReadLinesAsync(StreamReader reader, List<string> lines, ToolStream stream, CancellationToken cancellationToken)
     {
-        while (await reader.ReadLineAsync(cancellationToken) is { } line)
+        while (await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false) is { } line)
         {
             lines.Add(line);
             logger.Write(new ToolOutputLine(stream, MaskSecrets(line)));

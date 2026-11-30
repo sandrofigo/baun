@@ -107,6 +107,26 @@ public sealed class GitRepositoryTests : IDisposable
         Assert.Equal(["v1.2.0", "v1.0.0"], await new GitRepository(repository).GetCurrentTagsAsync(TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task Reads_the_repository_synchronously_like_git()
+    {
+        await InitAsync();
+        await GitAsync("branch", "feature/login");
+        await GitAsync("tag", "v1.0.0");
+        await GitAsync("tag", "v1.2.0");
+        await GitAsync("clone", repository, clone);
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        GitRepository local = new(repository);
+        GitRepository cloned = new(clone);
+
+        Assert.Equal("v1.2.0", local.GetCurrentTag(cancellationToken));
+        Assert.Equal(["v1.2.0", "v1.0.0"], local.GetCurrentTags(cancellationToken));
+        Assert.Equal("release", local.GetCurrentBranch(cancellationToken));
+        Assert.Equal(["feature/login", "release"], local.GetBranches(cancellationToken));
+        Assert.Equal(["feature/login", "release"], cloned.GetRemoteBranches(cancellationToken: cancellationToken));
+        Assert.Equal("release", cloned.GetDefaultBranch(cancellationToken: cancellationToken));
+    }
+
     private async Task InitAsync()
     {
         await GitAsync("init", "--initial-branch", "release");

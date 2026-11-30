@@ -19,7 +19,7 @@ await Git.RunAsync("fetch", "--tags");
 - `Git.GetBranchesAsync()` returns the local branches, sorted by name, or an empty list before the first commit.
 - `Git.GetRemoteBranchesAsync()` returns the branches of the remote origin, or of `remote`, without its name, from the remote-tracking branches.
 
-They take an optional directory in the repository and a cancellation token, and throw a `ToolException` outside a repository. Since they run git, use them in a step rather than as a parameter's initial value. For example, to release the tag of the current commit unless `--tag` is passed:
+They take an optional directory in the repository and a cancellation token, and throw a `ToolException` outside a repository. Each has a synchronous counterpart without `Async`, such as `Git.GetCurrentTag()` and `Git.Run(...)`, which waits for git to exit, for code that doesn't otherwise need to be async, such as a helper method. Since they run git, use them in a step rather than as a parameter's initial value. For example, to release the tag of the current commit unless `--tag` is passed:
 
 ```csharp
 [Parameter("Tag to release. Defaults to the tag of the current commit")]
@@ -44,7 +44,7 @@ Step Pack() => _ => _
 - `GetBranchesAsync()` returns the local branches, sorted by name, or an empty list before the first commit.
 - `GetRemoteBranchesAsync()` returns the branches of the remote origin without its name, such as main for origin/main, sorted by name. It reads the remote-tracking branches that `git fetch` updates, so it doesn't contact the remote. Pass `remote` to read another remote. It returns an empty list when the repository has no such remote.
 
-They run the methods of the same name on `Git` in the directory of the repository, so they only take a cancellation token, and `remote` where it applies. They throw a `ToolException` when the directory isn't in a repository. To read another repository, create one for a directory in it, such as `new GitRepository(RootDirectory / "external" / "lib")`. Creating one doesn't run git.
+They run the methods of the same name on `Git` in the directory of the repository, so they only take a cancellation token, and `remote` where it applies. Like those, each has a synchronous counterpart, such as `GetCurrentTag()`. They throw a `ToolException` when the directory isn't in a repository. To read another repository, create one for a directory in it, such as `new GitRepository(RootDirectory / "external" / "lib")`. Creating one doesn't run git.
 
 For example, to publish only from the default branch:
 
