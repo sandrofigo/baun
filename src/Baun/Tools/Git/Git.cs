@@ -2,7 +2,7 @@ namespace Baun.Tools.Git;
 
 /// <summary>
 /// Runs <c>git</c> and reads information about the repository, such as <see cref="GetCurrentTagAsync"/>,
-/// <see cref="GetCurrentTagsAsync"/>, <see cref="GetCurrentBranchAsync"/> and <see cref="GetDefaultBranchAsync"/>. It writes the output of git with <see cref="Logger"/>, which logs its errors and
+/// <see cref="GetCurrentTagsAsync"/>, <see cref="GetCurrentBranchAsync"/>, <see cref="GetBranchesAsync"/>, <see cref="GetRemoteBranchesAsync"/> and <see cref="GetDefaultBranchAsync"/>. It writes the output of git with <see cref="Logger"/>, which logs its errors and
 /// warnings as such.
 /// </summary>
 public static class Git
@@ -95,6 +95,45 @@ public static class Git
         ToolResult result = await RunAsync(["branch", "--show-current"], workingDirectory, cancellationToken);
 
         return FirstLine(result);
+    }
+
+    /// <summary>
+    /// Returns the local branches of the repository, such as <c>main</c> and <c>feature/login</c>, sorted by name, or an
+    /// empty list if it has none, such as before the first commit.
+    /// </summary>
+    /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
+    public static async Task<IReadOnlyList<string>> GetBranchesAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
+    {
+        ToolResult result = await RunAsync(["for-each-ref", "--format=%(refname:short)", "refs/heads"], workingDirectory, cancellationToken);
+
+        return [.. Lines(result)];
+    }
+
+    /// <summary>
+    /// Returns the branches of <paramref name="remote"/> without its name, such as <c>main</c> for <c>origin/main</c>,
+    /// sorted by name, or an empty list if the repository has no such remote. It reads the remote-tracking branches,
+    /// which <c>git fetch</c> updates, so it doesn't contact the remote.
+    /// </summary>
+    /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
+    /// <param name="remote">The remote whose branches to return. Defaults to <c>origin</c>.</param>
+    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
+    public static async Task<IReadOnlyList<string>> GetRemoteBranchesAsync(
+        AbsolutePath? workingDirectory = null, string remote = DefaultRemote, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(remote);
+
+        string prefix = $"refs/remotes/{remote}/";
+
+        // The full ref name, since the short name of refs/remotes/origin/HEAD is just "origin" in newer versions of git.
+        ToolResult result = await RunAsync(["for-each-ref", "--format=%(refname)", prefix], workingDirectory, cancellationToken);
+
+        return [.. Lines(result)
+            .Where(reference => reference.StartsWith(prefix, StringComparison.Ordinal))
+            .Select(reference => reference[prefix.Length..])
+            .Where(branch => branch != "HEAD")];
     }
 
     /// <summary>

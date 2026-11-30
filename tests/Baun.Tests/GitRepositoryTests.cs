@@ -46,6 +46,54 @@ public sealed class GitRepositoryTests : IDisposable
         Assert.Equal("release", await GitRepository.GetCurrentBranchAsync(repository, TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task Returns_the_branches_like_git()
+    {
+        await InitAsync();
+        await GitAsync("branch", "feature/login");
+        await GitAsync("checkout", "--detach");
+
+        Assert.Equal(["feature/login", "release"], await GitRepository.GetBranchesAsync(repository, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Returns_the_remote_branches_like_git()
+    {
+        await InitAsync();
+        await GitAsync("branch", "feature/login");
+        await GitAsync("clone", repository, clone);
+
+        Assert.Equal(["feature/login", "release"], await GitRepository.GetRemoteBranchesAsync(clone, cancellationToken: TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Returns_no_remote_branches_without_the_remote()
+    {
+        await InitAsync();
+
+        Assert.Empty(await GitRepository.GetRemoteBranchesAsync(repository, cancellationToken: TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Returns_the_current_tag_like_git()
+    {
+        await InitAsync();
+        await GitAsync("tag", "v1.0.0");
+        await GitAsync("tag", "v1.2.0");
+
+        Assert.Equal("v1.2.0", await GitRepository.GetCurrentTagAsync(repository, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Returns_the_current_tags_like_git()
+    {
+        await InitAsync();
+        await GitAsync("tag", "v1.0.0");
+        await GitAsync("tag", "v1.2.0");
+
+        Assert.Equal(["v1.2.0", "v1.0.0"], await GitRepository.GetCurrentTagsAsync(repository, TestContext.Current.CancellationToken));
+    }
+
     private async Task InitAsync()
     {
         await GitAsync("init", "--initial-branch", "release");
