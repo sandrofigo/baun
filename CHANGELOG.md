@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-30
+
 ### Added
 
 - Builds repeat their warnings and errors before the summary, so failures are easy to find in long logs. The warnings come first and the errors last, each with the step that wrote it. Identical messages of a step are repeated once, exceptions only with their type and message, and on CI they're written in a log group named Errors and Warnings.
@@ -241,7 +243,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single-file (`Build.cs`) and project (`build/Build.csproj`) builds, with Spectre.Console output.
 - `baun` tool (`Baun.Cli`) that runs builds and creates or updates them with `baun init`, including bootstrap scripts that install the .NET SDK locally when it's missing.
 
-[Unreleased]: https://github.com/sandrofigo/baun/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/sandrofigo/baun/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/sandrofigo/baun/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/sandrofigo/baun/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/sandrofigo/baun/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sandrofigo/baun/compare/v0.7.0...v0.8.0
