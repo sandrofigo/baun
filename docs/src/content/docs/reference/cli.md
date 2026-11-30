@@ -23,7 +23,7 @@ The new build has a few sample steps and references the same version of baun as 
 
 The command also creates an empty [`.baun/parameters.json`](../../guides/parameters/), also when it updates an existing build. It uses the nearest existing `.baun` folder in the current folder or its parents, or creates one in the current folder, and never overwrites an existing parameters file. It also adds `temp/` to `.baun/.gitignore`, so files baun creates while it runs, such as the [plan](#viewing-the-plan) page, stay out of git.
 
-When you create a project build and there is a solution in the current folder or up to three levels of subfolders, such as `src/MyApp.sln`, init asks whether to add the build project to it. If you agree, it runs `dotnet sln add --in-root`, so the build project sits at the root of the solution. With several solutions, you pick one. When init can't ask, it leaves the solution alone.
+When you create a project build and there is a solution in the current folder or up to three levels of subfolders, such as `src/MyApp.sln`, init asks whether to add the build project to it. If you agree, it runs `dotnet sln add --in-root`, so the build project sits at the root of the solution. It also turns off building the build project in the solution's configurations, so a step that builds the solution doesn't rebuild the build that runs it. With several solutions, you pick one. When init can't ask, it leaves the solution alone.
 
 ## Running Without the .NET SDK
 

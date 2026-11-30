@@ -327,6 +327,93 @@ public sealed class CliAppTests : IDisposable
     }
 
     [Fact]
+    public async Task Init_excludes_the_build_project_from_the_build_of_an_slnx_solution()
+    {
+        // The solution as dotnet sln add leaves it, since the tests don't run processes.
+        Write("src/My.slnx", """
+            <Solution>
+              <Project Path="../build/_build.csproj" />
+              <Project Path="App/App.csproj" />
+            </Solution>
+            """);
+        console.Interactive();
+        console.Input.PushTextWithEnter("y");
+
+        var exitCode = await RunAsync("init", "--project", "--no-bootstrap");
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains($"Added {Path.Combine("build", "_build.csproj")} to {Path.Combine("src", "My.slnx")}, excluded from its build", console.Output);
+        Assert.Equal("""
+            <Solution>
+              <Project Path="../build/_build.csproj">
+                <Build Project="false" />
+              </Project>
+              <Project Path="App/App.csproj" />
+            </Solution>
+            """, File.ReadAllText(root / "src" / "My.slnx").Trim().ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
+    public async Task Init_excludes_the_build_project_from_the_build_of_an_sln_solution()
+    {
+        const string build = "{269274D8-093E-4BB5-8301-0B1A59372AF8}";
+        const string app = "{431AB79F-AF7F-479D-8C74-52BEAF095067}";
+        Write("My.sln", $$"""
+            Microsoft Visual Studio Solution File, Format Version 12.00
+            # Visual Studio Version 17
+            VisualStudioVersion = 17.0.31903.59
+            MinimumVisualStudioVersion = 10.0.40219.1
+            Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App", "src\App\App.csproj", "{{app}}"
+            EndProject
+            Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "_build", "build\_build.csproj", "{{build}}"
+            EndProject
+            Global
+            	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+            		Debug|Any CPU = Debug|Any CPU
+            		Release|Any CPU = Release|Any CPU
+            	EndGlobalSection
+            	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+            		{{app}}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+            		{{app}}.Debug|Any CPU.Build.0 = Debug|Any CPU
+            		{{app}}.Release|Any CPU.ActiveCfg = Release|Any CPU
+            		{{app}}.Release|Any CPU.Build.0 = Release|Any CPU
+            		{{build}}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+            		{{build}}.Debug|Any CPU.Build.0 = Debug|Any CPU
+            		{{build}}.Release|Any CPU.ActiveCfg = Release|Any CPU
+            		{{build}}.Release|Any CPU.Build.0 = Release|Any CPU
+            	EndGlobalSection
+            EndGlobal
+            """);
+        console.Interactive();
+        console.Input.PushTextWithEnter("y");
+
+        var exitCode = await RunAsync("init", "--project", "--no-bootstrap");
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains($"Added {Path.Combine("build", "_build.csproj")} to My.sln, excluded from its build", console.Output);
+        string solution = File.ReadAllText(root / "My.sln");
+        Assert.Contains($"{build}.Debug|Any CPU.ActiveCfg = Debug|Any CPU", solution);
+        Assert.DoesNotContain($"{build}.Debug|Any CPU.Build.0", solution);
+        Assert.DoesNotContain($"{build}.Release|Any CPU.Build.0", solution);
+        Assert.Contains($"{app}.Debug|Any CPU.Build.0 = Debug|Any CPU", solution);
+        Assert.Contains($"{app}.Release|Any CPU.Build.0 = Release|Any CPU", solution);
+    }
+
+    [Fact]
+    public async Task Init_warns_when_excluding_the_build_project_from_the_solution_build_fails()
+    {
+        Write("My.slnx", "<Solution />");
+        console.Interactive();
+        console.Input.PushTextWithEnter("y");
+
+        var exitCode = await RunAsync("init", "--project", "--no-bootstrap");
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains($"Added {Path.Combine("build", "_build.csproj")} to My.slnx", console.Output);
+        Assert.Contains($"Warning: Couldn't exclude {Path.Combine("build", "_build.csproj")} from the build of My.slnx.", console.Output);
+    }
+
+    [Fact]
     public async Task Init_finds_solutions_in_subfolders()
     {
         Write("src/My.sln", "");

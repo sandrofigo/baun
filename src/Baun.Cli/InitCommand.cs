@@ -1,6 +1,9 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
+using Microsoft.VisualStudio.SolutionPersistence;
+using Microsoft.VisualStudio.SolutionPersistence.Model;
+using Microsoft.VisualStudio.SolutionPersistence.Serializer;
 using Spectre.Console;
 using Spectre.Console.Cli;
 
@@ -172,7 +175,7 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
         {
             await CreateDirectoryBuildFilesAsync(cancellationToken);
             await WriteIdeSettingsAsync(cancellationToken);
-            await AddToSolutionAsync(files.Keys.Single(path => path.Extension == ".csproj"));
+            await AddToSolutionAsync(files.Keys.Single(path => path.Extension == ".csproj"), cancellationToken);
         }
 
         AbsolutePath gitIgnore = context.Directory / ".gitignore";
@@ -260,10 +263,10 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
     /// <summary>
     /// Asks whether to add the new build project to a solution (<c>.sln</c> or <c>.slnx</c>) in the current folder or
     /// its subfolders, and
-    /// adds it to the root of the solution with <c>dotnet sln add</c>. Doesn't ask, and doesn't add it, when there is no
-    /// solution or baun init can't ask.
+    /// adds it to the root of the solution with <c>dotnet sln add</c>, excluded from the solution's build. Doesn't ask,
+    /// and doesn't add it, when there is no solution or baun init can't ask.
     /// </summary>
-    private async Task AddToSolutionAsync(AbsolutePath projectFile)
+    private async Task AddToSolutionAsync(AbsolutePath projectFile, CancellationToken cancellationToken)
     {
         var solutions = FindSolutions(context.Directory, depth: 0)
             .Select(Relative)
@@ -284,14 +287,53 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
             return;
         }
 
-        if (await TryRunAsync("dotnet", ["sln", solution, "add", "--in-root", project]))
-        {
-            console.WriteSuccess($"Added {Markup.Escape(project)} to {Markup.Escape(solution)}");
-        }
-        else
+        if (!await TryRunAsync("dotnet", ["sln", solution, "add", "--in-root", project]))
         {
             string command = $"dotnet sln {solution} add --in-root {project}";
             console.WriteWarning($"Couldn't add {Markup.Escape(project)} to {Markup.Escape(solution)}. Run {Theme.Accent(command)} to add it.");
+            return;
+        }
+
+        if (await TryExcludeFromBuildAsync(context.Directory / solution, projectFile, cancellationToken))
+        {
+            console.WriteSuccess($"Added {Markup.Escape(project)} to {Markup.Escape(solution)}, excluded from its build");
+        }
+        else
+        {
+            console.WriteSuccess($"Added {Markup.Escape(project)} to {Markup.Escape(solution)}");
+            console.WriteWarning($"Couldn't exclude {Markup.Escape(project)} from the build of {Markup.Escape(solution)}. Turn off building it in the solution's configurations, so building the solution doesn't overwrite the running build.");
+        }
+    }
+
+    /// <summary>
+    /// Turns off building <paramref name="projectFile"/> in all configurations of <paramref name="solution"/>. Building
+    /// the solution from a step would otherwise rebuild the build project while it runs, which fails on Windows, where
+    /// its files are locked.
+    /// </summary>
+    /// <returns><see langword="false"/> if the solution can't be read or written, or doesn't contain the project.</returns>
+    private static async Task<bool> TryExcludeFromBuildAsync(AbsolutePath solution, AbsolutePath projectFile, CancellationToken cancellationToken)
+    {
+        try
+        {
+            ISolutionSerializer serializer = SolutionSerializers.GetSerializerByMoniker(solution)!;
+            SolutionModel model = await serializer.OpenAsync(solution, cancellationToken);
+
+            // Solutions separate the directories of project paths with \, also on Linux and macOS.
+            SolutionProjectModel? project = model.SolutionProjects.FirstOrDefault(item =>
+                (AbsolutePath)Path.GetFullPath(item.FilePath.Replace('\\', '/'), solution.Parent!) == projectFile);
+
+            if (project is null)
+            {
+                return false;
+            }
+
+            project.AddProjectConfigurationRule(new ConfigurationRule(BuildDimension.Build, "*", "*", bool.FalseString));
+            await serializer.SaveAsync(solution, model, cancellationToken);
+            return true;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return false;
         }
     }
 

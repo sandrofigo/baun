@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `baun init` excludes the build project from the build of the solution it adds it to, so a step that builds the solution doesn't rebuild the build that runs it, which fails on Windows while the build's files are in use.
+
 ## [0.12.1] - 2026-11-30
 
 ### Changed
