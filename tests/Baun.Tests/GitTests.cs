@@ -1,6 +1,5 @@
 using Baun.Logging;
 using Baun.Tools.Git;
-using Spectre.Console.Testing;
 
 namespace Baun.Tests;
 
@@ -10,24 +9,16 @@ public sealed class GitTests : IDisposable
 
     private readonly AbsolutePath clone = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
 
-    private readonly TestConsole console = new();
-
-    // Outside a build, messages go to the real console, where they would end up in the output of dotnet test.
-    private readonly SerilogBackend backend;
-
-    private readonly IDisposable scope;
+    private readonly TestLog log = new();
 
     public GitTests()
     {
-        backend = SerilogBackend.ForConsole(console, LogLevel.Debug);
-        scope = Log.Use(backend);
         repository.CreateDirectory();
     }
 
     public void Dispose()
     {
-        scope.Dispose();
-        backend.Dispose();
+        log.Dispose();
         repository.Delete();
         clone.Delete();
     }
@@ -123,7 +114,7 @@ public sealed class GitTests : IDisposable
         await InitAsync();
 
         Assert.Null(await Git.GetDefaultBranchAsync(repository, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.DoesNotContain("fatal:", console.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("fatal:", log.Output, StringComparison.Ordinal);
     }
 
     [Fact]

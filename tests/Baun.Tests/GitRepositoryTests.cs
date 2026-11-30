@@ -1,6 +1,5 @@
 using Baun.Logging;
 using Baun.Tools.Git;
-using Spectre.Console.Testing;
 
 namespace Baun.Tests;
 
@@ -10,21 +9,16 @@ public sealed class GitRepositoryTests : IDisposable
 
     private readonly AbsolutePath clone = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
 
-    // Outside a build, messages go to the real console, where they would end up in the output of dotnet test.
-    private readonly SerilogBackend backend = SerilogBackend.ForConsole(new TestConsole(), LogLevel.Debug);
-
-    private readonly IDisposable scope;
+    private readonly TestLog log = new();
 
     public GitRepositoryTests()
     {
-        scope = Log.Use(backend);
         repository.CreateDirectory();
     }
 
     public void Dispose()
     {
-        scope.Dispose();
-        backend.Dispose();
+        log.Dispose();
         repository.Delete();
         clone.Delete();
     }

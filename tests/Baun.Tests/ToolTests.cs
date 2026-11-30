@@ -173,6 +173,8 @@ public class ToolTests
     [Fact]
     public void Runs_a_tool_synchronously()
     {
+        using var log = new TestLog();
+
         ToolResult result = Tool.Run("dotnet", ["--version"], cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result.ExitCode);
@@ -182,12 +184,16 @@ public class ToolTests
     [Fact]
     public void Throws_when_a_tool_run_synchronously_fails()
     {
+        using var log = new TestLog();
+
         Assert.Throws<ToolException>(() => Tool.Run("dotnet", ["no-such-command-for-baun"], cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
     public void Returns_the_exit_code_of_a_command_run_synchronously_that_allows_failure()
     {
+        using var log = new TestLog();
+
         ToolResult result = Tool.Command("dotnet").Arguments("no-such-command-for-baun").AllowFailure().Run(TestContext.Current.CancellationToken);
 
         Assert.NotEqual(0, result.ExitCode);
@@ -196,6 +202,8 @@ public class ToolTests
     [Fact]
     public void Throws_when_the_working_directory_of_a_command_run_synchronously_does_not_exist()
     {
+        using var log = new TestLog();
+
         AbsolutePath directory = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
 
         Assert.Throws<InvalidOperationException>(
@@ -239,9 +247,7 @@ public class ToolTests
 
     private static async Task<InvalidOperationException> RunOutsideABuildAsync(string fileName)
     {
-        // Outside a build, messages go to the real console, where they would end up in the output of dotnet test.
-        using var backend = SerilogBackend.ForConsole(new TestConsole(), LogLevel.Debug);
-        using IDisposable scope = Log.Use(backend);
+        using var log = new TestLog();
 
         return await Assert.ThrowsAsync<InvalidOperationException>(
             () => Tool.Command(fileName).RunAsync(TestContext.Current.CancellationToken));
@@ -253,9 +259,7 @@ public class ToolTests
         AbsolutePath directory = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
         directory.CreateDirectory();
 
-        // Outside a build, messages go to the real console, where they would end up in the output of dotnet test.
-        using var backend = SerilogBackend.ForConsole(new TestConsole(), LogLevel.Debug);
-        using IDisposable scope = Log.Use(backend);
+        using var log = new TestLog();
 
         try
         {
@@ -280,9 +284,7 @@ public class ToolTests
         const string Name = "BAUN_TEST_SET_4f2a";
         AbsolutePath project = ToolBuild.WriteEchoProject(Name);
 
-        // Outside a build, messages go to the real console, where they would end up in the output of dotnet test.
-        using var backend = SerilogBackend.ForConsole(new TestConsole(), LogLevel.Debug);
-        using IDisposable scope = Log.Use(backend);
+        using var log = new TestLog();
 
         try
         {
@@ -305,8 +307,7 @@ public class ToolTests
         const string Name = "BAUN_TEST_REMOVE_4f2a";
         AbsolutePath project = ToolBuild.WriteEchoProject(Name);
 
-        using var backend = SerilogBackend.ForConsole(new TestConsole(), LogLevel.Debug);
-        using IDisposable scope = Log.Use(backend);
+        using var log = new TestLog();
 
         Environment.SetEnvironmentVariable(Name, "inherited");
 
