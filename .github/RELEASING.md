@@ -1,6 +1,6 @@
 # Releasing baun
 
-Pushing a version tag starts the [`Release`](workflows/release.yml) workflow. It runs the baun build in [`build/`](../build/Build.cs), which validates `CHANGELOG.md`, tests and packs `Baun` and `Baun.Cli` with the tag's version, pushes them to nuget.org with [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) and creates the GitHub release from the changelog entries.
+Pushing a version tag starts the [`Release`](workflows/release.yml) workflow. It runs the baun build in [`build/`](../build/Build.cs), which validates `CHANGELOG.md`, tests and packs `Baun` and `Baun.Cli` with the tag's version, pushes them to nuget.org with [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) and creates the GitHub release from the changelog entries, with the packages attached as assets.
 
 ## One-Time Setup
 

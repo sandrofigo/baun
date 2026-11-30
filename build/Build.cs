@@ -114,12 +114,16 @@ partial class Build
             string version = GetVersionFromTag();
             string notes = Changelog.Read().GetReleaseNotes(version);
 
-            GitHubRelease release = await GitHubReleases.CreateOrUpdateAsync(new GitHubRelease
+            var release = new GitHubRelease
             {
                 Tag = $"v{version}",
                 Notes = notes,
                 Prerelease = version.Contains('-')
-            });
+            };
+
+            release.AddAssets(ArtifactsDirectory.GlobFiles("*.nupkg"));
+
+            await GitHubReleases.CreateOrUpdateAsync(release);
 
             Log.Information("Released {Release}: {Url}", release.Name, release.Url);
 
