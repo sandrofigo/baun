@@ -118,6 +118,14 @@ public sealed class StepGenerator : IIncrementalGenerator
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    private static readonly DiagnosticDescriptor StepMustNotBeStatic = new(
+        id: "BAUN014",
+        title: "Step must not be static",
+        messageFormat: "The step '{0}' is static, but steps are instance properties. Remove 'static'.",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
     /// <summary>The built-in options of a build, which parameters can't be named after, normalized.</summary>
     private static readonly string[] ReservedParameterNames = new[] { "HELP", "H", "VERSION", "V" };
 
@@ -191,6 +199,17 @@ public sealed class StepGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(
             stepMethods,
             static (context, method) => context.ReportDiagnostic(Diagnostic.Create(StepMustBeProperty, method.Location?.ToLocation(), method.Name)));
+
+        var staticSteps = context.SyntaxProvider
+            .CreateSyntaxProvider(
+                predicate: static (node, _) => IsStepPropertyCandidate(node),
+                transform: static (context, cancellationToken) => GetStaticStep(context, cancellationToken))
+            .Where(static step => step is not null)
+            .Select(static (step, _) => step!);
+
+        context.RegisterSourceOutput(
+            staticSteps,
+            static (context, step) => context.ReportDiagnostic(Diagnostic.Create(StepMustNotBeStatic, step.Location?.ToLocation(), step.Name)));
 
         context.RegisterSourceOutput(
             steps.Combine(parameters).Combine(needsEntryPoint),
@@ -333,6 +352,16 @@ public sealed class StepGenerator : IIncrementalGenerator
         && IsBaunStep(method.ReturnType)
         && method.ContainingType is { TypeKind: TypeKind.Class }
             ? new StepMethod(method.Name, LocationInfo.From(method.Locations.FirstOrDefault()))
+            : null;
+
+    /// <summary>
+    /// Returns a static property of type <c>Step</c>, which baun reports because steps are instance properties.
+    /// </summary>
+    private static StaticStep? GetStaticStep(GeneratorSyntaxContext context, System.Threading.CancellationToken cancellationToken) =>
+        context.SemanticModel.GetDeclaredSymbol(context.Node, cancellationToken) is IPropertySymbol { IsStatic: true } property
+        && IsBaunStep(property.Type)
+        && property.ContainingType is { TypeKind: TypeKind.Class }
+            ? new StaticStep(property.Name, LocationInfo.From(property.Locations.FirstOrDefault()))
             : null;
 
     private static string? GetSimpleName(TypeSyntax type) => type switch
@@ -712,6 +741,8 @@ public sealed class StepGenerator : IIncrementalGenerator
         LocationInfo? Location);
 
     private sealed record StepMethod(string Name, LocationInfo? Location);
+
+    private sealed record StaticStep(string Name, LocationInfo? Location);
 
     private sealed record EntryInfo(string? StepName, LocationInfo? Location);
 

@@ -187,12 +187,12 @@ public class StepControlFlowTests
     }
 
     [Fact]
-    public async Task Fails_for_an_order_with_a_property_that_is_not_a_step()
+    public async Task Fails_for_an_order_with_a_field_that_is_not_a_step()
     {
         var result = await RunAsync(new ForeignOrderBuild());
 
         Assert.Equal(1, result.ExitCode);
-        Assert.Contains("Step Main runs after Helper, which is not a step of ForeignOrderBuild.", result.Output);
+        Assert.Contains("Step Main runs after a lambda, which is not a step of ForeignOrderBuild.", result.Output);
     }
 
     [Fact]
@@ -463,7 +463,7 @@ internal sealed partial class ForeignOrderBuild
 {
     public Step Main => _ => _.After(Helper);
 
-    private static Step Helper => _ => _;
+    private static readonly Step Helper = _ => _;
 }
 
 internal sealed partial class TriggerBuild

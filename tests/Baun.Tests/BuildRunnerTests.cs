@@ -468,7 +468,7 @@ public class BuildRunnerTests
         var result = await RunAsync(build);
 
         Assert.Equal(1, result.ExitCode);
-        Assert.Contains("Step Main depends on Helper, which is not a step of ForeignDependencyBuild.", result.Output);
+        Assert.Contains("Step Main depends on a lambda, which is not a step of ForeignDependencyBuild.", result.Output);
     }
 
     [Fact]
@@ -693,7 +693,7 @@ internal sealed partial class ForeignDependencyBuild
 {
     public Step Main => _ => _.DependsOn(Helper);
 
-    private static Step Helper => _ => _;
+    private static readonly Step Helper = _ => _;
 }
 
 [Entry(nameof(Main))]

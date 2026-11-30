@@ -19,6 +19,7 @@ baun's source generator checks the build class when it compiles and reports mist
 | [`BAUN011`](#baun011) | <span class="baun-severity-error">Error</span> | Parameter name conflicts |
 | [`BAUN012`](#baun012) | <span class="baun-severity-warning">Warning</span> | Parameter hides a built-in option |
 | [`BAUN013`](#baun013) | <span class="baun-severity-error">Error</span> | Step must be a property |
+| [`BAUN014`](#baun014) | <span class="baun-severity-error">Error</span> | Step must not be static |
 
 To turn off a warning you accept on purpose, add its ID to `<NoWarn>` in the project file of the build:
 
@@ -81,3 +82,7 @@ A parameter has the same name as the built-in option `--plan`, `--step` or `--ve
 ## BAUN013
 
 A method of the build class returns a `Step`. Steps are properties, so declare it as `Step Compile => _ => _`. A step can't take arguments; read [parameters](../../guides/parameters/) in its lambda instead.
+
+## BAUN014
+
+A step is a static property. baun runs steps on an instance of the build class, so remove `static`.

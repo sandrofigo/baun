@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A static step is the error BAUN014, instead of being ignored.
+
 ### Changed
 
 - Steps no longer get the suggestion CA1822 to mark them as static, since steps must be instance properties.

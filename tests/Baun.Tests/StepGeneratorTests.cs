@@ -38,7 +38,7 @@ public class StepGeneratorTests
 
                 Step Compile => _ => _;
 
-                static Step Helper => _ => _;
+                static readonly Step Helper = _ => _;
             }
             """);
 
@@ -113,6 +113,25 @@ public class StepGeneratorTests
         Assert.Equal("BAUN013", diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal("The method 'Compile' returns a Step, but steps are properties. Declare it as 'Step Compile => _ => _'.", diagnostic.GetMessage());
+        Assert.DoesNotContain("\"Compile\"", Assert.Single(sources));
+    }
+
+    [Fact]
+    public void Reports_an_error_for_a_static_step()
+    {
+        var (diagnostics, sources) = RunGenerator("""
+            partial class Build
+            {
+                Step Test => _ => _;
+
+                static Step Compile => _ => _;
+            }
+            """);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("BAUN014", diagnostic.Id);
+        Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.Equal("The step 'Compile' is static, but steps are instance properties. Remove 'static'.", diagnostic.GetMessage());
         Assert.DoesNotContain("\"Compile\"", Assert.Single(sources));
     }
 
