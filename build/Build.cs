@@ -6,6 +6,8 @@ partial class Build
 
     readonly AbsolutePath ArtifactsDirectory = RootDirectory / "artifacts";
 
+    readonly GitRepository Repository = GitRepository.Current;
+
     [Parameter("Configuration to test and pack")]
     readonly Configuration Configuration = Configuration.Release;
 
@@ -13,18 +15,18 @@ partial class Build
     readonly string? NuGetApiKey;
 
     Step ValidateChangelog() => _ => _
-        .Executes(async () =>
+        .Executes(() =>
         {
             Changelog changelog = Changelog.Read();
 
-            if (await Git.GetCurrentTagAsync() is null)
+            if (Repository.GetCurrentTag() is null)
             {
                 int unreleased = changelog.Unreleased?.Categories.Sum(category => category.Entries.Count) ?? 0;
                 Log.Information("{File} is valid with {Count} entries in [Unreleased]", Changelog.DefaultFileName, unreleased);
                 return;
             }
 
-            string version = await GetVersionAsync();
+            string version = GetVersionFromTag();
             ChangelogRelease release = changelog.GetRelease(version);
 
             DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -62,14 +64,11 @@ partial class Build
         .DependsOn(Restore)
         .Executes(async () =>
         {
-            DotNetBuildCommand build = DotNet.Build(Solution).Configuration(Configuration).NoRestore();
-
-            if (await Git.GetCurrentTagAsync() is not null)
-            {
-                build = build.Version(await GetVersionAsync()).ContinuousIntegrationBuild();
-            }
-
-            await build.RunAsync();
+            await DotNet.Build(Solution)
+                .Configuration(Configuration)
+                .NoRestore()
+                .WithReleaseProperties(ReleaseVersion)
+                .RunAsync();
         });
 
     Step Test() => _ => _
@@ -83,14 +82,12 @@ partial class Build
         .DependsOn(ValidateChangelog, Clean, Compile, Test)
         .Executes(async () =>
         {
-            DotNetPackCommand pack = DotNet.Pack(Solution).Configuration(Configuration).Output(ArtifactsDirectory).NoBuild();
-
-            if (await Git.GetCurrentTagAsync() is not null)
-            {
-                pack = pack.Version(await GetVersionAsync()).ContinuousIntegrationBuild();
-            }
-
-            await pack.RunAsync();
+            await DotNet.Pack(Solution)
+                .Configuration(Configuration)
+                .Output(ArtifactsDirectory)
+                .NoBuild()
+                .WithReleaseProperties(ReleaseVersion)
+                .RunAsync();
         });
 
     Step PushPackages() => _ => _
@@ -114,7 +111,7 @@ partial class Build
         .DependsOn(PushPackages)
         .Executes(async () =>
         {
-            string version = await GetVersionAsync();
+            string version = GetVersionFromTag();
             string notes = Changelog.Read().GetReleaseNotes(version);
 
             GitHubRelease release = await GitHubReleases.CreateOrUpdateAsync(new GitHubRelease
