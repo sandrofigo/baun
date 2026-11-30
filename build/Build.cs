@@ -129,15 +129,13 @@ partial class Build
     Step FormatChangelog => _ => _
         .Executes(() =>
         {
-            AbsolutePath path = RootDirectory / Changelog.DefaultFileName;
-
-            if (KeepAChangelog.IO.Changelog.IsFormattedFile(path))
+            if (Changelog.IsFormatted())
             {
                 Log.Information("{File} is already formatted", Changelog.DefaultFileName);
                 return;
             }
 
-            KeepAChangelog.IO.Changelog.FormatFile(path);
+            Changelog.Format();
             Log.Information("Formatted {File}", Changelog.DefaultFileName);
         });
 }

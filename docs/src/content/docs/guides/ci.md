@@ -231,6 +231,19 @@ Step Release => _ => _
     });
 ```
 
+`Changelog.Format()` formats CHANGELOG.md as Keep a Changelog does, for example with blank lines around headings and categories in their standard order. `IsFormatted()` checks whether it is already formatted, and `IsValid()` whether it can be read. Like `Read`, they take an optional path. `FormatText`, `IsFormattedText` and `IsValidText` do the same for text:
+
+```csharp
+Step FormatChangelog => _ => _
+    .Executes(() =>
+    {
+        if (!Changelog.IsFormatted())
+        {
+            Changelog.Format();
+        }
+    });
+```
+
 ## Log Groups
 
 On a CI provider that supports log groups, baun writes each step in a collapsible group named after the step. The summary and the error of a failing step are written outside the groups, so they stay visible. Before the summary, the [warnings and errors](../../guides/logging/#errors-and-warnings-at-the-end) of all steps are repeated in a group named Errors and Warnings. baun detects the CI provider, which is also `CIProvider.Current`, from its environment variables:

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added synchronous counterparts of `Tool.RunAsync`, `DotNet.RunAsync`, the `RunAsync` of tool commands and typed commands, and the methods of `GitHubReleases`, such as `Tool.Run`, `DotNet.Build().Run()` and `GitHubReleases.Get`, which wait for them to finish, for code that doesn't otherwise need to be async.
+- Added `Format`, `IsFormatted` and `IsValid` to `Changelog`, which format a changelog file as Keep a Changelog does and check whether it is formatted or valid, and `FormatText`, `IsFormattedText` and `IsValidText`, which do the same for text.
 
 ### Changed
 

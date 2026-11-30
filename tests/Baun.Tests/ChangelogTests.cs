@@ -216,4 +216,122 @@ public sealed class ChangelogTests
 
         Assert.Throws<FileNotFoundException>(() => Changelog.Read(path));
     }
+
+    private const string Unformatted = "# Changelog\nAll notable changes.\n## [Unreleased]\n### Fixed\n- A bug\n### Added\n- A feature\n";
+
+    private const string Formatted =
+        "# Changelog\n\nAll notable changes.\n\n## [Unreleased]\n\n### Added\n\n- A feature\n\n### Fixed\n\n- A bug\n";
+
+    private const string Invalid = "# Changelog\n\n## [Unreleased]\n\n### Foo\n";
+
+    [Fact]
+    public void FormatText_formats_as_keep_a_changelog()
+    {
+        Assert.Equal(Formatted, Changelog.FormatText(Unformatted).ReplaceLineEndings("\n"));
+        Assert.Equal(Formatted, Changelog.FormatText(Formatted).ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
+    public void FormatText_throws_for_an_invalid_changelog()
+    {
+        var exception = Assert.Throws<ChangelogFormatException>(() => Changelog.FormatText(Invalid));
+
+        Assert.Equal(5, exception.LineNumber);
+    }
+
+    [Fact]
+    public void IsFormattedText_checks_the_formatting()
+    {
+        Assert.True(Changelog.IsFormattedText(Formatted));
+        Assert.True(Changelog.IsFormattedText(Formatted.ReplaceLineEndings("\r\n")));
+        Assert.False(Changelog.IsFormattedText(Unformatted));
+        Assert.False(Changelog.IsFormattedText(Invalid));
+    }
+
+    [Fact]
+    public void IsValidText_checks_the_format()
+    {
+        Assert.True(Changelog.IsValidText(Text));
+        Assert.True(Changelog.IsValidText(Unformatted));
+        Assert.False(Changelog.IsValidText(Invalid));
+    }
+
+    [Fact]
+    public void Format_formats_a_file()
+    {
+        var path = (AbsolutePath)Path.GetTempFileName();
+
+        try
+        {
+            File.WriteAllText(path, Unformatted);
+
+            Assert.True(Changelog.IsValid(path));
+            Assert.False(Changelog.IsFormatted(path));
+
+            Changelog.Format(path);
+
+            Assert.True(Changelog.IsFormatted(path));
+            Assert.Equal(Formatted, File.ReadAllText(path).ReplaceLineEndings("\n"));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Format_leaves_a_formatted_file_untouched()
+    {
+        var path = (AbsolutePath)Path.GetTempFileName();
+
+        try
+        {
+            File.WriteAllText(path, Formatted.ReplaceLineEndings("\r\n"));
+            DateTime written = File.GetLastWriteTimeUtc(path) - TimeSpan.FromDays(1);
+            File.SetLastWriteTimeUtc(path, written);
+
+            Changelog.Format(path);
+
+            Assert.Equal(written, File.GetLastWriteTimeUtc(path));
+            Assert.Equal(Formatted.ReplaceLineEndings("\r\n"), File.ReadAllText(path));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Format_names_the_file_of_an_invalid_changelog()
+    {
+        var path = (AbsolutePath)Path.GetTempFileName();
+
+        try
+        {
+            File.WriteAllText(path, Invalid);
+
+            Assert.False(Changelog.IsValid(path));
+            Assert.False(Changelog.IsFormatted(path));
+
+            var exception = Assert.Throws<ChangelogFormatException>(() => Changelog.Format(path));
+
+            Assert.Contains(path, exception.Message);
+            Assert.Equal(5, exception.LineNumber);
+            Assert.Equal(Invalid, File.ReadAllText(path));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void File_checks_throw_for_a_missing_file()
+    {
+        var path = (AbsolutePath)Path.GetTempPath() / Guid.NewGuid().ToString("N") / "CHANGELOG.md";
+
+        Assert.Throws<FileNotFoundException>(() => Changelog.Format(path));
+        Assert.Throws<FileNotFoundException>(() => Changelog.IsFormatted(path));
+        Assert.Throws<FileNotFoundException>(() => Changelog.IsValid(path));
+    }
 }

@@ -44,22 +44,77 @@ public sealed class Changelog
     /// <exception cref="ChangelogFormatException">The file isn't in the Keep a Changelog format.</exception>
     public static Changelog Read(AbsolutePath? path = null)
     {
-        path ??= BaunBuild.RootDirectory / DefaultFileName;
+        path = ResolveExisting(path);
+        return InFile(path, () => Parse(File.ReadAllText(path)));
+    }
 
-        if (!path.FileExists)
+    /// <summary>
+    /// Formats the changelog file at <paramref name="path"/> as Keep a Changelog does, for example with blank lines
+    /// around headings and categories in the order Added, Changed, Deprecated, Removed, Fixed and Security. An already
+    /// formatted file is left untouched.
+    /// </summary>
+    /// <param name="path">The path of the file. Defaults to <c>CHANGELOG.md</c> in <see cref="BaunBuild.RootDirectory"/>.</param>
+    /// <exception cref="FileNotFoundException">The file doesn't exist.</exception>
+    /// <exception cref="ChangelogFormatException">The file isn't in the Keep a Changelog format.</exception>
+    public static void Format(AbsolutePath? path = null)
+    {
+        path = ResolveExisting(path);
+
+        if (ParsedChangelog.IsFormattedFile(path))
         {
-            throw new FileNotFoundException($"The changelog {path} doesn't exist.", path);
+            return;
         }
 
-        try
+        InFile(path, () =>
         {
-            return Parse(File.ReadAllText(path));
-        }
-        catch (ChangelogFormatException exception)
-        {
-            throw new ChangelogFormatException(
-                $"{path} isn't a valid Keep a Changelog file. {exception.Message}", exception.LineNumber, exception);
-        }
+            ParsedChangelog.FormatFile(path);
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// Formats the text of a changelog as <see cref="Format"/> formats a file.
+    /// </summary>
+    /// <returns>The formatted text, with the line endings of the current platform.</returns>
+    /// <exception cref="ChangelogFormatException"><paramref name="text"/> isn't in the Keep a Changelog format.</exception>
+    public static string FormatText(string text) => ParseRaw(text).ToString();
+
+    /// <summary>
+    /// Checks whether the changelog file at <paramref name="path"/> is valid and already formatted, so
+    /// <see cref="Format"/> wouldn't change it. Line endings are ignored.
+    /// </summary>
+    /// <param name="path">The path of the file. Defaults to <c>CHANGELOG.md</c> in <see cref="BaunBuild.RootDirectory"/>.</param>
+    /// <returns><see langword="false"/> if the file isn't formatted or isn't in the Keep a Changelog format.</returns>
+    /// <exception cref="FileNotFoundException">The file doesn't exist.</exception>
+    public static bool IsFormatted(AbsolutePath? path = null) => ParsedChangelog.IsFormattedFile(ResolveExisting(path));
+
+    /// <summary>
+    /// Checks whether the text of a changelog is valid and already formatted, so <see cref="FormatText"/> wouldn't
+    /// change it. Line endings are ignored.
+    /// </summary>
+    /// <returns><see langword="false"/> if the text isn't formatted or isn't in the Keep a Changelog format.</returns>
+    public static bool IsFormattedText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return ParsedChangelog.IsFormatted(text);
+    }
+
+    /// <summary>
+    /// Checks whether the changelog file at <paramref name="path"/> is in the Keep a Changelog format, so
+    /// <see cref="Read"/> doesn't throw a <see cref="ChangelogFormatException"/>.
+    /// </summary>
+    /// <param name="path">The path of the file. Defaults to <c>CHANGELOG.md</c> in <see cref="BaunBuild.RootDirectory"/>.</param>
+    /// <exception cref="FileNotFoundException">The file doesn't exist.</exception>
+    public static bool IsValid(AbsolutePath? path = null) => ParsedChangelog.IsValidFile(ResolveExisting(path));
+
+    /// <summary>
+    /// Checks whether the text of a changelog is in the Keep a Changelog format, so <see cref="Parse"/> doesn't throw a
+    /// <see cref="ChangelogFormatException"/>.
+    /// </summary>
+    public static bool IsValidText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return ParsedChangelog.IsValid(text);
     }
 
     /// <summary>
@@ -68,18 +123,7 @@ public sealed class Changelog
     /// <exception cref="ChangelogFormatException"><paramref name="text"/> isn't in the Keep a Changelog format.</exception>
     public static Changelog Parse(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
-
-        ParsedChangelog parsed;
-
-        try
-        {
-            parsed = ParsedChangelog.Parse(text);
-        }
-        catch (ChangelogParseException exception)
-        {
-            throw new ChangelogFormatException(exception.Message, exception.LineNumber, exception);
-        }
+        ParsedChangelog parsed = ParseRaw(text);
 
         Release? unreleased = parsed.GetUnreleased();
         Release? latest = parsed.GetLatestRelease();
@@ -125,6 +169,46 @@ public sealed class Changelog
         release = Releases.FirstOrDefault(candidate => candidate.Version == version);
         return release is not null;
     }
+
+    private static AbsolutePath ResolveExisting(AbsolutePath? path)
+    {
+        path ??= BaunBuild.RootDirectory / DefaultFileName;
+
+        return path.FileExists ? path : throw new FileNotFoundException($"The changelog {path} doesn't exist.", path);
+    }
+
+    private static ParsedChangelog ParseRaw(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        try
+        {
+            return ParsedChangelog.Parse(text);
+        }
+        catch (ChangelogParseException exception)
+        {
+            throw new ChangelogFormatException(exception.Message, exception.LineNumber, exception);
+        }
+    }
+
+    private static T InFile<T>(AbsolutePath path, Func<T> action)
+    {
+        try
+        {
+            return action();
+        }
+        catch (ChangelogFormatException exception)
+        {
+            throw InvalidFile(path, exception.Message, exception.LineNumber, exception);
+        }
+        catch (ChangelogParseException exception)
+        {
+            throw InvalidFile(path, exception.Message, exception.LineNumber, exception);
+        }
+    }
+
+    private static ChangelogFormatException InvalidFile(AbsolutePath path, string message, int lineNumber, Exception innerException) =>
+        new($"{path} isn't a valid Keep a Changelog file. {message}", lineNumber, innerException);
 
     private static ChangelogRelease Map(Release release, List<VersionLink> links) =>
         new(
