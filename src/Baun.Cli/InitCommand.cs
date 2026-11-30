@@ -80,8 +80,7 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
         }
 
         await WriteBootstrapScriptsAsync(cancellationToken);
-        await AddToGitIgnoreAsync(context.Directory / ".gitignore", [BootstrapScripts.DotnetFolder], cancellationToken);
-        await CreateParametersFileAsync(cancellationToken);
+        await CreateParametersFileAsync(bootstrap: true, cancellationToken);
         await MarkExecutableAsync([context.Directory / BootstrapScripts.ShellScriptName]);
 
         return 0;
@@ -91,9 +90,10 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
     /// Creates an empty <c>.baun/parameters.json</c> unless it already exists: in the nearest <c>.baun</c> folder of the
     /// current folder or its parents, where the build reads it, or in a new <c>.baun</c> folder in the current folder.
     /// It holds the user's parameter values, so it's never overwritten. Also ignores the temp folder of baun in
-    /// <c>.baun/.gitignore</c>.
+    /// <c>.baun/.gitignore</c>, and with <paramref name="bootstrap"/> the SDK folder of the bootstrap scripts, which
+    /// install it into the same <c>.baun</c> folder.
     /// </summary>
-    private async Task CreateParametersFileAsync(CancellationToken cancellationToken)
+    private async Task CreateParametersFileAsync(bool bootstrap, CancellationToken cancellationToken)
     {
         AbsolutePath root = RepositoryRoot.TryFind(context.Directory) ?? context.Directory;
         AbsolutePath folder = root / RepositoryRoot.FolderName;
@@ -106,7 +106,14 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
             await WriteFileAsync(path, "{}\n", cancellationToken);
         }
 
-        await AddToGitIgnoreAsync(folder / ".gitignore", [RepositoryRoot.TempFolderName + "/"], cancellationToken);
+        List<string> ignored = [RepositoryRoot.TempFolderName + "/"];
+
+        if (bootstrap)
+        {
+            ignored.Add(BootstrapScripts.DotnetFolderName + "/");
+        }
+
+        await AddToGitIgnoreAsync(folder / ".gitignore", ignored, cancellationToken);
     }
 
     /// <summary>
@@ -169,28 +176,21 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
         }
 
         AbsolutePath gitIgnore = context.Directory / ".gitignore";
-        var ignored = new List<string>();
 
         // A repository without a .gitignore would commit the build output of the build project. An existing .gitignore
         // is left to its own rules for it, which may be spelled differently, such as [Bb]in/.
         if (kind == BuildKind.Project && !File.Exists(gitIgnore))
         {
-            ignored.AddRange(["bin/", "obj/"]);
+            await AddToGitIgnoreAsync(gitIgnore, ["bin/", "obj/"], cancellationToken);
         }
 
         if (!settings.NoBootstrap)
         {
             await WriteBootstrapScriptsAsync(cancellationToken);
-            ignored.Add(BootstrapScripts.DotnetFolder);
             executables.Add(context.Directory / BootstrapScripts.ShellScriptName);
         }
 
-        if (ignored.Count > 0)
-        {
-            await AddToGitIgnoreAsync(gitIgnore, ignored, cancellationToken);
-        }
-
-        await CreateParametersFileAsync(cancellationToken);
+        await CreateParametersFileAsync(bootstrap: !settings.NoBootstrap, cancellationToken);
         await MarkExecutableAsync(executables);
 
         WriteNextSteps(bootstrap: !settings.NoBootstrap);

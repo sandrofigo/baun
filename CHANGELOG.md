@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Steps are properties instead of methods, such as `Step Compile => _ => _`. A method that returns a `Step` is the error BAUN013. `DependsOn`, `After`, `Before`, `Triggers` and `TriggeredBy` take `Step` values. To migrate, remove the `()` after each step's name.
+- The bootstrap scripts install the .NET SDK into `.baun/dotnet` instead of `.dotnet`, and `baun init` ignores it in `.baun/.gitignore` instead of adding `.dotnet/` to `.gitignore`. In an existing build, run `baun init`, then delete the `.dotnet` folder and its line in `.gitignore`.
 
 ## [0.10.0] - 2026-11-30
 

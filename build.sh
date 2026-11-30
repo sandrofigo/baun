@@ -1,10 +1,19 @@
 #!/usr/bin/env sh
-# Runs the baun build. Installs the .NET SDK into .dotnet if it isn't installed.
+# Runs the baun build. Installs the .NET SDK into .baun/dotnet if it isn't installed.
 # Usage: ./build.sh [steps]
 set -eu
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-DOTNET_DIR="$SCRIPT_DIR/.dotnet"
+
+# The nearest .baun folder of this folder or its parents, which holds baun's files.
+BAUN_DIR="$SCRIPT_DIR/.baun"
+dir="$SCRIPT_DIR"
+while [ "$dir" != / ]; do
+    if [ -d "$dir/.baun" ]; then BAUN_DIR="$dir/.baun"; break; fi
+    dir=$(dirname "$dir")
+done
+
+DOTNET_DIR="$BAUN_DIR/dotnet"
 DOTNET_CHANNEL="10.0"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 

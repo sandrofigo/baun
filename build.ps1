@@ -1,9 +1,15 @@
 #Requires -Version 5.1
-# Runs the baun build. Installs the .NET SDK into .dotnet if it isn't installed.
+# Runs the baun build. Installs the .NET SDK into .baun/dotnet if it isn't installed.
 # Usage: ./build.ps1 [steps]
 $ErrorActionPreference = 'Stop'
 
-$DotnetDir = Join-Path $PSScriptRoot '.dotnet'
+# The nearest .baun folder of this folder or its parents, which holds baun's files.
+$BaunDir = Join-Path $PSScriptRoot '.baun'
+for ($dir = $PSScriptRoot; $dir; $dir = Split-Path $dir -Parent) {
+    if (Test-Path (Join-Path $dir '.baun') -PathType Container) { $BaunDir = Join-Path $dir '.baun'; break }
+}
+
+$DotnetDir = Join-Path $BaunDir 'dotnet'
 $DotnetChannel = '10.0'
 $GlobalJson = Join-Path $PSScriptRoot 'global.json'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'

@@ -5,14 +5,18 @@ namespace Baun.Cli;
 /// </summary>
 /// <remarks>
 /// The scripts use an installed SDK when the one <c>dotnet</c> picks for their folder, which follows a
-/// <c>global.json</c>, is .NET 10 or later. Otherwise they install an SDK into a <c>.dotnet</c> folder next to them
-/// with Microsoft's <c>dotnet-install</c> script, and reuse it on later runs: the version that <c>global.json</c> sets,
-/// or the latest .NET 10 SDK. Then they run the build with <c>dotnet run</c>, passing all arguments through.
+/// <c>global.json</c>, is .NET 10 or later. Otherwise they install an SDK into the <c>dotnet</c> folder of the nearest
+/// <c>.baun</c> folder of their folder or its parents, or of a <c>.baun</c> folder next to them, with Microsoft's
+/// <c>dotnet-install</c> script, and reuse it on later runs: the version that <c>global.json</c> sets, or the latest
+/// .NET 10 SDK. Then they run the build with <c>dotnet run</c>, passing all arguments through.
 /// </remarks>
 internal static class BootstrapScripts
 {
-    /// <summary>The folder the scripts install the SDK into. It belongs in <c>.gitignore</c>.</summary>
-    public const string DotnetFolder = ".dotnet/";
+    /// <summary>
+    /// The folder in <see cref="RepositoryRoot.FolderName"/> the scripts install the SDK into. It belongs in
+    /// <c>.baun/.gitignore</c>.
+    /// </summary>
+    public const string DotnetFolderName = "dotnet";
 
     /// <summary>The script for Linux and macOS, which must be executable.</summary>
     public const string ShellScriptName = "build.sh";
@@ -29,12 +33,21 @@ internal static class BootstrapScripts
 
     private const string ShellScript = """
         #!/usr/bin/env sh
-        # Runs the baun build. Installs the .NET SDK into .dotnet if it isn't installed.
+        # Runs the baun build. Installs the .NET SDK into .baun/dotnet if it isn't installed.
         # Usage: ./build.sh [steps]
         set -eu
 
         SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-        DOTNET_DIR="$SCRIPT_DIR/.dotnet"
+
+        # The nearest .baun folder of this folder or its parents, which holds baun's files.
+        BAUN_DIR="$SCRIPT_DIR/.baun"
+        dir="$SCRIPT_DIR"
+        while [ "$dir" != / ]; do
+            if [ -d "$dir/.baun" ]; then BAUN_DIR="$dir/.baun"; break; fi
+            dir=$(dirname "$dir")
+        done
+
+        DOTNET_DIR="$BAUN_DIR/dotnet"
         DOTNET_CHANNEL="10.0"
         export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 
@@ -79,11 +92,17 @@ internal static class BootstrapScripts
 
     private const string PowerShellScript = """
         #Requires -Version 5.1
-        # Runs the baun build. Installs the .NET SDK into .dotnet if it isn't installed.
+        # Runs the baun build. Installs the .NET SDK into .baun/dotnet if it isn't installed.
         # Usage: ./build.ps1 [steps]
         $ErrorActionPreference = 'Stop'
 
-        $DotnetDir = Join-Path $PSScriptRoot '.dotnet'
+        # The nearest .baun folder of this folder or its parents, which holds baun's files.
+        $BaunDir = Join-Path $PSScriptRoot '.baun'
+        for ($dir = $PSScriptRoot; $dir; $dir = Split-Path $dir -Parent) {
+            if (Test-Path (Join-Path $dir '.baun') -PathType Container) { $BaunDir = Join-Path $dir '.baun'; break }
+        }
+
+        $DotnetDir = Join-Path $BaunDir 'dotnet'
         $DotnetChannel = '10.0'
         $GlobalJson = Join-Path $PSScriptRoot 'global.json'
         $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'

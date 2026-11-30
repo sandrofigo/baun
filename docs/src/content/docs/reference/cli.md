@@ -34,9 +34,9 @@ When you create a project build and there is a solution in the current folder or
 ./build.cmd Test  # Windows (runs build.ps1)
 ```
 
-The scripts use an installed SDK when the one dotnet picks for their folder is .NET 10 or later. That check follows a [`global.json`](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json) next to them. Otherwise they install an SDK into a `.dotnet` folder next to them with Microsoft's [`dotnet-install`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-install-script) script, and reuse it on later runs. They install the version global.json sets, or the latest .NET 10 SDK if there's no global.json or it sets no version. Nothing is installed system-wide. If global.json selects an SDK older than .NET 10, the scripts stop with an error.
+The scripts use an installed SDK when the one dotnet picks for their folder is .NET 10 or later. That check follows a [`global.json`](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json) next to them. Otherwise they install an SDK into `.baun/dotnet`, in the nearest `.baun` folder of their folder or its parents, with Microsoft's [`dotnet-install`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-install-script) script, and reuse it on later runs. They install the version global.json sets, or the latest .NET 10 SDK if there's no global.json or it sets no version. Nothing is installed system-wide. If global.json selects an SDK older than .NET 10, the scripts stop with an error.
 
-It also adds `.dotnet/` to `.gitignore`. When it creates a project build in a folder without a `.gitignore`, it also adds `bin/` and `obj/`, so the output of the build project stays out of git. An existing `.gitignore` keeps its own rules for these. Inside a git repository, it also stages build.sh, and a single-file Build.cs, as executable, so they stay executable when committed from Windows. Use `baun init --no-bootstrap` to create only the build.
+It also adds `dotnet/` to `.baun/.gitignore`. When it creates a project build in a folder without a `.gitignore`, it adds `bin/` and `obj/` to a new `.gitignore`, so the output of the build project stays out of git. An existing `.gitignore` keeps its own rules for these. Inside a git repository, it also stages build.sh, and a single-file Build.cs, as executable, so they stay executable when committed from Windows. Use `baun init --no-bootstrap` to create only the build.
 
 It always overwrites existing bootstrap scripts. Run it again in a folder that already has a build to update the scripts to the current version, see [Updating baun](#updating-baun). This leaves the build itself alone.
 
@@ -80,9 +80,8 @@ In an existing build, `baun init` overwrites these files with the current versio
 
 It also adds what's missing and never overwrites what's there:
 
-- `.dotnet/` in `.gitignore`
 - An empty [`.baun/parameters.json`](../../guides/parameters/), when the repository has none
-- `temp/` in `.baun/.gitignore`
+- `temp/` and `dotnet/` in `.baun/.gitignore`
 
 It leaves your own files alone: `Build.cs`, the `.csproj` and the other files of the build, as well as `build/Directory.Build.props` and `build/Directory.Build.targets`. That's why you update the version of the Baun package yourself, in step 2. If you changed one of the files init overwrites, such as the bootstrap scripts, it overwrites your changes too, so review the diff before you commit.
 

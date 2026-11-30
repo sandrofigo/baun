@@ -87,7 +87,8 @@ public sealed class CliAppTests : IDisposable
         Assert.Equal("#:package Baun@0.1.0\n", File.ReadAllText(root / "Build.cs"));
         Assert.Contains("Created build.sh", console.Output);
         Assert.Equal(BootstrapScripts.Create(root)[root / "build.ps1"], File.ReadAllText(root / "build.ps1"));
-        Assert.Equal(".dotnet/\n", File.ReadAllText(root / ".gitignore"));
+        Assert.False(File.Exists(root / ".gitignore"));
+        Assert.Equal("temp/\ndotnet/\n", File.ReadAllText(root / ".baun" / ".gitignore"));
     }
 
     [Fact]
@@ -443,7 +444,8 @@ public sealed class CliAppTests : IDisposable
         Assert.Contains("--channel \"$DOTNET_CHANNEL\"", shellScript);
         Assert.Contains("https://dot.net/v1/dotnet-install.ps1", File.ReadAllText(root / "build.ps1"));
         Assert.Contains("%~dp0build.ps1", File.ReadAllText(root / "build.cmd"));
-        Assert.Equal(".dotnet/\n", File.ReadAllText(root / ".gitignore"));
+        Assert.False(File.Exists(root / ".gitignore"));
+        Assert.Equal("temp/\ndotnet/\n", File.ReadAllText(root / ".baun" / ".gitignore"));
 
         if (!OperatingSystem.IsWindows())
         {
@@ -487,7 +489,7 @@ public sealed class CliAppTests : IDisposable
         var exitCode = await RunAsync("init", "--project");
 
         Assert.Equal(0, exitCode);
-        Assert.Equal("bin/\nobj/\n.dotnet/\n", File.ReadAllText(root / ".gitignore"));
+        Assert.Equal("bin/\nobj/\n", File.ReadAllText(root / ".gitignore"));
         Assert.Contains("Created .gitignore", console.Output);
         Assert.DoesNotContain("Updated .gitignore", console.Output);
     }
@@ -499,7 +501,7 @@ public sealed class CliAppTests : IDisposable
 
         await RunAsync("init", "--project");
 
-        Assert.Equal("[Bb]in/\n[Oo]bj/\n.dotnet/\n", File.ReadAllText(root / ".gitignore"));
+        Assert.Equal("[Bb]in/\n[Oo]bj/\n", File.ReadAllText(root / ".gitignore"));
     }
 
     [Fact]
@@ -550,6 +552,21 @@ public sealed class CliAppTests : IDisposable
     }
 
     [Fact]
+    public async Task Init_ignores_the_sdk_folder_in_an_existing_baun_folder_of_a_parent()
+    {
+        Directory.CreateDirectory(root / ".baun");
+        var subfolder = root / "tools";
+        Directory.CreateDirectory(subfolder);
+
+        var exitCode = await RunInAsync(subfolder, "init", "--single-file");
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal("temp/\ndotnet/\n", File.ReadAllText(root / ".baun" / ".gitignore"));
+        Assert.False(Directory.Exists(subfolder / ".baun"));
+        Assert.False(File.Exists(subfolder / ".gitignore"));
+    }
+
+    [Fact]
     public async Task Init_creates_the_baun_folder_in_the_current_folder_when_there_is_none()
     {
         Directory.CreateDirectory(root / ".git"); // a git repository doesn't decide where .baun goes
@@ -584,17 +601,26 @@ public sealed class CliAppTests : IDisposable
     [Theory]
     [InlineData("--single-file")]
     [InlineData("--project")]
-    public async Task Init_ignores_the_temp_folder_in_the_baun_folder(string kind)
+    public async Task Init_ignores_the_temp_and_sdk_folders_in_the_baun_folder(string kind)
     {
         var exitCode = await RunAsync("init", kind);
 
         Assert.Equal(0, exitCode);
-        Assert.Equal("temp/\n", File.ReadAllText(root / ".baun" / ".gitignore"));
+        Assert.Equal("temp/\ndotnet/\n", File.ReadAllText(root / ".baun" / ".gitignore"));
         Assert.Contains("Created " + Path.Combine(".baun", ".gitignore"), console.Output);
     }
 
     [Fact]
-    public async Task Init_in_an_existing_build_adds_the_temp_folder_to_the_gitignore_of_the_baun_folder_once()
+    public async Task Init_with_no_bootstrap_ignores_only_the_temp_folder_in_the_baun_folder()
+    {
+        var exitCode = await RunAsync("init", "--single-file", "--no-bootstrap");
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal("temp/\n", File.ReadAllText(root / ".baun" / ".gitignore"));
+    }
+
+    [Fact]
+    public async Task Init_in_an_existing_build_adds_to_the_gitignore_of_the_baun_folder_once()
     {
         Write("Build.cs", "#:package Baun@0.1.0\n");
         Write(".baun/.gitignore", "secrets.json\n");
@@ -602,31 +628,42 @@ public sealed class CliAppTests : IDisposable
         await RunAsync("init");
         await RunAsync("init");
 
-        Assert.Equal("secrets.json\ntemp/\n", File.ReadAllText(root / ".baun" / ".gitignore"));
+        Assert.Equal("secrets.json\ntemp/\ndotnet/\n", File.ReadAllText(root / ".baun" / ".gitignore"));
     }
 
     [Theory]
-    [InlineData("bin/\nobj/", "bin/\nobj/\n.dotnet/\n")]
-    [InlineData("bin/\n", "bin/\n.dotnet/\n")]
-    [InlineData("bin/\n/.dotnet\n", "bin/\n/.dotnet\n")]
-    [InlineData(".dotnet/\n", ".dotnet/\n")]
-    public async Task Init_adds_the_dotnet_folder_to_an_existing_gitignore(string before, string after)
+    [InlineData("secrets.json", "secrets.json\ntemp/\ndotnet/\n")]
+    [InlineData("secrets.json\n", "secrets.json\ntemp/\ndotnet/\n")]
+    [InlineData("temp/\n/dotnet\n", "temp/\n/dotnet\n")]
+    [InlineData("temp/\ndotnet/\n", "temp/\ndotnet/\n")]
+    public async Task Init_adds_the_missing_folders_to_an_existing_gitignore_of_the_baun_folder(string before, string after)
     {
-        Write(".gitignore", before);
+        Write(".baun/.gitignore", before);
 
         await RunAsync("init", "--single-file");
 
-        Assert.Equal(after, File.ReadAllText(root / ".gitignore"));
+        Assert.Equal(after, File.ReadAllText(root / ".baun" / ".gitignore"));
+    }
+
+    [Fact]
+    public async Task Init_leaves_an_existing_gitignore_alone_for_a_single_file_build()
+    {
+        Write(".gitignore", "*.user\n");
+
+        await RunAsync("init", "--single-file");
+
+        Assert.Equal("*.user\n", File.ReadAllText(root / ".gitignore"));
     }
 
     [Fact]
     public async Task Init_keeps_the_bom_of_an_existing_gitignore()
     {
-        File.WriteAllText(root / ".gitignore", "bin/\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        Directory.CreateDirectory(root / ".baun");
+        File.WriteAllText(root / ".baun" / ".gitignore", "temp/\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
         await RunAsync("init", "--single-file");
 
-        Assert.Equal([0xEF, 0xBB, 0xBF, .. "bin/\n.dotnet/\n"u8.ToArray()], File.ReadAllBytes(root / ".gitignore"));
+        Assert.Equal([0xEF, 0xBB, 0xBF, .. "temp/\ndotnet/\n"u8.ToArray()], File.ReadAllBytes(root / ".baun" / ".gitignore"));
     }
 
     [Theory]
