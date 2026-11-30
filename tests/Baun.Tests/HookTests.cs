@@ -236,10 +236,10 @@ internal sealed partial class HookBuild :
     /// </summary>
     public string? FailingHook { get; init; }
 
-    public Step First() => _ => _
+    public Step First => _ => _
         .Executes(() => Execute(nameof(First)));
 
-    public Step Last() => _ => _
+    public Step Last => _ => _
         .DependsOn(First)
         .Executes(async () =>
         {
@@ -297,7 +297,7 @@ internal sealed partial class BuildFailedHookBuild : IOnBuildFailed
 {
     public bool Failed { get; private set; }
 
-    public Step Failing() => _ => _
+    public Step Failing => _ => _
         .Executes(() => throw new InvalidOperationException("Boom"));
 
     public Task OnBuildFailedAsync()

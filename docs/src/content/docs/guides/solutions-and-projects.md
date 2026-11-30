@@ -9,7 +9,7 @@ description: Read .sln, .slnx and project files.
 [Parameter("Solution to build")]
 Solution Solution = Solution.Read(RootDirectory / "App.slnx");
 
-Step Test() => _ => _
+Step Test => _ => _
     .Executes(async () =>
     {
         foreach (Project project in Solution.GlobProjects("*.Tests", "!*.Integration.Tests"))

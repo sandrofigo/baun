@@ -243,40 +243,40 @@ internal sealed partial class RequiredParameterBuild
 
     public List<string> Executed { get; } = [];
 
-    public Step Test() => _ => _
+    public Step Test => _ => _
         .Executes(() => Executed.Add(nameof(Test)));
 
-    public Step Pack() => _ => _
+    public Step Pack => _ => _
         .DependsOn(Test)
         .Executes(() => Executed.Add(nameof(Pack)));
 
-    public Step Publish() => _ => _
+    public Step Publish => _ => _
         .DependsOn(Pack)
         .Requires(() => NuGetApiKey)
         .Requires(() => this.Feeds)
         .Executes(() => Executed.Add(nameof(Publish)));
 
-    public Step Release() => _ => _
+    public Step Release => _ => _
         .DependsOn(Publish)
         .Executes(() => Executed.Add(nameof(Release)));
 
-    public Step Inspect() => _ => _
+    public Step Inspect => _ => _
         .Requires(() => Fallback!.Length)
         .Executes(() => Executed.Add(nameof(Inspect)));
 
-    public Step Mirror() => _ => _
+    public Step Mirror => _ => _
         .Requires(() => Fallback ?? NuGetApiKey)
         .Executes(() => Executed.Add(nameof(Mirror)));
 
-    public Step SignPackages() => _ => _
+    public Step SignPackages => _ => _
         .Requires(() => Sign)
         .Executes(() => Executed.Add(nameof(SignPackages)));
 
-    public Step Upload() => _ => _
+    public Step Upload => _ => _
         .Requires(() => Feeds.Length > 0)
         .Executes(() => Executed.Add(nameof(Upload)));
 
-    public Step Deploy() => _ => _
+    public Step Deploy => _ => _
         .Requires(() => Approved)
         .Executes(() => Executed.Add(nameof(Deploy)));
 }

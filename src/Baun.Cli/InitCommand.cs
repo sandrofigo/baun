@@ -597,20 +597,20 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
         [Entry(nameof(Test))]
         partial class Build
         {
-            Step Clean() => _ => _
+            Step Clean => _ => _
                 .Executes(() =>
                 {
                     Log.Information("Cleaning");
                 });
 
-            Step Compile() => _ => _
+            Step Compile => _ => _
                 .DependsOn(Clean)
                 .Executes(() =>
                 {
                     Log.Information("Compiling");
                 });
 
-            Step Test() => _ => _
+            Step Test => _ => _
                 .DependsOn(Compile)
                 .Executes(() =>
                 {

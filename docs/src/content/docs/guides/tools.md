@@ -6,7 +6,7 @@ description: Run command-line tools such as dotnet and git from steps.
 `Tool.RunAsync` runs a command-line tool, such as dotnet or git, writes it and its output to the log, and fails the step if the tool fails:
 
 ```csharp
-Step Test() => _ => _
+Step Test => _ => _
     .DependsOn(Compile)
     .Executes(async () =>
     {

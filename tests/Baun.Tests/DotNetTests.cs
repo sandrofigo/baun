@@ -157,6 +157,6 @@ public class DotNetTests
 [Entry(nameof(Run))]
 internal sealed partial class DotNetBuild(Func<ToolCommand> command)
 {
-    public Step Run() => _ => _
+    public Step Run => _ => _
         .Executes(async () => await command().RunAsync());
 }

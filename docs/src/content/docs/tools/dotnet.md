@@ -44,10 +44,10 @@ Each command only has the options that its `dotnet` command accepts, so `DotNet.
 To restore and build only once, give each step one job and skip that job in the steps after it with `NoRestore` and `NoBuild`:
 
 ```csharp
-Step Restore() => _ => _
+Step Restore => _ => _
     .Executes(async () => await DotNet.Restore(Solution).RunAsync());
 
-Step Compile() => _ => _
+Step Compile => _ => _
     .DependsOn(Restore)
     .Executes(async () => await DotNet.Build(Solution)
         .Configuration(Configuration)
@@ -55,11 +55,11 @@ Step Compile() => _ => _
         .Version(Version)
         .RunAsync());
 
-Step Test() => _ => _
+Step Test => _ => _
     .DependsOn(Compile)
     .Executes(async () => await DotNet.Test().Solution(Solution).Configuration(Configuration).NoBuild().RunAsync());
 
-Step Pack() => _ => _
+Step Pack => _ => _
     .DependsOn(Compile, Test)
     .Executes(async () => await DotNet.Pack(Solution)
         .Configuration(Configuration)

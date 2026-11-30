@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Steps are properties instead of methods, such as `Step Compile => _ => _`. A method that returns a `Step` is the error BAUN013. `DependsOn`, `After`, `Before`, `Triggers` and `TriggeredBy` take `Step` values. To migrate, remove the `()` after each step's name.
+
 ## [0.10.0] - 2026-11-30
 
 ### Added

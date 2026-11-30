@@ -230,10 +230,10 @@ internal sealed partial class AssertBuild
 {
     public List<string> Executed { get; } = [];
 
-    public Step Check() => _ => _
+    public Step Check => _ => _
         .Executes(() => Baun.Assert.Fail("Working tree is dirty"));
 
-    public Step Pack() => _ => _
+    public Step Pack => _ => _
         .DependsOn(Check)
         .Executes(() => Executed.Add(nameof(Pack)));
 }
@@ -241,7 +241,7 @@ internal sealed partial class AssertBuild
 [Entry(nameof(Run))]
 internal sealed partial class AssertHookBuild : IOnBuildCreated
 {
-    public Step Run() => _ => _
+    public Step Run => _ => _
         .Executes(() => { });
 
     public Task OnBuildCreatedAsync()

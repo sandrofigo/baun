@@ -4,10 +4,10 @@ namespace Baun;
 /// Defines a step of a build.
 /// </summary>
 /// <remarks>
-/// A step is a method on a build class that returns a <see cref="Step"/>. The method's name is the step's name.
+/// A step is a property of type <see cref="Step"/> on a build class. The property's name is the step's name.
 /// The returned lambda receives a <see cref="StepBuilder"/> and configures the step on it:
 /// <code>
-/// Step Compile() => _ => _
+/// Step Compile => _ => _
 ///     .DependsOn(Clean)
 ///     .Executes(() => { });
 /// </code>

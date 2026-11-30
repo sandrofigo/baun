@@ -8,7 +8,7 @@ description: Detecting the CI provider, GitHub Actions outputs and step summarie
 `CIProvider.Current` returns the CI provider the build runs on, as a `CIProviderType`: `GitHubActions`, `AzurePipelines`, `GitLab`, `TeamCity`, or `None` outside CI or on a CI provider that baun doesn't support. `CIProvider.IsRunning` is true on any CI provider: when `Current` isn't `None`, or when `CI` is `true`, which most other CI providers set.
 
 ```csharp
-Step Publish() => _ => _
+Step Publish => _ => _
     .OnlyWhen(() => CIProvider.IsRunning)
     .Executes(() =>
     {
@@ -22,7 +22,7 @@ Step Publish() => _ => _
 In a build class, the source generator also adds `IsCIBuild`, which returns `CIProvider.IsRunning`, and `IsLocalBuild`, its opposite, unless the class already has a member with that name:
 
 ```csharp
-Step OpenReport() => _ => _
+Step OpenReport => _ => _
     .OnlyWhen(() => IsLocalBuild)
     .Executes(() => { /* open the coverage report in a browser */ });
 ```
@@ -36,7 +36,7 @@ These checks, like the properties of `GitHubActions`, read the environment varia
 `GitHubActions` reads the [default environment variables](https://docs.github.com/en/actions/reference/variables-reference#default-environment-variables) of the GitHub Actions workflow run the build runs in, with a property for each, such as `GitHubActions.Tag`, `GitHubActions.RefName`, `GitHubActions.Sha` and `GitHubActions.Token`:
 
 ```csharp
-Step Pack() => _ => _
+Step Pack => _ => _
     .Executes(async () =>
     {
         if (GitHubActions.Tag is { } tag)
@@ -58,7 +58,7 @@ string? Tag = GitHubActions.Tag;
 `GitHubActions.SetOutput(name, value)` sets an output of the step that runs the build, which later steps and jobs of the workflow can read. A value can have several lines:
 
 ```csharp
-Step Pack() => _ => _
+Step Pack => _ => _
     .Executes(() =>
     {
         GitHubActions.SetOutput("version", "1.2.3");
@@ -100,7 +100,7 @@ A `GitHubRelease` is a release you change in code, then save to GitHub with `Git
 Create a new release with its tag and save it:
 
 ```csharp
-Step Release() => _ => _
+Step Release => _ => _
     .Executes(async () =>
     {
         var release = new GitHubRelease
@@ -164,7 +164,7 @@ if (await GitHubReleases.GetAsync("v1.2.3-rc.1") is { } candidate)
 `AddAsset` and `AddAssets` add files to upload when the release is saved, each named after its file. They return the release, so you can chain them:
 
 ```csharp
-Step Release() => _ => _
+Step Release => _ => _
     .Executes(async () =>
     {
         AbsolutePath artifacts = RootDirectory / "artifacts";
@@ -221,7 +221,7 @@ Each release has its version, date and categories, such as Added and Fixed, with
 `GetReleaseNotes("1.2.3")`, or a release's `Notes`, returns the categories with entries as Markdown, in the order of Keep a Changelog and without the release heading, so they work as the notes of a GitHub release:
 
 ```csharp
-Step Release() => _ => _
+Step Release => _ => _
     .Executes(async () =>
     {
         string tag = GitHubActions.Tag!;

@@ -9,7 +9,7 @@ namespace Baun;
 /// [Entry(nameof(Test))]
 /// partial class Build
 /// {
-///     Step Test() => _ => _
+///     Step Test => _ => _
 ///         .Executes(() => { });
 /// }
 /// </code>

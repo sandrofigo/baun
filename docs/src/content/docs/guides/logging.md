@@ -6,7 +6,7 @@ description: Write messages from steps with Log.
 Write messages from steps with `Log`, which has a method for each level: Verbose, Debug, Information, Warning, Error and Fatal. Each message is a line that starts with the time and the level:
 
 ```csharp
-Step Compile() => _ => _
+Step Compile => _ => _
     .Executes(() =>
     {
         Log.Information("Building {Project} in {Configuration}", project.Name, Configuration);

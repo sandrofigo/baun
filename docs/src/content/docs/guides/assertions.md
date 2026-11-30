@@ -6,7 +6,7 @@ description: Check values in steps with Assert and fail a step on purpose.
 `Assert` checks values in a step and fails the step when a check doesn't hold, such as a version that isn't set or a package that wasn't built. `Assert.Fail` fails the step on purpose:
 
 ```csharp
-Step Publish() => _ => _
+Step Publish => _ => _
     .DependsOn(Pack)
     .Executes(async () =>
     {

@@ -206,7 +206,7 @@ internal sealed partial class LoggingBuild
 {
     public List<string> Executed { get; } = [];
 
-    public Step Levels() => _ => _
+    public Step Levels => _ => _
         .Executes(() =>
         {
             Executed.Add(nameof(Levels));
@@ -218,7 +218,7 @@ internal sealed partial class LoggingBuild
             Log.Fatal("fatal");
         });
 
-    public Step Values() => _ => _
+    public Step Values => _ => _
         .Executes(() =>
         {
             Log.Information("Built {Project} in {Configuration}", "Baun", "Release");
@@ -226,10 +226,10 @@ internal sealed partial class LoggingBuild
             Log.Information("{{Literal}} and {Missing}");
         });
 
-    public Step Exception() => _ => _
+    public Step Exception => _ => _
         .Executes(() => Log.Warning(new InvalidOperationException("Flaky"), "Retrying {Step}", "Exception"));
 
-    public Step MultiLine() => _ => _
+    public Step MultiLine => _ => _
         .Executes(() => Log.Information("first\nsecond"));
 }
 
@@ -241,7 +241,7 @@ internal sealed partial class TwoRequirementsBuild
     [Parameter]
     public string? Server { get; set; }
 
-    public Step Deploy() => _ => _
+    public Step Deploy => _ => _
         .Requires(() => ApiKey)
         .Requires(() => Server);
 }
@@ -249,7 +249,7 @@ internal sealed partial class TwoRequirementsBuild
 [Entry(nameof(Write))]
 internal sealed partial class LongLineBuild(string text)
 {
-    public Step Write() => _ => _
+    public Step Write => _ => _
         .Executes(() => Log.Information(text));
 }
 
@@ -258,7 +258,7 @@ internal sealed partial class VerbosityParameterBuild
     [Parameter]
     public string? Verbosity { get; set; }
 
-    public Step Levels() => _ => _
+    public Step Levels => _ => _
         .Executes(() =>
         {
             Log.Debug("debug");

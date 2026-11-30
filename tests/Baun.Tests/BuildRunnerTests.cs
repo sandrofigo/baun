@@ -472,6 +472,35 @@ public class BuildRunnerTests
     }
 
     [Fact]
+    public async Task Fails_for_a_dependency_on_an_inline_lambda()
+    {
+        var result = await RunAsync(new InlineDependencyBuild());
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("Step Main depends on a lambda, which is not a step of InlineDependencyBuild.", result.Output);
+    }
+
+    [Fact]
+    public async Task Fails_for_steps_that_return_the_same_lambda()
+    {
+        var result = await RunAsync(new AliasBuild());
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("Steps Compile and Build return the same lambda.", result.Output);
+    }
+
+    [Fact]
+    public async Task Resolves_a_dependency_on_a_step_whose_lambda_captures_a_local()
+    {
+        var build = new CapturingBuild();
+
+        var result = await RunAsync(build);
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal(["Compile", "Test"], build.Executed);
+    }
+
+    [Fact]
     public async Task Writes_each_step_name_underlined_between_empty_lines()
     {
         var build = new FailingBuild();
@@ -586,17 +615,17 @@ internal sealed partial class SampleBuild
 
     public bool PackCompleted { get; private set; }
 
-    public Step Clean() => _ => _
+    public Step Clean => _ => _
         .Executes(() => Executed.Add(nameof(Clean)));
 
-    public Step Restore() => _ => _
+    public Step Restore => _ => _
         .Executes(() => Executed.Add(nameof(Restore)));
 
-    public Step Compile() => _ => _
+    public Step Compile => _ => _
         .DependsOn(Clean, Restore)
         .Executes(() => Executed.Add(nameof(Compile)));
 
-    public Step Test() => _ => _
+    public Step Test => _ => _
         .DependsOn(Compile)
         .Executes(async () =>
         {
@@ -604,7 +633,7 @@ internal sealed partial class SampleBuild
             Executed.Add(nameof(Test));
         });
 
-    public Step Pack() => _ => _
+    public Step Pack => _ => _
         .DependsOn(Test, Compile)
         .Executes(async () =>
         {
@@ -613,7 +642,7 @@ internal sealed partial class SampleBuild
             PackCompleted = true;
         });
 
-    public Step All() => _ => _
+    public Step All => _ => _
         .DependsOn(Pack);
 }
 
@@ -622,14 +651,14 @@ internal sealed partial class FailingBuild
 {
     public List<string> Executed { get; } = [];
 
-    public Step First() => _ => _
+    public Step First => _ => _
         .Executes(() => Executed.Add(nameof(First)));
 
-    public Step Failing() => _ => _
+    public Step Failing => _ => _
         .DependsOn(First)
         .Executes(() => throw new InvalidOperationException("Boom"));
 
-    public Step Last() => _ => _
+    public Step Last => _ => _
         .DependsOn(Failing)
         .Executes(() => Executed.Add(nameof(Last)));
 }
@@ -637,7 +666,7 @@ internal sealed partial class FailingBuild
 [Entry(nameof(Main))]
 internal sealed partial class GroupingBuild(IAnsiConsole console)
 {
-    public Step Main() => _ => _
+    public Step Main => _ => _
         .Executes(async () =>
         {
             await Task.Yield();
@@ -652,24 +681,57 @@ internal sealed partial class GroupingBuild(IAnsiConsole console)
 [Entry(nameof(A))]
 internal sealed partial class CircularBuild
 {
-    public Step A() => _ => _.DependsOn(B);
+    public Step A => _ => _.DependsOn(B);
 
-    public Step B() => _ => _.DependsOn(C);
+    public Step B => _ => _.DependsOn(C);
 
-    public Step C() => _ => _.DependsOn(A);
+    public Step C => _ => _.DependsOn(A);
 }
 
 [Entry(nameof(Main))]
 internal sealed partial class ForeignDependencyBuild
 {
-    public Step Main() => _ => _.DependsOn(Helper);
+    public Step Main => _ => _.DependsOn(Helper);
 
-    private static Step Helper() => _ => _;
+    private static Step Helper => _ => _;
+}
+
+[Entry(nameof(Main))]
+internal sealed partial class InlineDependencyBuild
+{
+    public Step Main => _ => _.DependsOn(_ => _);
+}
+
+[Entry(nameof(Build))]
+internal sealed partial class AliasBuild
+{
+    public Step Compile => _ => _;
+
+    public Step Build => Compile;
+}
+
+[Entry(nameof(Test))]
+internal sealed partial class CapturingBuild
+{
+    public List<string> Executed { get; } = [];
+
+    public Step Compile
+    {
+        get
+        {
+            string name = nameof(Compile);
+            return _ => _.Executes(() => Executed.Add(name));
+        }
+    }
+
+    public Step Test => _ => _
+        .DependsOn(Compile)
+        .Executes(() => Executed.Add(nameof(Test)));
 }
 
 internal sealed partial class NoEntryBuild
 {
-    public Step Compile() => _ => _;
+    public Step Compile => _ => _;
 }
 
 internal sealed partial class PlanParameterBuild
@@ -679,7 +741,7 @@ internal sealed partial class PlanParameterBuild
     [Parameter]
     public bool Plan { get; set; }
 
-    public Step Compile() => _ => _.Executes(() => Executed.Add("Compile"));
+    public Step Compile => _ => _.Executes(() => Executed.Add("Compile"));
 }
 
 internal sealed partial class StepParameterBuild
@@ -689,5 +751,5 @@ internal sealed partial class StepParameterBuild
     [Parameter]
     public string? Step { get; set; }
 
-    public Step Compile() => _ => _.Executes(() => Executed.Add("Compile"));
+    public Step Compile => _ => _.Executes(() => Executed.Add("Compile"));
 }

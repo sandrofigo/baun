@@ -64,14 +64,14 @@ partial class Build
 // DeploySteps.cs
 partial class Build
 {
-    Step DeployStaging() => _ => _
+    Step DeployStaging => _ => _
         .DependsOn(Pack)
         .Executes(() =>
         {
             // deploy to staging
         });
 
-    Step DeployProduction() => _ => _
+    Step DeployProduction => _ => _
         .DependsOn(DeployStaging)
         .Executes(() =>
         {

@@ -571,16 +571,19 @@ internal sealed partial class ParameterBuild
 
     public List<string> Executed { get; } = [];
 
-    public Step Show() => _ => _
+    public Step Show => _ => _
         .Executes(() => Executed.Add(nameof(Show)));
 
-    public Step Test() => _ => _
+    public Step Test => _ => _
         .Executes(() => Executed.Add(nameof(Test)));
 
     // Reads a parameter in the step definition, not only when the step runs.
-    public Step Configured()
+    public Step Configured
     {
-        string name = $"Configured {Configuration}";
-        return _ => _.Executes(() => Executed.Add(name));
+        get
+        {
+            string name = $"Configured {Configuration}";
+            return _ => _.Executes(() => Executed.Add(name));
+        }
     }
 }

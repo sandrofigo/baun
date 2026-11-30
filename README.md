@@ -24,7 +24,7 @@ baun
 
 ## Example
 
-A build is a `partial class` whose steps are methods that return a `Step`. baun runs the steps in dependency order:
+A build is a `partial class` whose steps are properties of type `Step`. baun runs the steps in dependency order:
 
 ```csharp
 [Entry(nameof(Test))]
@@ -33,13 +33,13 @@ partial class Build
     [Parameter("Configuration to build")]
     string Configuration = "Release";
 
-    Step Compile() => _ => _
+    Step Compile => _ => _
         .Executes(async () =>
         {
             await DotNet.Build().Configuration(Configuration).RunAsync();
         });
 
-    Step Test() => _ => _
+    Step Test => _ => _
         .DependsOn(Compile)
         .Executes(async () =>
         {

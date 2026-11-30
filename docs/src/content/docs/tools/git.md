@@ -25,7 +25,7 @@ They take an optional directory in the repository and a cancellation token, and 
 [Parameter("Tag to release. Defaults to the tag of the current commit")]
 string? Tag;
 
-Step Pack() => _ => _
+Step Pack => _ => _
     .Executes(async () =>
     {
         Tag ??= await Git.GetCurrentTagAsync();
@@ -49,7 +49,7 @@ They run the methods of the same name on `Git` in the directory of the repositor
 For example, to publish only from the default branch:
 
 ```csharp
-Step Publish() => _ => _
+Step Publish => _ => _
     .Executes(async () =>
     {
         string? branch = await GitRepository.Current.GetCurrentBranchAsync();

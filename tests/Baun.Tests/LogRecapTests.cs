@@ -112,10 +112,10 @@ public class LogRecapTests
 [Entry(nameof(Failing))]
 internal sealed partial class RecapBuild
 {
-    public Step Clean() => _ => _
+    public Step Clean => _ => _
         .Executes(() => Log.Information("Information"));
 
-    public Step Compile() => _ => _
+    public Step Compile => _ => _
         .DependsOn(Clean)
         .Executes(() =>
         {
@@ -124,7 +124,7 @@ internal sealed partial class RecapBuild
             Log.Warning("Obsolete API");
         });
 
-    public Step Failing() => _ => _
+    public Step Failing => _ => _
         .DependsOn(Compile)
         .Executes(() =>
         {
@@ -136,7 +136,7 @@ internal sealed partial class RecapBuild
 [Entry(nameof(Failing))]
 internal sealed partial class RecapHookBuild : IOnBuildFailed
 {
-    public Step Failing() => _ => _
+    public Step Failing => _ => _
         .Executes(() => throw new InvalidOperationException("Boom"));
 
     public Task OnBuildFailedAsync()

@@ -36,9 +36,9 @@ public class StepGeneratorTests
             {
                 string Configuration = "Release";
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
 
-                static Step Helper() => _ => _;
+                static Step Helper => _ => _;
             }
             """);
 
@@ -57,7 +57,7 @@ public class StepGeneratorTests
             [Entry(nameof(Tset))]
             partial class Build
             {
-                Step Test() => _ => _;
+                Step Test => _ => _;
             }
             """);
 
@@ -71,7 +71,7 @@ public class StepGeneratorTests
         var (diagnostics, sources) = RunGenerator("""
             partial class Build
             {
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -88,11 +88,47 @@ public class StepGeneratorTests
     }
 
     [Fact]
-    public void Ignores_static_step_methods()
+    public void Ignores_static_step_properties()
     {
         var steps = ((IBaunBuild)new ForeignDependencyBuild()).GetSteps();
 
         Assert.Equal(["Main"], steps.Select(step => step.Name));
+    }
+
+    [Theory]
+    [InlineData("Step Compile() => _ => _;")]
+    [InlineData("Step Compile(string configuration) => _ => _;")]
+    public void Reports_an_error_for_a_step_method(string member)
+    {
+        var (diagnostics, sources) = RunGenerator($$"""
+            partial class Build
+            {
+                Step Test => _ => _;
+
+                {{member}}
+            }
+            """);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("BAUN013", diagnostic.Id);
+        Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.Equal("The method 'Compile' returns a Step, but steps are properties. Declare it as 'Step Compile => _ => _'.", diagnostic.GetMessage());
+        Assert.DoesNotContain("\"Compile\"", Assert.Single(sources));
+    }
+
+    [Fact]
+    public void Ignores_static_methods_that_return_a_step()
+    {
+        var (diagnostics, _) = RunGenerator("""
+            partial class Build
+            {
+                Step Test => _ => _;
+
+                static Step Create() => _ => _;
+            }
+            """);
+
+        Assert.Empty(diagnostics);
     }
 
     [Fact]
@@ -102,9 +138,9 @@ public class StepGeneratorTests
             [Entry(nameof(Test))]
             partial class Build
             {
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
 
-                Step Test() => _ => _;
+                Step Test => _ => _;
             }
             """);
 
@@ -124,7 +160,7 @@ public class StepGeneratorTests
 
             partial class Build
             {
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -138,7 +174,7 @@ public class StepGeneratorTests
         var (diagnostics, sources) = RunGenerator("""
             class Build
             {
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -156,7 +192,7 @@ public class StepGeneratorTests
             {
                 partial class Build
                 {
-                    Step Compile() => _ => _;
+                    Step Compile => _ => _;
                 }
             }
             """);
@@ -175,7 +211,7 @@ public class StepGeneratorTests
 
                 class Build
                 {
-                    Step Compile() => () => { };
+                    Step Compile => () => { };
                 }
             }
             """);
@@ -190,11 +226,11 @@ public class StepGeneratorTests
         var (diagnostics, _) = RunGenerator("""
             partial class Build
             {
-                Step Test() => _ => _;
+                Step Test => _ => _;
 
-                Step test() => _ => _;
+                Step test => _ => _;
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -212,7 +248,7 @@ public class StepGeneratorTests
         var (diagnostics, sources) = RunGenerator($$"""
             partial class Build
             {
-                Step {{name}}() => _ => _;
+                Step {{name}} => _ => _;
             }
             """);
 
@@ -232,7 +268,7 @@ public class StepGeneratorTests
             [Entry(nameof(Test))]
             partial class Build
             {
-                Step Test() => _ => _;
+                Step Test => _ => _;
             }
             """, OutputKind.ConsoleApplication);
 
@@ -254,7 +290,7 @@ public class StepGeneratorTests
 
             partial class Build
             {
-                Step Test() => _ => _;
+                Step Test => _ => _;
             }
             """, OutputKind.ConsoleApplication);
 
@@ -268,7 +304,7 @@ public class StepGeneratorTests
         var (_, sources) = RunGenerator("""
             partial class Build
             {
-                Step Test() => _ => _;
+                Step Test => _ => _;
             }
             """);
 
@@ -281,12 +317,12 @@ public class StepGeneratorTests
         var (diagnostics, sources) = RunGenerator("""
             partial class Build
             {
-                Step Test() => _ => _;
+                Step Test => _ => _;
             }
 
             partial class Deploy
             {
-                Step Release() => _ => _;
+                Step Release => _ => _;
             }
             """, OutputKind.ConsoleApplication);
 
@@ -314,7 +350,7 @@ public class StepGeneratorTests
                 [Parameter("Say \"hi\"")]
                 string[] Projects = [];
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -332,7 +368,7 @@ public class StepGeneratorTests
         var (_, sources) = RunGenerator("""
             partial class Build
             {
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -347,7 +383,7 @@ public class StepGeneratorTests
             {
                 [Parameter] readonly string Configuration = "Debug";
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -367,7 +403,7 @@ public class StepGeneratorTests
             {
                 {{member}}
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -393,7 +429,7 @@ public class StepGeneratorTests
             {
                 [Parameter] {{type}} Value = default!;
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -428,7 +464,7 @@ public class StepGeneratorTests
             {
                 [Parameter] {{type}} Value = default!;
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -451,7 +487,7 @@ public class StepGeneratorTests
             {
                 [Parameter] {{type}} Value = default!;
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -469,7 +505,7 @@ public class StepGeneratorTests
 
             partial class Build
             {
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -494,7 +530,7 @@ public class StepGeneratorTests
             {
                 {{members}}
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -514,7 +550,7 @@ public class StepGeneratorTests
             {
                 {{members}}
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -531,7 +567,7 @@ public class StepGeneratorTests
         var (diagnostics, sources) = RunGenerator("""
             partial class Build
             {
-                Step Compile() => _ => _
+                Step Compile => _ => _
                     .Executes(() => System.Console.WriteLine(RootDirectory));
             }
             """);
@@ -551,7 +587,7 @@ public class StepGeneratorTests
             {
                 {{member}}
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -571,7 +607,7 @@ public class StepGeneratorTests
         var (diagnostics, sources) = RunGenerator("""
             partial class Build
             {
-                Step Compile() => _ => _
+                Step Compile => _ => _
                     .Executes(() => System.Console.WriteLine(TempDirectory));
             }
             """);
@@ -591,7 +627,7 @@ public class StepGeneratorTests
             {
                 {{member}}
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -611,7 +647,7 @@ public class StepGeneratorTests
         var (diagnostics, sources) = RunGenerator("""
             partial class Build
             {
-                Step Compile() => _ => _
+                Step Compile => _ => _
                     .OnlyWhen(() => IsLocalBuild)
                     .Executes(() => System.Console.WriteLine(IsCIBuild));
             }
@@ -633,7 +669,7 @@ public class StepGeneratorTests
             {
                 bool {{name}} => true;
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -671,7 +707,7 @@ public class StepGeneratorTests
                 [Parameter] int ValueType;
                 [Parameter] string Computed { get => ""; set { } }
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """);
 
@@ -691,7 +727,7 @@ public class StepGeneratorTests
             {
                 [Parameter] string Configuration;
 
-                Step Compile() => _ => _;
+                Step Compile => _ => _;
             }
             """,
             nullable: NullableContextOptions.Disable);
@@ -709,7 +745,7 @@ public class StepGeneratorTests
                 [Parameter] AbsolutePath Output { get; set; }
                 string NotAParameter;
 
-                Step Compile() => _ => _.Executes(() => System.Console.WriteLine($"{Configuration} {Output} {NotAParameter}"));
+                Step Compile => _ => _.Executes(() => System.Console.WriteLine($"{Configuration} {Output} {NotAParameter}"));
             }
             """);
 
@@ -727,7 +763,7 @@ public class StepGeneratorTests
                 [Parameter] readonly int Retries;
                 readonly string? NotAParameter;
 
-                Step Compile() => _ => _.Executes(() => System.Console.WriteLine($"{Configuration} {Retries} {NotAParameter}"));
+                Step Compile => _ => _.Executes(() => System.Console.WriteLine($"{Configuration} {Retries} {NotAParameter}"));
             }
             """);
 
@@ -796,7 +832,7 @@ internal sealed partial class SplitBuild
 
     public static bool CI => IsCIBuild;
 
-    public Step Compile() => _ => _;
+    public Step Compile => _ => _;
 }
 
 internal sealed partial class SplitBuild
@@ -804,6 +840,6 @@ internal sealed partial class SplitBuild
     [Parameter]
     public string Environment = "staging";
 
-    public Step Deploy() => _ => _
+    public Step Deploy => _ => _
         .DependsOn(Compile);
 }

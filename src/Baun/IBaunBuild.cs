@@ -26,11 +26,11 @@ public interface IBaunBuild
 /// <summary>
 /// A step registered by the baun source generator.
 /// </summary>
-/// <param name="Name">The step's name, which is the name of the method that defines it.</param>
-/// <param name="Definition">The method that defines the step.</param>
+/// <param name="Name">The step's name, which is the name of the property that defines it.</param>
+/// <param name="Definition">The value of the property that defines the step.</param>
 /// <param name="IsEntry">Whether the step is marked with <see cref="EntryAttribute"/>.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public sealed record BaunStep(string Name, Func<Step> Definition, bool IsEntry = false);
+public sealed record BaunStep(string Name, Step Definition, bool IsEntry = false);
 
 /// <summary>
 /// A parameter registered by the baun source generator.

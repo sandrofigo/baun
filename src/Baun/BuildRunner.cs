@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Baun.CI;
 using Baun.Logging;
 using Baun.Plan;
@@ -27,7 +28,7 @@ namespace Baun;
 /// <param name="planFolder">
 /// The folder the plan page is written to. Defaults to the temp directory of baun for the current directory (see <see cref="BaunBuild.TempDirectory"/>).
 /// </param>
-internal sealed class BuildRunner(
+internal sealed partial class BuildRunner(
     IBaunBuild build,
     IAnsiConsole console,
     ParameterSources? parameterSources = null,
@@ -737,14 +738,27 @@ internal sealed class BuildRunner(
     {
         var steps = new List<ResolvedStep>();
 
+        // A step property returns a new delegate on each read, but always of the same lambda, so a step is identified
+        // by the lambda's method.
+        var byMethod = new Dictionary<MethodInfo, ResolvedStep>();
+
         foreach (BaunStep registration in build.GetSteps())
         {
-            var builder = new StepBuilder();
-            StepBuilder configured = registration.Definition()(builder);
-            steps.Add(new ResolvedStep(registration.Name, registration.Definition.Method, registration.IsEntry, configured));
-        }
+            Step definition = registration.Definition
+                              ?? throw new BuildConfigurationException($"Step {registration.Name} is null. Define it with a lambda, such as Step {registration.Name} => _ => _.");
 
-        var byMethod = steps.ToDictionary(step => step.Method);
+            var builder = new StepBuilder();
+            StepBuilder configured = definition(builder);
+            var step = new ResolvedStep(registration.Name, registration.IsEntry, configured);
+
+            if (!byMethod.TryAdd(definition.Method, step))
+            {
+                throw new BuildConfigurationException(
+                    $"Steps {byMethod[definition.Method].Name} and {registration.Name} return the same lambda. Give each step its own lambda, such as Step {registration.Name} => _ => _.");
+            }
+
+            steps.Add(step);
+        }
 
         foreach (ResolvedStep step in steps)
         {
@@ -784,11 +798,19 @@ internal sealed class BuildRunner(
 
         return steps;
 
-        IEnumerable<ResolvedStep> Resolve(ResolvedStep step, IReadOnlyList<Func<Step>> references, string relation) =>
+        IEnumerable<ResolvedStep> Resolve(ResolvedStep step, IReadOnlyList<Step> references, string relation) =>
             references.Select(reference => byMethod.TryGetValue(reference.Method, out ResolvedStep? resolved)
                 ? resolved
                 : throw new BuildConfigurationException(
-                    $"Step {step.Name} {relation} {reference.Method.Name}, which is not a step of {build.GetType().Name}."));
+                    $"Step {step.Name} {relation} {GetPropertyName(reference) ?? "a lambda"}, which is not a step of {build.GetType().Name}."));
+
+        // A lambda in a property getter compiles to a method such as <get_Helper>b__4_0. A lambda nested in a step's
+        // lambda has the step's name, so that name is only used if it's not a step.
+        string? GetPropertyName(Step reference) =>
+            LambdaInGetterPattern().Match(reference.Method.Name) is { Success: true } match
+            && steps.All(other => other.Name != match.Groups["name"].Value)
+                ? match.Groups["name"].Value
+                : null;
 
         static void AddOnce(List<ResolvedStep> list, ResolvedStep step)
         {
@@ -1098,11 +1120,12 @@ internal sealed class BuildRunner(
             ? "< 1s"
             : string.Create(CultureInfo.InvariantCulture, $"{Math.Floor(duration.TotalSeconds):0}s");
 
-    private sealed class ResolvedStep(string name, MethodInfo method, bool isEntry, StepBuilder builder)
+    [GeneratedRegex(@"^<get_(?<name>[^>]+)>")]
+    private static partial Regex LambdaInGetterPattern();
+
+    private sealed class ResolvedStep(string name, bool isEntry, StepBuilder builder)
     {
         public string Name { get; } = name;
-
-        public MethodInfo Method { get; } = method;
 
         public bool IsEntry { get; } = isEntry;
 

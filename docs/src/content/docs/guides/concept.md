@@ -9,20 +9,20 @@ A baun build is a small build project that sits next to your code, or, for small
 [Entry(nameof(Test))]
 partial class Build
 {
-    Step Clean() => _ => _
+    Step Clean => _ => _
         .Executes(() =>
         {
             // delete output directories
         });
 
-    Step Compile() => _ => _
+    Step Compile => _ => _
         .DependsOn(Clean)
         .Executes(async () =>
         {
             await DotNet.Build().RunAsync();
         });
 
-    Step Test() => _ => _
+    Step Test => _ => _
         .DependsOn(Compile)
         .Executes(async () =>
         {
@@ -33,7 +33,7 @@ partial class Build
 
 ## Steps
 
-The partial class `Build` holds the steps, and each step is a method that returns a `Step`. A step's name is its method name, and steps refer to each other through these methods, so the compiler catches a misspelled or missing dependency, and renaming works like for any other method.
+The partial class `Build` holds the steps, and each step is a property of type `Step`. A step's name is its property name, and steps refer to each other through these properties, so the compiler catches a misspelled or missing dependency, and renaming works like for any other property.
 
 A step returns a lambda that configures it through the builder `_`. Put each call on its own line, so a step reads from top to bottom: its name, its dependencies, then its work. IntelliSense lists every option after `_.`:
 
@@ -47,7 +47,7 @@ A step returns a lambda that configures it through the builder `_`. Put each cal
 A step without `Executes` is a group: it only runs its dependencies, so you can run several steps under one name:
 
 ```csharp
-Step Ci() => _ => _
+Step Ci => _ => _
     .DependsOn(Compile, Test, Pack);
 ```
 
@@ -78,7 +78,7 @@ All steps of a run work on the same build instance, so a step can store a value 
 ```csharp
 string Version = "0.0.0";
 
-Step SetVersion() => _ => _
+Step SetVersion => _ => _
     .Executes(async () =>
     {
         if (await GitRepository.Current.GetCurrentTagAsync() is { } tag)
@@ -87,7 +87,7 @@ Step SetVersion() => _ => _
         }
     });
 
-Step Pack() => _ => _
+Step Pack => _ => _
     .DependsOn(SetVersion)
     .Executes(async () =>
     {
@@ -99,7 +99,7 @@ Make the step that reads the value depend on the step that sets it, because only
 
 ## The Source Generator
 
-baun includes a source generator that completes the build class at compile time: it registers every method that returns a step, so you never register anything by hand. It also reports mistakes as compiler errors, such as a build class that isn't partial or an entry attribute that doesn't name a step. The [Diagnostics](../../reference/diagnostics/) page lists them all.
+baun includes a source generator that completes the build class at compile time: it registers every property of type `Step`, so you never register anything by hand. It also reports mistakes as compiler errors, such as a build class that isn't partial or an entry attribute that doesn't name a step. The [Diagnostics](../../reference/diagnostics/) page lists them all.
 
 ## Namespaces
 

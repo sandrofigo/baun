@@ -6,7 +6,7 @@ description: RootDirectory, TempDirectory and AbsolutePath helpers for files, JS
 Every build class has a `RootDirectory` property with the root directory of the repository, so paths don't depend on the folder the build runs from:
 
 ```csharp
-Step Clean() => _ => _
+Step Clean => _ => _
     .Executes(() =>
     {
         (RootDirectory / "artifacts").Delete();
@@ -24,7 +24,7 @@ For files a build only needs while it runs, such as downloads or generated setti
 Like `Path.GetTempFileName` and `Directory.CreateTempSubdirectory` in .NET, `BaunBuild.CreateTempFile` creates an empty file and `BaunBuild.CreateTempDirectory` an empty directory with a unique name in it:
 
 ```csharp
-Step Download() => _ => _
+Step Download => _ => _
     .Executes(() =>
     {
         AbsolutePath settings = BaunBuild.CreateTempFile(".json");       // .baun/temp/x3kq1v0d.json
@@ -54,7 +54,7 @@ AbsolutePath Package => ArtifactsDirectory / "packages" / "App.1.0.0.nupkg";
 `AbsolutePath` also has helpers for common file work in a build:
 
 ```csharp
-Step Pack() => _ => _
+Step Pack => _ => _
     .Executes(() =>
     {
         ArtifactsDirectory.CreateOrCleanDirectory();

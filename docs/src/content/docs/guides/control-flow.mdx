@@ -27,7 +27,7 @@ On the command line, [`--skip`](#skipping-steps) skips steps of a run.
 `OnlyWhen` runs a step only when a condition is true, such as a publish step that only runs on a CI server:
 
 ```csharp
-Step Publish() => _ => _
+Step Publish => _ => _
     .DependsOn(Pack)
     .OnlyWhen(() => CIProvider.IsRunning)
     .Executes(async () =>
@@ -49,10 +49,10 @@ baun checks the [requirements](../../guides/parameters/#step-requirements) of a 
 `After` makes a step run after other steps when they're part of the same run, but it doesn't add them to the run:
 
 ```csharp
-Step Clean() => _ => _
+Step Clean => _ => _
     .Executes(async () => await DotNet.Clean().RunAsync());
 
-Step Restore() => _ => _
+Step Restore => _ => _
     .After(Clean)
     .Executes(async () => await DotNet.Restore().RunAsync());
 ```
@@ -66,12 +66,12 @@ Step Restore() => _ => _
 `Triggers` adds steps to the run whenever a step runs. They run after it, together with their dependencies:
 
 ```csharp
-Step Publish() => _ => _
+Step Publish => _ => _
     .DependsOn(Pack)
     .Triggers(Notify)
     .Executes(() => { });
 
-Step Notify() => _ => _
+Step Notify => _ => _
     .Executes(() => { });
 ```
 
@@ -86,7 +86,7 @@ By default, the first step that fails stops the build, and the summary shows the
 With `ProceedAfterFailure`, the build goes on when the step fails. Steps that depend on it, directly or through other steps, are skipped, but the others run. The build still fails at the end:
 
 ```csharp
-Step Lint() => _ => _
+Step Lint => _ => _
     .ProceedAfterFailure()
     .Executes(async () => await DotNet.RunAsync("format", "--verify-no-changes"));
 ```
@@ -96,7 +96,7 @@ Step Lint() => _ => _
 A step with `AlwaysRuns` runs even after an earlier step failed, for example to clean up or to upload logs. It runs in its normal place in the order. Its dependencies that didn't run because of the failure aren't run for it, and its conditions still apply:
 
 ```csharp
-Step UploadLogs() => _ => _
+Step UploadLogs => _ => _
     .After(Test)
     .AlwaysRuns()
     .Executes(() => { });

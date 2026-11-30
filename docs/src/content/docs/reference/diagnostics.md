@@ -18,6 +18,7 @@ baun's source generator checks the build class when it compiles and reports mist
 | [`BAUN010`](#baun010) | <span class="baun-severity-warning">Warning</span> | Parameter is not in a build class |
 | [`BAUN011`](#baun011) | <span class="baun-severity-error">Error</span> | Parameter name conflicts |
 | [`BAUN012`](#baun012) | <span class="baun-severity-warning">Warning</span> | Parameter hides a built-in option |
+| [`BAUN013`](#baun013) | <span class="baun-severity-error">Error</span> | Step must be a property |
 
 To turn off a warning you accept on purpose, add its ID to `<NoWarn>` in the project file of the build:
 
@@ -37,7 +38,7 @@ The build class is generic or nested in another type. Declare it as a non-generi
 
 ## BAUN004
 
-The entry attribute names something that isn't a step of the build class. Use nameof with the step method, such as `[Entry(nameof(Test))]`, so the compiler checks the name.
+The entry attribute names something that isn't a step of the build class. Use nameof with the step property, such as `[Entry(nameof(Test))]`, so the compiler checks the name.
 
 ## BAUN005
 
@@ -76,3 +77,7 @@ Rename it, or set another name with `[Parameter(Name = "...")]`.
 ## BAUN012
 
 A parameter has the same name as the built-in option `--plan`, `--step` or `--verbosity`, so it takes over that option. The built-in option stays available with the prefix `--baun-`, such as `--baun-plan` (see [Built-in Options](../../guides/parameters/#built-in-options)). Set another name with `[Parameter(Name = "...")]` to keep the short option, or add BAUN012 to `<NoWarn>` if the parameter takes over the option on purpose.
+
+## BAUN013
+
+A method of the build class returns a `Step`. Steps are properties, so declare it as `Step Compile => _ => _`. A step can't take arguments; read [parameters](../../guides/parameters/) in its lambda instead.

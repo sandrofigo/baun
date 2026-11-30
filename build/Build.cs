@@ -14,7 +14,7 @@ partial class Build
     [Parameter("API key for pushing the packages to nuget.org", Name = "nuget-api-key")]
     readonly string? NuGetApiKey;
 
-    Step ValidateChangelog() => _ => _
+    Step ValidateChangelog => _ => _
         .Executes(() =>
         {
             Changelog changelog = Changelog.Read();
@@ -41,7 +41,7 @@ partial class Build
             Log.Information("{File} is valid and has a section for {Version}, dated today", Changelog.DefaultFileName, version);
         });
 
-    Step Clean() => _ => _
+    Step Clean => _ => _
         .Before(Restore)
         .Executes(async () =>
         {
@@ -54,13 +54,13 @@ partial class Build
             await DotNet.Clean(Solution).Configuration(Configuration).RunAsync();
         });
 
-    Step Restore() => _ => _
+    Step Restore => _ => _
         .Executes(async () =>
         {
             await DotNet.Restore(Solution).RunAsync();
         });
 
-    Step Compile() => _ => _
+    Step Compile => _ => _
         .DependsOn(Restore)
         .Executes(async () =>
         {
@@ -71,14 +71,14 @@ partial class Build
                 .RunAsync();
         });
 
-    Step Test() => _ => _
+    Step Test => _ => _
         .DependsOn(Compile)
         .Executes(async () =>
         {
             await DotNet.Test().Solution(Solution).Configuration(Configuration).NoBuild().RunAsync();
         });
 
-    Step Pack() => _ => _
+    Step Pack => _ => _
         .DependsOn(ValidateChangelog, Clean, Compile, Test)
         .Executes(async () =>
         {
@@ -90,7 +90,7 @@ partial class Build
                 .RunAsync();
         });
 
-    Step PushPackages() => _ => _
+    Step PushPackages => _ => _
         .Requires(() => NuGetApiKey)
         .Executes(async () =>
         {
@@ -107,7 +107,7 @@ partial class Build
             }
         });
 
-    Step GitHubRelease() => _ => _
+    Step GitHubRelease => _ => _
         .DependsOn(PushPackages)
         .Executes(async () =>
         {
@@ -126,7 +126,7 @@ partial class Build
             GitHubActions.AppendStepSummary($"## [{release.Name}]({release.Url})\n\n{notes}");
         });
 
-    Step FormatChangelog() => _ => _
+    Step FormatChangelog => _ => _
         .Executes(() =>
         {
             AbsolutePath path = RootDirectory / Changelog.DefaultFileName;

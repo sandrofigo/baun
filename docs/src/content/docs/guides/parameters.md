@@ -151,7 +151,7 @@ When only some steps need a parameter, such as an API key for publishing, declar
 [Parameter("NuGet API key")]
 string? NuGetApiKey;
 
-Step Publish() => _ => _
+Step Publish => _ => _
     .DependsOn(Pack)
     .Requires(() => NuGetApiKey)
     .Executes(() => ...);

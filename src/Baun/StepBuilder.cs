@@ -8,20 +8,20 @@ namespace Baun;
 /// </summary>
 public sealed class StepBuilder
 {
-    private readonly List<Func<Step>> dependencies = [];
+    private readonly List<Step> dependencies = [];
     private readonly List<Func<Task>> actions = [];
     private readonly List<StepRequirement> requirements = [];
     private readonly List<StepCondition> conditions = [];
-    private readonly List<Func<Step>> after = [];
-    private readonly List<Func<Step>> before = [];
-    private readonly List<Func<Step>> triggers = [];
-    private readonly List<Func<Step>> triggeredBy = [];
+    private readonly List<Step> after = [];
+    private readonly List<Step> before = [];
+    private readonly List<Step> triggers = [];
+    private readonly List<Step> triggeredBy = [];
 
     internal StepBuilder()
     {
     }
 
-    internal IReadOnlyList<Func<Step>> Dependencies => dependencies;
+    internal IReadOnlyList<Step> Dependencies => dependencies;
 
     internal IReadOnlyList<Func<Task>> Actions => actions;
 
@@ -29,13 +29,13 @@ public sealed class StepBuilder
 
     internal IReadOnlyList<StepCondition> Conditions => conditions;
 
-    internal IReadOnlyList<Func<Step>> AfterSteps => after;
+    internal IReadOnlyList<Step> AfterSteps => after;
 
-    internal IReadOnlyList<Func<Step>> BeforeSteps => before;
+    internal IReadOnlyList<Step> BeforeSteps => before;
 
-    internal IReadOnlyList<Func<Step>> TriggeredSteps => triggers;
+    internal IReadOnlyList<Step> TriggeredSteps => triggers;
 
-    internal IReadOnlyList<Func<Step>> TriggeringSteps => triggeredBy;
+    internal IReadOnlyList<Step> TriggeringSteps => triggeredBy;
 
     internal bool ProceedsAfterFailure { get; private set; }
 
@@ -55,7 +55,7 @@ public sealed class StepBuilder
     /// empty string or an empty array, the build fails without running any step, so it never stops halfway. Because of that, a requirement can't
     /// be met by an earlier step of the same run: check values that a step computes in the step that uses them.
     /// <code>
-    /// Step Publish() => _ => _
+    /// Step Publish => _ => _
     ///     .DependsOn(Pack)
     ///     .Requires(() => NuGetApiKey)
     ///     .Executes(() => ...);
@@ -81,13 +81,13 @@ public sealed class StepBuilder
     /// A step without <see cref="Executes(Action)"/> is a group that only runs its dependencies, for example to run the
     /// whole pipeline with one name. A group doesn't print a header or add a row to the summary:
     /// <code>
-    /// Step Ci() => _ => _
+    /// Step Ci => _ => _
     ///     .DependsOn(Compile, Test, Pack);
     /// </code>
     /// </remarks>
     /// <param name="steps">The steps this step depends on, for example <c>DependsOn(Clean, Restore)</c>.</param>
     /// <returns>This builder, to chain further calls.</returns>
-    public StepBuilder DependsOn(params Func<Step>[] steps)
+    public StepBuilder DependsOn(params Step[] steps)
     {
         ArgumentNullException.ThrowIfNull(steps);
 
@@ -104,7 +104,7 @@ public sealed class StepBuilder
     /// earlier steps computed. When it's <see langword="false"/>, the step is skipped, and the steps that depend on it still
     /// run.
     /// <code>
-    /// Step Publish() => _ => _
+    /// Step Publish => _ => _
     ///     .DependsOn(Pack)
     ///     .OnlyWhen(() => GitHubActions.IsRunning)
     ///     .Executes(() => ...);
@@ -134,7 +134,7 @@ public sealed class StepBuilder
     /// </remarks>
     /// <param name="steps">The steps that run first, if they run.</param>
     /// <returns>This builder, to chain further calls.</returns>
-    public StepBuilder After(params Func<Step>[] steps)
+    public StepBuilder After(params Step[] steps)
     {
         AddSteps(after, steps);
 
@@ -150,7 +150,7 @@ public sealed class StepBuilder
     /// </remarks>
     /// <param name="steps">The steps that run later, if they run.</param>
     /// <returns>This builder, to chain further calls.</returns>
-    public StepBuilder Before(params Func<Step>[] steps)
+    public StepBuilder Before(params Step[] steps)
     {
         AddSteps(before, steps);
 
@@ -166,7 +166,7 @@ public sealed class StepBuilder
     /// </remarks>
     /// <param name="steps">The steps this step triggers.</param>
     /// <returns>This builder, to chain further calls.</returns>
-    public StepBuilder Triggers(params Func<Step>[] steps)
+    public StepBuilder Triggers(params Step[] steps)
     {
         AddSteps(triggers, steps);
 
@@ -182,7 +182,7 @@ public sealed class StepBuilder
     /// </remarks>
     /// <param name="steps">The steps that trigger this step.</param>
     /// <returns>This builder, to chain further calls.</returns>
-    public StepBuilder TriggeredBy(params Func<Step>[] steps)
+    public StepBuilder TriggeredBy(params Step[] steps)
     {
         AddSteps(triggeredBy, steps);
 
@@ -251,7 +251,7 @@ public sealed class StepBuilder
         return this;
     }
 
-    private static void AddSteps(List<Func<Step>> list, Func<Step>[] steps)
+    private static void AddSteps(List<Step> list, Step[] steps)
     {
         ArgumentNullException.ThrowIfNull(steps);
 

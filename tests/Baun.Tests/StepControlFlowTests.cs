@@ -187,7 +187,7 @@ public class StepControlFlowTests
     }
 
     [Fact]
-    public async Task Fails_for_an_order_with_a_method_that_is_not_a_step()
+    public async Task Fails_for_an_order_with_a_property_that_is_not_a_step()
     {
         var result = await RunAsync(new ForeignOrderBuild());
 
@@ -398,28 +398,28 @@ internal sealed partial class ConditionBuild : IOnStepStarted
     [Parameter]
     public string? ApiKey { get; set; }
 
-    public Step Compute() => _ => _
+    public Step Compute => _ => _
         .Executes(() =>
         {
             Executed.Add(nameof(Compute));
             computed = ComputeEnables;
         });
 
-    public Step Publish() => _ => _
+    public Step Publish => _ => _
         .DependsOn(Compute)
         .OnlyWhen(() => PublishEnabled)
         .OnlyWhen(() => computed)
         .Executes(() => Executed.Add(nameof(Publish)));
 
-    public Step Report() => _ => _
+    public Step Report => _ => _
         .DependsOn(Publish)
         .Executes(() => Executed.Add(nameof(Report)));
 
-    public Step Throwing() => _ => _
+    public Step Throwing => _ => _
         .OnlyWhen(() => throw new InvalidOperationException("Bad condition"))
         .Executes(() => Executed.Add(nameof(Throwing)));
 
-    public Step Deploy() => _ => _
+    public Step Deploy => _ => _
         .OnlyWhen(() => PublishEnabled)
         .Requires(() => ApiKey)
         .Executes(() => Executed.Add(nameof(Deploy)));
@@ -435,61 +435,61 @@ internal sealed partial class OrderBuild
 {
     public List<string> Executed { get; } = [];
 
-    public Step Clean() => _ => _
+    public Step Clean => _ => _
         .Executes(() => Executed.Add(nameof(Clean)));
 
-    public Step Restore() => _ => _
+    public Step Restore => _ => _
         .After(Clean)
         .Executes(() => Executed.Add(nameof(Restore)));
 
-    public Step Compile() => _ => _
+    public Step Compile => _ => _
         .DependsOn(Restore)
         .Executes(() => Executed.Add(nameof(Compile)));
 
-    public Step Lint() => _ => _
+    public Step Lint => _ => _
         .Before(Compile)
         .Executes(() => Executed.Add(nameof(Lint)));
 }
 
 internal sealed partial class OrderCycleBuild
 {
-    public Step A() => _ => _.After(B);
+    public Step A => _ => _.After(B);
 
-    public Step B() => _ => _.DependsOn(A);
+    public Step B => _ => _.DependsOn(A);
 }
 
 [Entry(nameof(Main))]
 internal sealed partial class ForeignOrderBuild
 {
-    public Step Main() => _ => _.After(Helper);
+    public Step Main => _ => _.After(Helper);
 
-    private static Step Helper() => _ => _;
+    private static Step Helper => _ => _;
 }
 
 internal sealed partial class TriggerBuild
 {
     public List<string> Executed { get; } = [];
 
-    public Step Compile() => _ => _
+    public Step Compile => _ => _
         .Executes(() => Executed.Add(nameof(Compile)));
 
-    public Step Publish() => _ => _
+    public Step Publish => _ => _
         .DependsOn(Compile)
         .Triggers(Notify)
         .Executes(() => Executed.Add(nameof(Publish)));
 
-    public Step Prepare() => _ => _
+    public Step Prepare => _ => _
         .Executes(() => Executed.Add(nameof(Prepare)));
 
-    public Step Notify() => _ => _
+    public Step Notify => _ => _
         .DependsOn(Prepare)
         .Executes(() => Executed.Add(nameof(Notify)));
 
-    public Step Cleanup() => _ => _
+    public Step Cleanup => _ => _
         .TriggeredBy(Publish)
         .Executes(() => Executed.Add(nameof(Cleanup)));
 
-    public Step Test() => _ => _
+    public Step Test => _ => _
         .DependsOn(Compile)
         .Executes(() => Executed.Add(nameof(Test)));
 }
@@ -499,18 +499,18 @@ internal sealed partial class ProceedBuild
 {
     public List<string> Executed { get; } = [];
 
-    public Step Flaky() => _ => _
+    public Step Flaky => _ => _
         .ProceedAfterFailure()
         .Executes(() => throw new InvalidOperationException("Flaky"));
 
-    public Step Dependent() => _ => _
+    public Step Dependent => _ => _
         .DependsOn(Flaky)
         .Executes(() => Executed.Add(nameof(Dependent)));
 
-    public Step Other() => _ => _
+    public Step Other => _ => _
         .Executes(() => Executed.Add(nameof(Other)));
 
-    public Step All() => _ => _
+    public Step All => _ => _
         .DependsOn(Dependent, Other)
         .Executes(() => Executed.Add(nameof(All)));
 }
@@ -519,18 +519,18 @@ internal sealed partial class AlwaysBuild
 {
     public List<string> Executed { get; } = [];
 
-    public Step First() => _ => _
+    public Step First => _ => _
         .Executes(() => Executed.Add(nameof(First)));
 
-    public Step Failing() => _ => _
+    public Step Failing => _ => _
         .DependsOn(First)
         .Executes(() => throw new InvalidOperationException("Boom"));
 
-    public Step Last() => _ => _
+    public Step Last => _ => _
         .DependsOn(Failing)
         .Executes(() => Executed.Add(nameof(Last)));
 
-    public Step Cleanup() => _ => _
+    public Step Cleanup => _ => _
         .After(Failing)
         .AlwaysRuns()
         .Executes(() => Executed.Add(nameof(Cleanup)));
@@ -543,11 +543,11 @@ internal sealed partial class SkipRequirementBuild
     [Parameter]
     public string? ApiKey { get; set; }
 
-    public Step Publish() => _ => _
+    public Step Publish => _ => _
         .Requires(() => ApiKey)
         .Executes(() => Executed.Add(nameof(Publish)));
 
-    public Step Release() => _ => _
+    public Step Release => _ => _
         .DependsOn(Publish)
         .Executes(() => Executed.Add(nameof(Release)));
 }
@@ -565,7 +565,7 @@ internal sealed partial class GroupBuild : IOnStepStarted, IOnStepCompleted
 
     public bool CiEnabled { get; init; } = true;
 
-    public Step Compile() => _ => _
+    public Step Compile => _ => _
         .Executes(() =>
         {
             if (FailCompile)
@@ -576,19 +576,19 @@ internal sealed partial class GroupBuild : IOnStepStarted, IOnStepCompleted
             Executed.Add(nameof(Compile));
         });
 
-    public Step Test() => _ => _
+    public Step Test => _ => _
         .DependsOn(Compile)
         .Executes(() => Executed.Add(nameof(Test)));
 
-    public Step Ci() => _ => _
+    public Step Ci => _ => _
         .DependsOn(Compile, Test)
         .OnlyWhen(() => CiEnabled);
 
-    public Step Release() => _ => _
+    public Step Release => _ => _
         .DependsOn(Ci)
         .Executes(() => Executed.Add(nameof(Release)));
 
-    public Step Throwing() => _ => _
+    public Step Throwing => _ => _
         .DependsOn(Compile)
         .OnlyWhen(() => throw new InvalidOperationException("Bad condition"));
 

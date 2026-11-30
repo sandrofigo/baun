@@ -9,8 +9,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace Baun.SourceGenerators;
 
 /// <summary>
-/// Completes every build class, that is every class with methods returning a <c>Step</c>, by implementing
-/// <c>IBaunBuild</c> and registering each step under its method name. The step named by the class's
+/// Completes every build class, that is every class with properties of type <c>Step</c>, by implementing
+/// <c>IBaunBuild</c> and registering each step under its property name. The step named by the class's
 /// <c>[Entry]</c> attribute is marked as the entry step.
 /// <para>
 /// In an executable without top-level statements or a <c>Main</c> method, it also adds an entry point that runs
@@ -110,6 +110,14 @@ public sealed class StepGenerator : IIncrementalGenerator
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
 
+    private static readonly DiagnosticDescriptor StepMustBeProperty = new(
+        id: "BAUN013",
+        title: "Step must be a property",
+        messageFormat: "The method '{0}' returns a Step, but steps are properties. Declare it as 'Step {0} => _ => _'.",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
     /// <summary>The built-in options of a build, which parameters can't be named after, normalized.</summary>
     private static readonly string[] ReservedParameterNames = new[] { "HELP", "H", "VERSION", "V" };
 
@@ -143,8 +151,8 @@ public sealed class StepGenerator : IIncrementalGenerator
     {
         var steps = context.SyntaxProvider
             .CreateSyntaxProvider(
-                predicate: static (node, _) => IsStepMethodCandidate(node),
-                transform: static (context, cancellationToken) => GetStepMethod(context, cancellationToken))
+                predicate: static (node, _) => IsStepPropertyCandidate(node),
+                transform: static (context, cancellationToken) => GetStepProperty(context, cancellationToken))
             .Where(static step => step is not null)
             .Select(static (step, _) => step!)
             .Collect();
@@ -172,6 +180,17 @@ public sealed class StepGenerator : IIncrementalGenerator
             .Where(static parameter => parameter is not null)
             .Select(static (parameter, _) => parameter!)
             .Collect();
+
+        var stepMethods = context.SyntaxProvider
+            .CreateSyntaxProvider(
+                predicate: static (node, _) => IsStepMethodCandidate(node),
+                transform: static (context, cancellationToken) => GetStepMethod(context, cancellationToken))
+            .Where(static method => method is not null)
+            .Select(static (method, _) => method!);
+
+        context.RegisterSourceOutput(
+            stepMethods,
+            static (context, method) => context.ReportDiagnostic(Diagnostic.Create(StepMustBeProperty, method.Location?.ToLocation(), method.Name)));
 
         context.RegisterSourceOutput(
             steps.Combine(parameters).Combine(needsEntryPoint),
@@ -298,11 +317,23 @@ public sealed class StepGenerator : IIncrementalGenerator
         node is GlobalStatementSyntax
         || node is MethodDeclarationSyntax { Identifier.ValueText: "Main" } method && method.Modifiers.Any(SyntaxKind.StaticKeyword);
 
+    private static bool IsStepPropertyCandidate(SyntaxNode node) =>
+        node is PropertyDeclarationSyntax property
+        && GetSimpleName(property.Type) == "Step";
+
     private static bool IsStepMethodCandidate(SyntaxNode node) =>
         node is MethodDeclarationSyntax method
-        && method.ParameterList.Parameters.Count == 0
-        && method.TypeParameterList is null
         && GetSimpleName(method.ReturnType) == "Step";
+
+    /// <summary>
+    /// Returns an instance method that returns a <c>Step</c>, which baun reports because steps are properties.
+    /// </summary>
+    private static StepMethod? GetStepMethod(GeneratorSyntaxContext context, System.Threading.CancellationToken cancellationToken) =>
+        context.SemanticModel.GetDeclaredSymbol(context.Node, cancellationToken) is IMethodSymbol { IsStatic: false } method
+        && IsBaunStep(method.ReturnType)
+        && method.ContainingType is { TypeKind: TypeKind.Class }
+            ? new StepMethod(method.Name, LocationInfo.From(method.Locations.FirstOrDefault()))
+            : null;
 
     private static string? GetSimpleName(TypeSyntax type) => type switch
     {
@@ -312,12 +343,13 @@ public sealed class StepGenerator : IIncrementalGenerator
         _ => null,
     };
 
-    private static StepMethod? GetStepMethod(GeneratorSyntaxContext context, System.Threading.CancellationToken cancellationToken)
+    private static StepProperty? GetStepProperty(GeneratorSyntaxContext context, System.Threading.CancellationToken cancellationToken)
     {
-        if (context.SemanticModel.GetDeclaredSymbol(context.Node, cancellationToken) is not IMethodSymbol method
-            || method.IsStatic
-            || !IsBaunStep(method.ReturnType)
-            || method.ContainingType is not { TypeKind: TypeKind.Class } type)
+        if (context.SemanticModel.GetDeclaredSymbol(context.Node, cancellationToken) is not IPropertySymbol property
+            || property.IsStatic
+            || property.GetMethod is null
+            || !IsBaunStep(property.Type)
+            || property.ContainingType is not { TypeKind: TypeKind.Class } type)
         {
             return null;
         }
@@ -331,12 +363,12 @@ public sealed class StepGenerator : IIncrementalGenerator
         var entryAttribute = type.GetAttributes().FirstOrDefault(attribute => IsBaunEntryAttribute(attribute.AttributeClass));
         var entry = entryAttribute is null ? null : GetEntry(entryAttribute, type, cancellationToken);
 
-        return new StepMethod(
+        return new StepProperty(
             TypeKey: type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             Namespace: type.ContainingNamespace.IsGlobalNamespace ? null : type.ContainingNamespace.ToDisplayString(),
             TypeName: type.Name,
-            MethodName: method.Name,
-            MethodLocation: LocationInfo.From(method.Locations.FirstOrDefault()),
+            PropertyName: property.Name,
+            PropertyLocation: LocationInfo.From(property.Locations.FirstOrDefault()),
             Entry: entry,
             HasRootDirectory: !type.GetMembers(RootDirectoryName).IsEmpty,
             HasTempDirectory: !type.GetMembers(TempDirectoryName).IsEmpty,
@@ -374,9 +406,9 @@ public sealed class StepGenerator : IIncrementalGenerator
         type is { Name: "EntryAttribute" }
         && BaunSymbols.IsInBaunNamespace(type);
 
-    private static void Generate(SourceProductionContext context, IEnumerable<StepMethod> steps, IEnumerable<ParameterMember> parameters, bool needsEntryPoint)
+    private static void Generate(SourceProductionContext context, IEnumerable<StepProperty> steps, IEnumerable<ParameterMember> parameters, bool needsEntryPoint)
     {
-        var buildClasses = new List<StepMethod>();
+        var buildClasses = new List<StepProperty>();
         var stepTypes = new HashSet<string>(steps.Select(step => step.TypeKey));
         var parametersByType = parameters.GroupBy(parameter => parameter.TypeKey).ToDictionary(group => group.Key, group => group.ToList());
 
@@ -401,7 +433,7 @@ public sealed class StepGenerator : IIncrementalGenerator
                 continue;
             }
 
-            var stepNames = type.Select(step => step.MethodName).Distinct().ToList();
+            var stepNames = type.Select(step => step.PropertyName).Distinct().ToList();
 
             foreach (var clash in stepNames.GroupBy(name => name, System.StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1))
             {
@@ -412,16 +444,16 @@ public sealed class StepGenerator : IIncrementalGenerator
                     string.Join(", ", clash)));
             }
 
-            foreach (var step in type.GroupBy(step => step.MethodName).Select(group => group.First()))
+            foreach (var step in type.GroupBy(step => step.PropertyName).Select(group => group.First()))
             {
-                var command = CliCommands.FirstOrDefault(command => string.Equals(command, step.MethodName, System.StringComparison.OrdinalIgnoreCase));
+                var command = CliCommands.FirstOrDefault(command => string.Equals(command, step.PropertyName, System.StringComparison.OrdinalIgnoreCase));
 
                 if (command is not null)
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
                         StepNameIsCliCommand,
-                        step.MethodLocation?.ToLocation() ?? first.TypeLocation?.ToLocation(),
-                        step.MethodName,
+                        step.PropertyLocation?.ToLocation() ?? first.TypeLocation?.ToLocation(),
+                        step.PropertyName,
                         command));
                 }
             }
@@ -436,7 +468,7 @@ public sealed class StepGenerator : IIncrementalGenerator
                     entryName));
             }
 
-            var methods = stepNames.Select(name => (Name: name, IsEntry: name == first.Entry?.StepName)).ToList();
+            var registrations = stepNames.Select(name => (Name: name, IsEntry: name == first.Entry?.StepName)).ToList();
 
             var hintName = type.Key.Replace("global::", string.Empty).Replace('<', '_').Replace('>', '_') + ".Steps.g.cs";
 
@@ -444,7 +476,7 @@ public sealed class StepGenerator : IIncrementalGenerator
                 context,
                 parametersByType.TryGetValue(type.Key, out var typeParameters) ? typeParameters : new List<ParameterMember>());
 
-            context.AddSource(hintName, SourceText.From(GenerateSource(first, methods, validParameters), Encoding.UTF8));
+            context.AddSource(hintName, SourceText.From(GenerateSource(first, registrations, validParameters), Encoding.UTF8));
             buildClasses.Add(first);
         }
 
@@ -544,7 +576,7 @@ public sealed class StepGenerator : IIncrementalGenerator
         return builder.ToString();
     }
 
-    private static string GenerateEntryPoint(StepMethod buildClass) => $$"""
+    private static string GenerateEntryPoint(StepProperty buildClass) => $$"""
         // <auto-generated/>
         #nullable enable
 
@@ -559,7 +591,7 @@ public sealed class StepGenerator : IIncrementalGenerator
 
         """;
 
-    private static string GenerateSource(StepMethod type, IReadOnlyList<(string Name, bool IsEntry)> methods, IReadOnlyList<ParameterMember> parameters)
+    private static string GenerateSource(StepProperty type, IReadOnlyList<(string Name, bool IsEntry)> steps, IReadOnlyList<ParameterMember> parameters)
     {
         var source = new StringBuilder();
 
@@ -619,7 +651,7 @@ public sealed class StepGenerator : IIncrementalGenerator
         source.AppendLine("        new global::Baun.BaunStep[]");
         source.AppendLine("        {");
 
-        foreach (var (name, isEntry) in methods)
+        foreach (var (name, isEntry) in steps)
         {
             var entry = isEntry ? ", IsEntry: true" : string.Empty;
             source.AppendLine($"            new global::Baun.BaunStep(\"{name}\", {name}{entry}),");
@@ -650,12 +682,12 @@ public sealed class StepGenerator : IIncrementalGenerator
         return source.ToString();
     }
 
-    private sealed record StepMethod(
+    private sealed record StepProperty(
         string TypeKey,
         string? Namespace,
         string TypeName,
-        string MethodName,
-        LocationInfo? MethodLocation,
+        string PropertyName,
+        LocationInfo? PropertyLocation,
         EntryInfo? Entry,
         bool HasRootDirectory,
         bool HasTempDirectory,
@@ -678,6 +710,8 @@ public sealed class StepGenerator : IIncrementalGenerator
         bool IsRequired,
         bool IsTypeSupported,
         LocationInfo? Location);
+
+    private sealed record StepMethod(string Name, LocationInfo? Location);
 
     private sealed record EntryInfo(string? StepName, LocationInfo? Location);
 

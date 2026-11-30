@@ -345,13 +345,13 @@ internal sealed partial class ToolBuild
 {
     public ToolResult? Result { get; private set; }
 
-    public Step Version() => _ => _
+    public Step Version => _ => _
         .Executes(async () => Result = await Tool.RunAsync("dotnet", "--version"));
 
     public const string SecretValue = "baun-test-secret-4f2a";
 
     // dotnet writes the name of an unknown command, so the secret is in the output too.
-    public Step Secret() => _ => _
+    public Step Secret => _ => _
         .Executes(async () =>
         {
             try
@@ -365,7 +365,7 @@ internal sealed partial class ToolBuild
             }
         });
 
-    public Step SecretEnvironmentVariable() => _ => _
+    public Step SecretEnvironmentVariable => _ => _
         .Executes(async () =>
         {
             const string Name = "BAUN_TEST_SECRET_4f2a";
@@ -394,18 +394,18 @@ internal sealed partial class ToolBuild
     public static ToolCommand Echo(AbsolutePath project) =>
         Tool.Command("dotnet").Arguments("msbuild", project, "-nologo", "-t:Echo");
 
-    public Step Unknown() => _ => _
+    public Step Unknown => _ => _
         .Executes(async () => Result = await Tool.RunAsync("dotnet", "no-such-command-for-baun"));
 
-    public Step AllowedFailure() => _ => _
+    public Step AllowedFailure => _ => _
         .Executes(async () => Result = await Tool.Command("dotnet").Arguments("no-such-command-for-baun").AllowFailure().RunAsync());
 
     public const string MissingToolName = "baun-no-such-tool-4f2a";
 
-    public Step MissingTool() => _ => _
+    public Step MissingTool => _ => _
         .Executes(async () => Result = await Tool.RunAsync(MissingToolName));
 
-    public Step CustomLogger() => _ => _
+    public Step CustomLogger => _ => _
         .Executes(async () => Result = await Tool.Command("dotnet").Arguments("--version").Logger(new PrefixLogger()).RunAsync());
 
     // Writes each line as an error with a "v" in front, to show that a logger picks the level and can change the line.
