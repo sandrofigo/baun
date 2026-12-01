@@ -69,6 +69,7 @@ NUKE showed how well it works to treat a build as a regular C# program. However,
 - [dotnet](https://baun.dev/tools/dotnet/) and [git](https://baun.dev/tools/git/): typed commands for the .NET CLI and git
 - [CI](https://baun.dev/guides/ci/): CI providers, GitHub Actions, releases and changelogs
 - [Project or Single File](https://baun.dev/guides/project-or-single-file/): the two ways to set up a build, and debugging it
+- [Migrating from NUKE](https://baun.dev/guides/migrating-from-nuke/): move a NUKE build to baun
 - [baun CLI](https://baun.dev/reference/cli/): every command and option
 
 AI agents can read the docs as Markdown, starting at [baun.dev/llms.txt](https://baun.dev/llms.txt), or all at once from [baun.dev/llms-full.txt](https://baun.dev/llms-full.txt).

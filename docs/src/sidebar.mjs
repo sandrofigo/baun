@@ -16,6 +16,7 @@ export const sidebar = [
 			'guides/solutions-and-projects',
 			'guides/ci',
 			'guides/project-or-single-file',
+			'guides/migrating-from-nuke',
 		],
 	},
 	{
