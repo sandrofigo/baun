@@ -145,7 +145,7 @@ partial class Build
         .Executes(async () =>
         {
             ToolResult status = await Git.RunAsync("status", "--porcelain", "--", ApiDocsDirectory, ApiSidebarFile);
-            Assert.Empty(status.StandardOutput, "The API reference in the docs is out of date. Run 'baun ApiDocs' and commit the changes.");
+            Assert.Empty(status.StandardOutput, $"The API reference in the docs is out of date. Run 'baun {nameof(ApiDocs)}' and commit the changes.");
 
             Log.Information("The API reference in the docs is up to date");
         });
