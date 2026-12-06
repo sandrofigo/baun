@@ -45,8 +45,8 @@ public interface IBaunModule
 public interface IBaunBuild : IBaunModule
 {
     /// <summary>
-    /// Gets the entry step when it is a step of a module, or <see langword="null"/> when it is a step of the build class
-    /// (see <see cref="BaunStep.IsEntry"/>) or there is none.
+    /// Gets the step named by <see cref="EntryAttribute"/>, a step of the build class or of a module it uses, or
+    /// <see langword="null"/> when there is none.
     /// </summary>
     BaunEntry? Entry => null;
 }
@@ -56,9 +56,8 @@ public interface IBaunBuild : IBaunModule
 /// </summary>
 /// <param name="Name">The step's name, which is the name of the property that defines it.</param>
 /// <param name="Definition">The value of the property that defines the step.</param>
-/// <param name="IsEntry">Whether the step is marked with <see cref="EntryAttribute"/>.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public sealed record BaunStep(string Name, Step Definition, bool IsEntry = false);
+public sealed record BaunStep(string Name, Step Definition);
 
 /// <summary>
 /// A parameter registered by the baun source generator.
@@ -87,7 +86,7 @@ public sealed record BaunParameter(
 /// <summary>
 /// A module parameter that a parameter passes its value to, registered by the baun source generator.
 /// </summary>
-/// <param name="Module">The type of the module.</param>
+/// <param name="Module">The type of the build class or of the module that has the step.</param>
 /// <param name="Parameter">The name of the module's parameter, without the module's prefix.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed record BaunParameterLink(Type Module, string Parameter);
@@ -103,9 +102,9 @@ public sealed record BaunParameterLink(Type Module, string Parameter);
 public sealed record BaunModuleSlot(Type Type, Func<IBaunModule> Create, Action<IBaunModule> Set, string? Prefix = null);
 
 /// <summary>
-/// An entry step that is a step of a module, registered by the baun source generator.
+/// The entry step of a build, registered by the baun source generator.
 /// </summary>
-/// <param name="Module">The type of the module.</param>
+/// <param name="Module">The type of the build class or of the module that has the step.</param>
 /// <param name="Step">The name of the step, without the module's prefix.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed record BaunEntry(Type Module, string Step);

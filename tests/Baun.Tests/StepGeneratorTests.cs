@@ -17,11 +17,11 @@ public partial class StepGeneratorTests
     }
 
     [Fact]
-    public void Marks_the_entry_step()
+    public void Names_the_entry_step()
     {
-        var steps = ((IBaunBuild)new SampleBuild()).GetSteps();
+        var entry = ((IBaunBuild)new SampleBuild()).Entry;
 
-        Assert.Equal(["Test"], steps.Where(step => step.IsEntry).Select(step => step.Name));
+        Assert.Equal(new BaunEntry(typeof(SampleBuild), "Test"), entry);
     }
 
     [Theory]
@@ -47,7 +47,7 @@ public partial class StepGeneratorTests
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Contains($"'{name}' is not a step", diagnostic.GetMessage());
         Assert.Equal(0, diagnostic.Location.GetLineSpan().StartLinePosition.Line); // reported on the [Entry(...)] line
-        Assert.DoesNotContain("IsEntry", Assert.Single(sources)); // still completed, so this is the only error
+        Assert.DoesNotContain("IBaunBuild.Entry", Assert.Single(sources)); // still completed, so this is the only error
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public partial class StepGeneratorTests
             """);
 
         Assert.Empty(diagnostics);
-        Assert.DoesNotContain("IsEntry", Assert.Single(sources));
+        Assert.DoesNotContain("IBaunBuild.Entry", Assert.Single(sources));
     }
 
     [Fact]
@@ -168,7 +168,8 @@ public partial class StepGeneratorTests
         Assert.DoesNotContain("namespace", source);
         Assert.Contains("partial class Build : global::Baun.IBaunBuild", source);
         Assert.Contains("new global::Baun.BaunStep(\"Compile\", Compile),", source);
-        Assert.Contains("new global::Baun.BaunStep(\"Test\", Test, IsEntry: true),", source);
+        Assert.Contains("new global::Baun.BaunStep(\"Test\", Test),", source);
+        Assert.Contains("global::Baun.IBaunBuild.Entry => new global::Baun.BaunEntry(typeof(global::Build), \"Test\");", source);
     }
 
     [Fact]

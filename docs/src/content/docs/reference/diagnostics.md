@@ -24,7 +24,7 @@ baun's source generator checks the build class when it compiles and reports mist
 | [`BAUN016`](#baun016) | <span class="baun-severity-error">Error</span> | Used type is not a module |
 | [`BAUN017`](#baun017) | <span class="baun-severity-error">Error</span> | Modules have the same prefix |
 | [`BAUN018`](#baun018) | <span class="baun-severity-error">Error</span> | Link target not found |
-| [`BAUN019`](#baun019) | <span class="baun-severity-warning">Warning</span> | Entry on a module has no effect |
+| [`BAUN019`](#baun019) | <span class="baun-severity-error">Error</span> | Entry on a module is not allowed |
 | [`BAUN020`](#baun020) | <span class="baun-severity-error">Error</span> | Prefix is not valid |
 | [`BAUN021`](#baun021) | <span class="baun-severity-warning">Warning</span> | Modules give a module different prefixes |
 | [`BAUN022`](#baun022) | <span class="baun-severity-error">Error</span> | Module property name conflicts |
@@ -115,7 +115,7 @@ A `[Link]` names something baun can't pass the parameter's value to: a module or
 
 ## BAUN019
 
-A module has an `[Entry]` attribute, which baun ignores. Only the build class names the entry step, and it can name a step of a module.
+A module has an `[Entry]` attribute. Only the build class names the entry step, which can be a step of a module (see [Entry Step](../../guides/modules/#entry-step)). Remove the attribute from the module.
 
 ## BAUN020
 

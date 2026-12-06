@@ -590,7 +590,7 @@ public partial class StepGeneratorTests
     }
 
     [Fact]
-    public void Warns_about_an_entry_on_a_module()
+    public void Reports_an_error_for_an_entry_on_a_module()
     {
         var (diagnostics, _) = RunGenerator("""
             [Module]
@@ -603,7 +603,7 @@ public partial class StepGeneratorTests
 
         var diagnostic = Assert.Single(diagnostics);
         Assert.Equal("BAUN019", diagnostic.Id);
-        Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
+        Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
     }
 
     [Fact]
