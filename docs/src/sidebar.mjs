@@ -13,6 +13,7 @@ export const sidebar = [
 			'guides/paths',
 			'guides/hooks',
 			'guides/parameters',
+			'guides/modules',
 			'guides/enumerations',
 			'guides/logging',
 			'guides/tools',

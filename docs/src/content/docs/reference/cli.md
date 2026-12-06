@@ -95,7 +95,7 @@ Run a step from your repository:
 baun Test
 ```
 
-Step names are case-insensitive, so `baun test` runs the Test step. Running baun without a step name runs the entry step. Name several steps to run them together, such as `baun Test Pack`: each step runs once, after the steps it depends on (see [How a Run Works](../../guides/concept/#how-a-run-works)). An unknown step fails the build and lists the available steps. The tool looks for a Build.cs file or a build project in the current folder and its build subfolder, so it works the same for single-file and project builds.
+Step names are case-insensitive, so `baun test` runs the Test step. A step of a [module](../../guides/modules/) is named with its prefix, such as `baun DotNet.Test`. Running baun without a step name runs the entry step. Name several steps to run them together, such as `baun Test Pack`: each step runs once, after the steps it depends on (see [How a Run Works](../../guides/concept/#how-a-run-works)). An unknown step fails the build and lists the available steps. The tool looks for a Build.cs file or a build project in the current folder and its build subfolder, so it works the same for single-file and project builds.
 
 Each step starts with a heading, the warnings and errors are repeated before the end (see [Errors and Warnings at the End](../../guides/logging/#errors-and-warnings-at-the-end)), and the build ends with a summary of every step's status and duration.
 
@@ -140,4 +140,4 @@ The plan opens in the browser as a graph of all steps. The steps that run are nu
 
 ## Help and Version
 
-Run `baun --help` to list the steps and parameters of the build, with the entry step marked, and `baun --version` to show the version of baun the build uses. These options also work with the bootstrap scripts, such as `./build.sh --help`. In a folder without a build, they show the help and version of the tool.
+Run `baun --help` to list the steps and parameters of the build, with the entry step marked and those of each [module](../../guides/modules/) under its prefix, and `baun --version` to show the version of baun the build uses. These options also work with the bootstrap scripts, such as `./build.sh --help`. In a folder without a build, they show the help and version of the tool.

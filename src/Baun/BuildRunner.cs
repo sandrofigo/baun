@@ -60,6 +60,13 @@ internal sealed class BuildRunner(
     private BaunConfiguration configuration = new();
 
     /// <summary>
+    /// The build class and the modules of the current run.
+    /// </summary>
+    private BuildModules? modules;
+
+    private BuildModules Modules => modules ?? throw new InvalidOperationException("The modules aren't resolved yet.");
+
+    /// <summary>
     /// Runs the build.
     /// </summary>
     /// <param name="arguments">The command-line arguments, without the program name.</param>
@@ -74,13 +81,29 @@ internal sealed class BuildRunner(
 
         ParameterSources sources = parameterSources ?? ParameterSources.Default();
 
-        // The build is configured first, so its logging applies to every message of the run.
+        // The modules are created first, so they can configure the build too.
+        Exception? moduleError = null;
+
+        try
+        {
+            modules = BuildModules.Resolve(build);
+        }
+        catch (Exception exception)
+        {
+            moduleError = exception;
+        }
+
+        // The build is configured next, so its logging applies to every message of the run. The modules are configured
+        // before the build class, a used module before the module that uses it, so the build class has the final say.
         configuration = new BaunConfiguration();
         Exception? configureError = null;
 
         try
         {
-            (build as IConfigureBuild)?.Configure(configuration);
+            foreach (BuildOwner owner in modules?.Owners.Reverse() ?? [])
+            {
+                (owner.Instance as IConfigureBuild)?.Configure(configuration);
+            }
         }
         catch (Exception exception)
         {
@@ -119,6 +142,18 @@ internal sealed class BuildRunner(
         using (backend)
         using (Log.Use(backend))
         {
+            if (moduleError is BuildConfigurationException configurationError)
+            {
+                Log.WriteText(LogLevel.Error, configurationError.Message);
+                return 1;
+            }
+
+            if (moduleError is not null)
+            {
+                Log.Error(moduleError, "Creating the modules failed");
+                return 1;
+            }
+
             if (configureError is not null)
             {
                 Log.Error(configureError, "Configure failed");
@@ -138,7 +173,6 @@ internal sealed class BuildRunner(
 
         List<ResolvedStep> plan;
         HashSet<ResolvedStep> skipped;
-        IReadOnlyList<BaunParameter> parameters;
 
         try
         {
@@ -154,7 +188,7 @@ internal sealed class BuildRunner(
                 return 0;
             }
 
-            parameters = build.GetParameters();
+            IReadOnlyList<BaunParameter> parameters = Modules.Parameters;
 
             IReadOnlyList<string> withoutPlan = [.. arguments.Where(argument => !IsOption(argument, PlanOption))];
             bool showPlan = withoutPlan.Count != arguments.Count;
@@ -162,7 +196,7 @@ internal sealed class BuildRunner(
             var parsed = ParseArguments(withoutPlan, parameters);
 
             // Parameters are set before the steps are resolved, so step definitions can already use them.
-            ParameterResolver.Apply(parameters, parsed.ParameterValues, sources);
+            ParameterResolver.Apply(parameters, parsed.ParameterValues, sources, Modules.Links);
 
             var steps = ResolveSteps();
             var requested = SelectRequestedSteps(steps, parsed.StepNames);
@@ -176,7 +210,7 @@ internal sealed class BuildRunner(
             }
 
             // Checked for the whole plan before the first step starts, so a missing value can't stop the build halfway.
-            CheckRequirements(plan, skipped, parameters);
+            CheckRequirements(plan, skipped);
         }
         catch (BuildConfigurationException exception)
         {
@@ -193,7 +227,7 @@ internal sealed class BuildRunner(
         var total = Stopwatch.StartNew();
 
         bool succeeded = await TryRunHookAsync<IOnBuildInitialized>(hook => hook.OnBuildInitializedAsync())
-                         && await RunStepsAsync(plan, skipped, parameters, results);
+                         && await RunStepsAsync(plan, skipped, results);
 
         if (succeeded)
         {
@@ -225,7 +259,6 @@ internal sealed class BuildRunner(
     private async Task<bool> RunStepsAsync(
         List<ResolvedStep> plan,
         HashSet<ResolvedStep> skipped,
-        IReadOnlyList<BaunParameter> parameters,
         List<StepResult> results)
     {
         bool failed = false;
@@ -264,7 +297,7 @@ internal sealed class BuildRunner(
 
             try
             {
-                run = ShouldRun(step, parameters);
+                run = ShouldRun(step);
             }
             catch (Exception exception)
             {
@@ -318,7 +351,7 @@ internal sealed class BuildRunner(
     /// they are, checks the requirements of a step with conditions, which aren't checked before the build starts.
     /// </summary>
     /// <exception cref="BuildConfigurationException">A requirement of the step isn't met.</exception>
-    private static bool ShouldRun(ResolvedStep step, IReadOnlyList<BaunParameter> parameters)
+    private static bool ShouldRun(ResolvedStep step)
     {
         foreach (StepCondition condition in step.Builder.Conditions)
         {
@@ -332,7 +365,7 @@ internal sealed class BuildRunner(
         if (step.Builder.Conditions.Count > 0)
         {
             var missing = new List<string>();
-            AddMissingRequirements(step, parameters, missing);
+            AddMissingRequirements(step, missing);
 
             if (missing.Count > 0)
             {
@@ -423,11 +456,12 @@ internal sealed class BuildRunner(
     }
 
     /// <summary>
-    /// Returns the hooks of type <typeparamref name="THook"/>: the build when it implements it, then the configured ones.
+    /// Returns the hooks of type <typeparamref name="THook"/>: the build and its modules when they implement it, then the
+    /// configured ones.
     /// </summary>
     private IEnumerable<THook> GetHooks<THook>()
         where THook : class =>
-        build is THook hook ? [hook, .. configuration.GetHooks<THook>()] : configuration.GetHooks<THook>();
+        [.. Modules.Owners.Select(owner => owner.Instance).OfType<THook>(), .. configuration.GetHooks<THook>()];
 
     /// <summary>
     /// Runs the hooks of type <typeparamref name="THook"/> in order, and lets the first exception through.
@@ -707,62 +741,92 @@ internal sealed class BuildRunner(
             .AddColumn(new GridColumn().PadLeft(4).PadRight(4).NoWrap())
             .AddColumn();
 
-        Grid stepRows = Section();
+        // The steps and parameters of each module follow those of the build class, under a heading with its prefix.
+        string Heading(BuildOwner owner, string section) =>
+            Theme.Accent(owner.Prefix is null ? $"{section}:" : $"{Markup.Escape(owner.Prefix.ToUpperInvariant())} {section}:");
 
-        var parameters = build.GetParameters();
+        var stepSections = new List<(string Heading, Grid Rows)>();
+        var parameterSections = new List<(string Heading, Grid Rows)>();
 
-        foreach (ResolvedStep step in steps)
+        foreach (BuildOwner owner in Modules.Owners)
         {
-            var notes = new List<string>();
+            var ownerSteps = steps.Where(step => ReferenceEquals(step.Owner, owner)).ToList();
 
-            if (step.IsEntry)
+            if (ownerSteps.Count > 0 || owner.Prefix is null)
             {
-                notes.Add("Runs when no step is named");
+                stepSections.Add((Heading(owner, "STEPS"), StepRows(ownerSteps)));
             }
 
-            if (step.Builder.IsGroup && step.Dependencies.Count > 0)
+            if (owner.Parameters.Count > 0)
             {
-                notes.Add($"Runs {string.Join(", ", step.Dependencies.Select(dependency => dependency.Name))}");
+                parameterSections.Add((Heading(owner, "PARAMETERS"), ParameterRows(owner.Parameters)));
             }
-
-            if (step.Builder.Conditions.Count > 0)
-            {
-                notes.Add($"Only when {string.Join(" and ", step.Builder.Conditions.Select(condition => condition.Body))}");
-            }
-
-            if (step.Triggered.Count > 0)
-            {
-                notes.Add($"Triggers {string.Join(", ", step.Triggered.Select(triggered => triggered.Name))}");
-            }
-
-            if (step.Builder.Requirements.Count > 0)
-            {
-                var required = step.Builder.Requirements.Select(requirement =>
-                    FindParameter(requirement, parameters) is { } parameter ? ParameterResolver.ToOption(parameter.Name) : requirement.Body);
-
-                notes.Add($"Requires {string.Join(", ", required)}");
-            }
-
-            stepRows.AddRow(Markup.Escape(step.Name), Markup.Escape(string.Join("; ", notes)));
         }
 
-        Grid parameterRows = Section();
-
-        foreach (BaunParameter parameter in parameters)
+        Grid StepRows(List<ResolvedStep> ownerSteps)
         {
-            string option = ParameterResolver.ToOption(parameter.Name);
-            string usage = ParameterResolver.IsArray(parameter) ? $"{option} <value>..."
-                : ParameterResolver.IsFlag(parameter) ? option
-                : $"{option} <value>";
+            Grid stepRows = Section();
 
-            string description = Markup.Escape(parameter.Description ?? string.Empty);
-
-            if (parameter.IsRequired)
+            foreach (ResolvedStep step in ownerSteps)
             {
-                description = $"{description} {Theme.Faint("(required)")}".TrimStart();
+                var notes = new List<string>();
+
+                if (step.IsEntry)
+                {
+                    notes.Add("Runs when no step is named");
+                }
+
+                if (step.Builder.IsGroup && step.Dependencies.Count > 0)
+                {
+                    notes.Add($"Runs {string.Join(", ", step.Dependencies.Select(dependency => dependency.Name))}");
+                }
+
+                if (step.Builder.Conditions.Count > 0)
+                {
+                    notes.Add($"Only when {string.Join(" and ", step.Builder.Conditions.Select(condition => condition.Body))}");
+                }
+
+                if (step.Triggered.Count > 0)
+                {
+                    notes.Add($"Triggers {string.Join(", ", step.Triggered.Select(triggered => triggered.Name))}");
+                }
+
+                if (step.Builder.Requirements.Count > 0)
+                {
+                    var required = step.Builder.Requirements.Select(requirement =>
+                        FindParameter(requirement, step.Owner.Parameters) is { } parameter ? ParameterResolver.ToOption(parameter.Name) : requirement.Body);
+
+                    notes.Add($"Requires {string.Join(", ", required)}");
+                }
+
+                stepRows.AddRow(Markup.Escape(step.Name), Markup.Escape(string.Join("; ", notes)));
             }
 
-            parameterRows.AddRow("    " + Markup.Escape(usage), description);
+            return stepRows;
+        }
+
+        Grid ParameterRows(IReadOnlyList<BaunParameter> ownerParameters)
+        {
+            Grid parameterRows = Section();
+
+            foreach (BaunParameter parameter in ownerParameters)
+            {
+                string option = ParameterResolver.ToOption(parameter.Name);
+                string usage = ParameterResolver.IsArray(parameter) ? $"{option} <value>..."
+                    : ParameterResolver.IsFlag(parameter) ? option
+                    : $"{option} <value>";
+
+                string description = Markup.Escape(parameter.Description ?? string.Empty);
+
+                if (parameter.IsRequired)
+                {
+                    description = $"{description} {Theme.Faint("(required)")}".TrimStart();
+                }
+
+                parameterRows.AddRow("    " + Markup.Escape(usage), description);
+            }
+
+            return parameterRows;
         }
 
         Grid optionRows = Section()
@@ -780,17 +844,25 @@ internal sealed class BuildRunner(
         console.MarkupLine(Theme.Accent("USAGE:"));
         console.MarkupLine($"    baun {Theme.Faint("[steps] [OPTIONS]")}");
         console.WriteLine();
-        console.MarkupLine(Theme.Accent("STEPS:"));
-        console.Write(stepRows);
-        console.WriteLine();
 
-        if (parameters.Count > 0)
+        foreach (var (heading, rows) in stepSections)
         {
-            console.MarkupLine(Theme.Accent("PARAMETERS:"));
-            console.Write(parameterRows);
+            console.MarkupLine(heading);
+            console.Write(rows);
             console.WriteLine();
+        }
+
+        foreach (var (heading, rows) in parameterSections)
+        {
+            console.MarkupLine(heading);
+            console.Write(rows);
+            console.WriteLine();
+        }
+
+        if (Modules.Parameters.Count > 0)
+        {
             console.WriteLine(
-                $"    Also read from environment variables, such as {ParameterResolver.ToEnvironmentVariable(parameters[0].Name)}, " +
+                $"    Also read from environment variables, such as {ParameterResolver.ToEnvironmentVariable(Modules.Parameters[0].Name)}, " +
                 $"and {ParameterResolver.ParametersFileDisplayName}.");
             console.WriteLine();
         }
@@ -809,22 +881,30 @@ internal sealed class BuildRunner(
         // by the lambda's method.
         var byMethod = new Dictionary<MethodInfo, ResolvedStep>();
 
-        foreach (BaunStep registration in build.GetSteps())
+        foreach (BuildOwner owner in Modules.Owners)
         {
-            Step definition = registration.Definition
-                              ?? throw new BuildConfigurationException($"Step {registration.Name} is null. Define it with a lambda, such as Step {registration.Name} => _ => _.");
-
-            var builder = new StepBuilder();
-            StepBuilder configured = definition(builder);
-            var step = new ResolvedStep(registration.Name, registration.IsEntry, configured);
-
-            if (!byMethod.TryAdd(definition.Method, step))
+            foreach (BaunStep registration in owner.Instance.GetSteps())
             {
-                throw new BuildConfigurationException(
-                    $"Steps {byMethod[definition.Method].Name} and {registration.Name} return the same lambda. Give each step its own lambda, such as Step {registration.Name} => _ => _.");
-            }
+                string name = owner.FullName(registration.Name);
+                Step definition = registration.Definition
+                                  ?? throw new BuildConfigurationException($"Step {name} is null. Define it with a lambda, such as Step {registration.Name} => _ => _.");
 
-            steps.Add(step);
+                bool isEntry = owner.Prefix is null
+                    ? registration.IsEntry
+                    : build.Entry is { } entry && entry.Module == owner.Instance.GetType() && entry.Step == registration.Name;
+
+                var builder = new StepBuilder();
+                StepBuilder configured = definition(builder);
+                var step = new ResolvedStep(name, isEntry, configured, owner);
+
+                if (!byMethod.TryAdd(definition.Method, step))
+                {
+                    throw new BuildConfigurationException(
+                        $"Steps {byMethod[definition.Method].Name} and {name} return the same lambda. Give each step its own lambda, such as Step {registration.Name} => _ => _.");
+                }
+
+                steps.Add(step);
+            }
         }
 
         foreach (ResolvedStep step in steps)
@@ -869,7 +949,7 @@ internal sealed class BuildRunner(
             references.Select(reference => byMethod.TryGetValue(reference.Method, out ResolvedStep? resolved)
                 ? resolved
                 : throw new BuildConfigurationException(
-                    $"Step {step.Name} {relation} a lambda, which is not a step of {build.GetType().Name}."));
+                    $"Step {step.Name} {relation} a lambda, which is not a step of {build.GetType().Name}{(Modules.Owners.Count > 1 ? " or its modules" : string.Empty)}."));
 
         static void AddOnce(List<ResolvedStep> list, ResolvedStep step)
         {
@@ -887,7 +967,7 @@ internal sealed class BuildRunner(
     /// Skipped steps aren't checked. Steps with conditions are checked right before they run, when their conditions are
     /// true, so a step that only runs in CI doesn't need its values locally.
     /// </remarks>
-    private static void CheckRequirements(List<ResolvedStep> plan, HashSet<ResolvedStep> skipped, IReadOnlyList<BaunParameter> parameters)
+    private static void CheckRequirements(List<ResolvedStep> plan, HashSet<ResolvedStep> skipped)
     {
         var missing = new List<string>();
 
@@ -895,7 +975,7 @@ internal sealed class BuildRunner(
         {
             if (!skipped.Contains(step) && step.Builder.Conditions.Count == 0)
             {
-                AddMissingRequirements(step, parameters, missing);
+                AddMissingRequirements(step, missing);
             }
         }
 
@@ -909,7 +989,7 @@ internal sealed class BuildRunner(
     /// Adds a message to <paramref name="missing"/> for each value <paramref name="step"/> requires that isn't set.
     /// </summary>
     /// <exception cref="BuildConfigurationException">A requirement throws.</exception>
-    private static void AddMissingRequirements(ResolvedStep step, IReadOnlyList<BaunParameter> parameters, List<string> missing)
+    private static void AddMissingRequirements(ResolvedStep step, List<string> missing)
     {
         foreach (StepRequirement requirement in step.Builder.Requirements)
         {
@@ -929,7 +1009,7 @@ internal sealed class BuildRunner(
                 continue;
             }
 
-            missing.Add(FindParameter(requirement, parameters) is { } parameter
+            missing.Add(FindParameter(requirement, step.Owner.Parameters) is { } parameter
                 ? $"Step {step.Name} requires parameter {parameter.Name}. {ParameterResolver.DescribeSources(parameter)}"
                 : $"Step {step.Name} requires {requirement.Body}, which {(value is false ? "is false" : "isn't set")}.");
         }
@@ -1171,13 +1251,18 @@ internal sealed class BuildRunner(
         }
     }
 
-    private sealed class ResolvedStep(string name, bool isEntry, StepBuilder builder)
+    private sealed class ResolvedStep(string name, bool isEntry, StepBuilder builder, BuildOwner owner)
     {
         public string Name { get; } = name;
 
         public bool IsEntry { get; } = isEntry;
 
         public StepBuilder Builder { get; } = builder;
+
+        /// <summary>
+        /// Gets the build class or module the step belongs to, whose parameters its requirements read.
+        /// </summary>
+        public BuildOwner Owner { get; } = owner;
 
         public List<ResolvedStep> Dependencies { get; } = [];
 

@@ -27,6 +27,8 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 - [`IOnStepFailed`](baun/ionstepfailed/): Runs code when a step fails.
 - [`IOnStepStarted`](baun/ionstepstarted/): Runs code when a step starts.
 - [`IOnStepSucceeded`](baun/ionstepsucceeded/): Runs code when a step succeeds.
+- [`LinkAttribute`](baun/linkattribute/): Passes the value of a parameter to parameters of the modules its class uses.
+- [`ModuleAttribute`](baun/moduleattribute/): Marks a class as a module: a set of steps and parameters that builds plug in with UsesAttribute\<TModule>.
 - [`ParameterAttribute`](baun/parameterattribute/): Marks a field or property of the build class as a parameter, which baun sets before it runs any step.
 - [`Step`](baun/step/): Defines a step of a build.
 - [`StepBuilder`](baun/stepbuilder/): Configures a Step.
@@ -39,6 +41,7 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 - [`ToolOutputLine`](baun/tooloutputline/): A line that a tool wrote.
 - [`ToolResult`](baun/toolresult/): What a tool that Tool ran wrote.
 - [`ToolStream`](baun/toolstream/): The stream of a tool that a line of its output comes from.
+- [`UsesAttribute<TModule>`](baun/usesattribute-1/): Plugs the module TModule into a build class or another module, so its steps and parameters become part of the build.
 
 ## Baun.CI
 

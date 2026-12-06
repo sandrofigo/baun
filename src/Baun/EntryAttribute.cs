@@ -13,7 +13,8 @@ namespace Baun;
 ///         .Executes(() => { });
 /// }
 /// </code>
-/// baun reports a compiler error if the name doesn't belong to a step of the class.
+/// A step of a module the class uses works too, named with <c>nameof(DotNetSteps.Test)</c> or with its full name,
+/// such as <c>"DotNet.Test"</c>. baun reports a compiler error if the name doesn't belong to a step.
 /// </remarks>
 /// <param name="step">The name of the entry step, for example <c>nameof(Test)</c>.</param>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]

@@ -63,6 +63,7 @@ partial class Build
 | --- | --- |
 | `Target X => _ => _` | `Step X => _ => _` |
 | `Execute<Build>(x => x.Test)` | `[Entry(nameof(Test))]` on the class |
+| Build components (`interface IPack : INukeBuild`) | [Modules](../../guides/modules/): `[Module] partial class PackSteps`, used with `[Uses<PackSteps>]` |
 | `[Parameter] readonly string X;` | `[Parameter] string? X;`, see [Required Parameters](../../guides/parameters/#required-parameters) |
 | `[Secret]` | Not needed. Pass secrets as environment variables, never in `parameters.json` |
 | `[Solution] readonly Solution Solution;` | `[Parameter] Solution Solution;` with `"Solution": "App.slnx"` in `.baun/parameters.json` |

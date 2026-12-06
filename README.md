@@ -63,6 +63,7 @@ NUKE showed how well it works to treat a build as a regular C# program. However,
 - [Hooks](https://baun.dev/guides/hooks/): run code at points of a build, such as when a step fails
 - [Customization](https://baun.dev/customization/configuration/): configure a build, its step headings, summary, log output and hooks, and share the setup between builds
 - [Parameters](https://baun.dev/guides/parameters/): set values from the command line, environment variables or `parameters.json`
+- [Modules](https://baun.dev/guides/modules/): share steps, parameters and their dependencies between builds, and plug them in with `[Uses<T>]`
 - [Enumerations](https://baun.dev/guides/enumerations/): enum-like types whose items map to a value of any type, usable as parameters
 - [Logging](https://baun.dev/guides/logging/): write messages from steps, set the verbosity and customize the output
 - [Running Tools](https://baun.dev/guides/tools/): run command-line tools from steps

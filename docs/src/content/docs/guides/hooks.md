@@ -39,6 +39,8 @@ The step argument is the name of the step, such as Compile. The step hooks don't
 
 `IOnBuildInitialized` and the build hooks after it only run for a build that starts its steps, not for `--help`, `--plan` or an error such as a missing parameter. See [How a Run Works](../../guides/concept/#how-a-run-works) for the order of a run.
 
+A [module](../../guides/modules/) can implement the hook interfaces too. Its hooks run after those of the build class.
+
 ## Hooks in the Configuration
 
 The [configuration](../../customization/configuration/) of a build can add hooks too, which makes them easy to share between builds. Each `On...` method takes a method or an async method, and can be called more than once:

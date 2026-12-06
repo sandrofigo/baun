@@ -37,3 +37,5 @@ public static class AcmeBaunConfiguration
 ```csharp
 public void Configure(BaunConfiguration config) => config.UseAcmeDefaults();
 ```
+
+A [module](../../guides/modules/) can implement `IConfigureBuild` too, to ship its setup with its steps. baun configures the modules before the build class, so the build's settings win.

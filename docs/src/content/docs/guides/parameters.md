@@ -74,6 +74,8 @@ baun doesn't add a prefix to environment variables, so pick names that don't cla
 
 Two parameters whose names match this way are a compiler error (`BAUN011`).
 
+The parameters of a [module](../../guides/modules/) are named with its prefix and a `.`, such as `--dotnet.configuration` (or `--dotnet-configuration`) and `DOTNET_CONFIGURATION`. A build parameter can pass its value to them with `[Link]` (see [Linking Parameters](../../guides/modules/#linking-parameters)).
+
 ## Environment Variables
 
 To read an environment variable that isn't a parameter, use `EnvironmentVariables`. Like parameters, it treats an empty variable as not set:
