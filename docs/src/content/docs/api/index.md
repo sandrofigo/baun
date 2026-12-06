@@ -12,7 +12,7 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 - [`Assert`](baun/assert/): Checks values in a build and fails the step when a check doesn't hold.
 - [`AssertionException`](baun/assertionexception/): The exception that Assert throws when a check fails or a build calls Assert.Fail.
 - [`BaunBuild`](baun/baunbuild/): Runs baun builds.
-- [`BuildConfiguration`](baun/buildconfiguration/): The configuration of a build, which IConfigureBuild.Configure changes.
+- [`BaunConfiguration`](baun/baunconfiguration/): The configuration of a build, which IConfigureBuild.Configure changes.
 - [`CollectionExtensions`](baun/collectionextensions/): Checks collections inline.
 - [`EntryAttribute`](baun/entryattribute/): Names the step that runs when no step is named on the command line.
 - [`Enumeration<TSelf, TValue>`](baun/enumeration-2/): The base class of an enumeration whose items have a value of any type, such as a string, unlike a C# enum.
@@ -74,7 +74,7 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 
 - [`BuildSummaryContext`](baun-logging/buildsummarycontext/): The result of a run, which LoggingConfiguration.Summary and LoggingConfiguration.ResultLine get.
 - [`Log`](baun-logging/log/): Writes log messages, each on a line that starts with the time and the level, such as 14:03:52 INF Restoring.
-- [`LoggingConfiguration`](baun-logging/loggingconfiguration/): How a build writes log messages and step headings, which BuildConfiguration.Logging changes.
+- [`LoggingConfiguration`](baun-logging/loggingconfiguration/): How a build writes log messages and step headings, which BaunConfiguration.Logging changes.
 - [`LogLevel`](baun-logging/loglevel/): The level of a log message, from the most detailed to the most severe.
 - [`StepHeaderContext`](baun-logging/stepheadercontext/): The heading to write, which LoggingConfiguration.StepHeader gets.
 - [`StepHeaders`](baun-logging/stepheaders/): The built-in step headings, to pass to LoggingConfiguration.StepHeader.

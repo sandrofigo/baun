@@ -57,7 +57,7 @@ internal sealed class BuildRunner(
     /// <summary>
     /// The configuration of the current run, from <see cref="IConfigureBuild"/>.
     /// </summary>
-    private BuildConfiguration configuration = new();
+    private BaunConfiguration configuration = new();
 
     /// <summary>
     /// Runs the build.
@@ -75,7 +75,7 @@ internal sealed class BuildRunner(
         ParameterSources sources = parameterSources ?? ParameterSources.Default();
 
         // The build is configured first, so its logging applies to every message of the run.
-        configuration = new BuildConfiguration();
+        configuration = new BaunConfiguration();
         Exception? configureError = null;
 
         try
@@ -85,7 +85,7 @@ internal sealed class BuildRunner(
         catch (Exception exception)
         {
             configureError = exception;
-            configuration = new BuildConfiguration();
+            configuration = new BaunConfiguration();
         }
 
         // The verbosity is read next, so every message of the run, including errors in the arguments, is logged with it.
@@ -112,7 +112,7 @@ internal sealed class BuildRunner(
         {
             // A Serilog change of the build failed, so its other logging settings aren't used either.
             configureError = exception;
-            configuration = new BuildConfiguration();
+            configuration = new BaunConfiguration();
             backend = SerilogBackend.ForConsole(console, verbosity, recap);
         }
 

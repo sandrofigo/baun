@@ -442,7 +442,7 @@ public class ConfigurationTests
 }
 
 [Entry(nameof(All))]
-internal sealed partial class ConfiguredBuild(Action<BuildConfiguration> configure) : IConfigureBuild, IOnStepStarted
+internal sealed partial class ConfiguredBuild(Action<BaunConfiguration> configure) : IConfigureBuild, IOnStepStarted
 {
     public List<string> Calls { get; init; } = [];
 
@@ -468,7 +468,7 @@ internal sealed partial class ConfiguredBuild(Action<BuildConfiguration> configu
     public Step All => _ => _
         .DependsOn(Last, Levels);
 
-    public void Configure(BuildConfiguration configuration) => configure(configuration);
+    public void Configure(BaunConfiguration config) => configure(config);
 
     public Task OnStepStartedAsync(string step)
     {

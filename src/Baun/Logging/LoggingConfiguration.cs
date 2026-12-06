@@ -6,7 +6,7 @@ using Serilog.Parsing;
 namespace Baun.Logging;
 
 /// <summary>
-/// How a build writes log messages and step headings, which <see cref="BuildConfiguration.Logging"/> changes.
+/// How a build writes log messages and step headings, which <see cref="BaunConfiguration.Logging"/> changes.
 /// </summary>
 public sealed class LoggingConfiguration
 {

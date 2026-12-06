@@ -44,7 +44,7 @@ The step argument is the name of the step, such as Compile. The step hooks don't
 The [configuration](../../customization/configuration/) of a build can add hooks too, which makes them easy to share between builds. Each `On...` method takes a method or an async method, and can be called more than once:
 
 ```csharp
-public void Configure(BuildConfiguration configuration) => configuration
+public void Configure(BaunConfiguration config) => config
     .OnStepFailed((step, exception) => Log.Warning("{Step} failed: {Message}", step, exception.Message))
     .OnBuildFailed(() => NotifyTeamAsync("The build failed"));
 ```

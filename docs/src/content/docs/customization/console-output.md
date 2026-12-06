@@ -6,7 +6,7 @@ description: Customize the step headings, the summary and the result line of a r
 Besides the log messages, a run writes a heading for each step, a summary of the steps and a result line. Set what writes them with `Logging` in the build's [configuration](../../customization/configuration/):
 
 ```csharp
-public void Configure(BuildConfiguration configuration) => configuration
+public void Configure(BaunConfiguration config) => config
     .Logging(logging => logging
         .StepHeader(StepHeaders.Underline)
         .Summary(Summaries.Table)

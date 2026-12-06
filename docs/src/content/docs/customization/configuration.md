@@ -9,7 +9,7 @@ To configure a build, implement `IConfigureBuild` on the build class. baun calls
 [Entry(nameof(Test))]
 partial class Build : IConfigureBuild
 {
-    public void Configure(BuildConfiguration configuration) => configuration
+    public void Configure(BaunConfiguration config) => config
         .Logging(logging => logging
             .MinimumLevel(LogLevel.Information)
             .StepHeader(StepHeaders.Line))
@@ -23,17 +23,17 @@ partial class Build : IConfigureBuild
 
 ## Sharing a Configuration
 
-Write setup that several builds share as an extension method of `BuildConfiguration`, such as in a package your builds reference:
+Write setup that several builds share as an extension method of `BaunConfiguration`, such as in a package your builds reference:
 
 ```csharp
-public static class AcmeBuildConfiguration
+public static class AcmeBaunConfiguration
 {
-    public static BuildConfiguration UseAcmeDefaults(this BuildConfiguration configuration) => configuration
+    public static BaunConfiguration UseAcmeDefaults(this BaunConfiguration config) => config
         .Logging(logging => logging.Serilog(serilog => serilog.WriteTo.File("build.log")))
         .OnBuildFailed(() => NotifyTeamAsync("The build failed"));
 }
 ```
 
 ```csharp
-public void Configure(BuildConfiguration configuration) => configuration.UseAcmeDefaults();
+public void Configure(BaunConfiguration config) => config.UseAcmeDefaults();
 ```

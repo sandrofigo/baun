@@ -10,7 +10,7 @@ namespace Baun;
 /// name when the build implements it, and fail the same way (see <see cref="IOnStepStarted"/> and the other hook
 /// interfaces).
 /// </remarks>
-public sealed class BuildConfiguration
+public sealed class BaunConfiguration
 {
     private readonly List<object> hooks = [];
 
@@ -26,7 +26,7 @@ public sealed class BuildConfiguration
     /// </summary>
     /// <param name="configure">Changes the logging configuration.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration Logging(Action<LoggingConfiguration> configure)
+    public BaunConfiguration Logging(Action<LoggingConfiguration> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
 
@@ -39,50 +39,50 @@ public sealed class BuildConfiguration
     /// </summary>
     /// <param name="hook">The code to run.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration OnBuildCreated(Func<Task> hook) => Add(hook, run => new BuildCreatedHook(run));
+    public BaunConfiguration OnBuildCreated(Func<Task> hook) => Add(hook, run => new BuildCreatedHook(run));
 
     /// <inheritdoc cref="OnBuildCreated(Func{Task})"/>
-    public BuildConfiguration OnBuildCreated(Action hook) => OnBuildCreated(Wrap(hook));
+    public BaunConfiguration OnBuildCreated(Action hook) => OnBuildCreated(Wrap(hook));
 
     /// <summary>
     /// Adds code to run when a build is initialized, like <see cref="IOnBuildInitialized"/>.
     /// </summary>
     /// <param name="hook">The code to run.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration OnBuildInitialized(Func<Task> hook) => Add(hook, run => new BuildInitializedHook(run));
+    public BaunConfiguration OnBuildInitialized(Func<Task> hook) => Add(hook, run => new BuildInitializedHook(run));
 
     /// <inheritdoc cref="OnBuildInitialized(Func{Task})"/>
-    public BuildConfiguration OnBuildInitialized(Action hook) => OnBuildInitialized(Wrap(hook));
+    public BaunConfiguration OnBuildInitialized(Action hook) => OnBuildInitialized(Wrap(hook));
 
     /// <summary>
     /// Adds code to run when a step starts, like <see cref="IOnStepStarted"/>.
     /// </summary>
     /// <param name="hook">The code to run, with the name of the step.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration OnStepStarted(Func<string, Task> hook) => Add(hook, run => new StepStartedHook(run));
+    public BaunConfiguration OnStepStarted(Func<string, Task> hook) => Add(hook, run => new StepStartedHook(run));
 
     /// <inheritdoc cref="OnStepStarted(Func{string, Task})"/>
-    public BuildConfiguration OnStepStarted(Action<string> hook) => OnStepStarted(Wrap(hook));
+    public BaunConfiguration OnStepStarted(Action<string> hook) => OnStepStarted(Wrap(hook));
 
     /// <summary>
     /// Adds code to run when a step succeeds, like <see cref="IOnStepSucceeded"/>.
     /// </summary>
     /// <param name="hook">The code to run, with the name of the step.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration OnStepSucceeded(Func<string, Task> hook) => Add(hook, run => new StepSucceededHook(run));
+    public BaunConfiguration OnStepSucceeded(Func<string, Task> hook) => Add(hook, run => new StepSucceededHook(run));
 
     /// <inheritdoc cref="OnStepSucceeded(Func{string, Task})"/>
-    public BuildConfiguration OnStepSucceeded(Action<string> hook) => OnStepSucceeded(Wrap(hook));
+    public BaunConfiguration OnStepSucceeded(Action<string> hook) => OnStepSucceeded(Wrap(hook));
 
     /// <summary>
     /// Adds code to run when a step fails, like <see cref="IOnStepFailed"/>.
     /// </summary>
     /// <param name="hook">The code to run, with the name of the step and the exception it threw.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration OnStepFailed(Func<string, Exception, Task> hook) => Add(hook, run => new StepFailedHook(run));
+    public BaunConfiguration OnStepFailed(Func<string, Exception, Task> hook) => Add(hook, run => new StepFailedHook(run));
 
     /// <inheritdoc cref="OnStepFailed(Func{string, Exception, Task})"/>
-    public BuildConfiguration OnStepFailed(Action<string, Exception> hook)
+    public BaunConfiguration OnStepFailed(Action<string, Exception> hook)
     {
         ArgumentNullException.ThrowIfNull(hook);
 
@@ -98,42 +98,42 @@ public sealed class BuildConfiguration
     /// </summary>
     /// <param name="hook">The code to run, with the name of the step.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration OnStepCompleted(Func<string, Task> hook) => Add(hook, run => new StepCompletedHook(run));
+    public BaunConfiguration OnStepCompleted(Func<string, Task> hook) => Add(hook, run => new StepCompletedHook(run));
 
     /// <inheritdoc cref="OnStepCompleted(Func{string, Task})"/>
-    public BuildConfiguration OnStepCompleted(Action<string> hook) => OnStepCompleted(Wrap(hook));
+    public BaunConfiguration OnStepCompleted(Action<string> hook) => OnStepCompleted(Wrap(hook));
 
     /// <summary>
     /// Adds code to run when a build succeeds, like <see cref="IOnBuildSucceeded"/>.
     /// </summary>
     /// <param name="hook">The code to run.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration OnBuildSucceeded(Func<Task> hook) => Add(hook, run => new BuildSucceededHook(run));
+    public BaunConfiguration OnBuildSucceeded(Func<Task> hook) => Add(hook, run => new BuildSucceededHook(run));
 
     /// <inheritdoc cref="OnBuildSucceeded(Func{Task})"/>
-    public BuildConfiguration OnBuildSucceeded(Action hook) => OnBuildSucceeded(Wrap(hook));
+    public BaunConfiguration OnBuildSucceeded(Action hook) => OnBuildSucceeded(Wrap(hook));
 
     /// <summary>
     /// Adds code to run when a build fails, like <see cref="IOnBuildFailed"/>.
     /// </summary>
     /// <param name="hook">The code to run.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration OnBuildFailed(Func<Task> hook) => Add(hook, run => new BuildFailedHook(run));
+    public BaunConfiguration OnBuildFailed(Func<Task> hook) => Add(hook, run => new BuildFailedHook(run));
 
     /// <inheritdoc cref="OnBuildFailed(Func{Task})"/>
-    public BuildConfiguration OnBuildFailed(Action hook) => OnBuildFailed(Wrap(hook));
+    public BaunConfiguration OnBuildFailed(Action hook) => OnBuildFailed(Wrap(hook));
 
     /// <summary>
     /// Adds code to run when a build completes, like <see cref="IOnBuildCompleted"/>.
     /// </summary>
     /// <param name="hook">The code to run.</param>
     /// <returns>This configuration, to chain further calls.</returns>
-    public BuildConfiguration OnBuildCompleted(Func<Task> hook) => Add(hook, run => new BuildCompletedHook(run));
+    public BaunConfiguration OnBuildCompleted(Func<Task> hook) => Add(hook, run => new BuildCompletedHook(run));
 
     /// <inheritdoc cref="OnBuildCompleted(Func{Task})"/>
-    public BuildConfiguration OnBuildCompleted(Action hook) => OnBuildCompleted(Wrap(hook));
+    public BaunConfiguration OnBuildCompleted(Action hook) => OnBuildCompleted(Wrap(hook));
 
-    private BuildConfiguration Add<THook>(THook hook, Func<THook, object> create)
+    private BaunConfiguration Add<THook>(THook hook, Func<THook, object> create)
         where THook : Delegate
     {
         ArgumentNullException.ThrowIfNull(hook);

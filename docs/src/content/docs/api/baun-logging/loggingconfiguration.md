@@ -1,6 +1,6 @@
 ---
 title: "LoggingConfiguration"
-description: "How a build writes log messages and step headings, which BuildConfiguration.Logging changes."
+description: "How a build writes log messages and step headings, which BaunConfiguration.Logging changes."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Logging`
 public sealed class LoggingConfiguration
 ```
 
-How a build writes log messages and step headings, which [`BuildConfiguration.Logging`](../../baun/buildconfiguration/#logging) changes.
+How a build writes log messages and step headings, which [`BaunConfiguration.Logging`](../../baun/baunconfiguration/#logging) changes.
 
 ## Constructors
 

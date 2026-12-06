@@ -11,7 +11,7 @@
 			"api/baun/assert",
 			"api/baun/assertionexception",
 			"api/baun/baunbuild",
-			"api/baun/buildconfiguration",
+			"api/baun/baunconfiguration",
 			"api/baun/collectionextensions",
 			"api/baun/entryattribute",
 			"api/baun/enumeration-2",

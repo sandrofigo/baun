@@ -6,7 +6,7 @@ description: Set the default level, the form of each log line and further Serilo
 Change how a build writes [log messages](../../guides/logging/) with `Logging` in its [configuration](../../customization/configuration/):
 
 ```csharp
-public void Configure(BuildConfiguration configuration) => configuration
+public void Configure(BaunConfiguration config) => config
     .Logging(logging => logging
         .MinimumLevel(LogLevel.Information)
         .OutputTemplate("{Timestamp:HH:mm:ss.fff} {Level:u3} {Message}")
