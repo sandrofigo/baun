@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Step headings and the Errors and Warnings heading in the console are written in a box with rounded corners, so they stand out in the log.
+
 ## [0.12.2] - 2026-11-30
 
 ### Changed

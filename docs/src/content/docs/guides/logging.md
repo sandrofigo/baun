@@ -40,8 +40,9 @@ Log.Error(exception, "Upload of {File} failed", file);
 Before the summary, baun repeats every warning and error of the build in one list, so you can see what went wrong without searching a long log. The warnings come first and the errors last, each with the step that wrote it in front, including those of tools such as `dotnet build`.
 
 ```text
- Errors and Warnings
-────────────────────
+╭─────────────────────╮
+│ Errors and Warnings │
+╰─────────────────────╯
 
 14:03:52 WRN Compile: Program.cs(3,1): warning CS0168: The variable 'e' is declared but never used
 14:03:55 WRN Test: Skipping 2 tests

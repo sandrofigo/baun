@@ -315,7 +315,7 @@ internal sealed class BuildRunner(
             console,
             provider,
             step.Name,
-            $" {Markup.Escape(step.Name)}\n{Theme.Faint(console.Underline($" {step.Name}"))}",
+            console.Box(step.Name),
             padFallback: true);
 
         try
@@ -484,7 +484,7 @@ internal sealed class BuildRunner(
                    console,
                    provider,
                    RecapTitle,
-                   $" {RecapTitle}\n{Theme.Faint(console.Underline($" {RecapTitle}"))}",
+                   console.Box(RecapTitle),
                    padFallback: true))
         {
             foreach ((string? step, LogEvent logEvent) in recap.GetEntries())

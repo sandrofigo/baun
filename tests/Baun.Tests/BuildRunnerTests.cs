@@ -501,29 +501,34 @@ public class BuildRunnerTests
     }
 
     [Fact]
-    public async Task Writes_each_step_name_underlined_between_empty_lines()
+    public async Task Writes_each_step_name_boxed_between_empty_lines()
     {
         var build = new FailingBuild();
 
         var result = await RunAsync(build, "First");
 
         string[] lines = result.Output.ReplaceLineEndings("\n").Split('\n');
-        int header = Array.IndexOf(lines, " First");
+        int header = Array.IndexOf(lines, "│ First               │");
 
         Assert.Equal(0, result.ExitCode);
-        Assert.Equal(1, header);
-        Assert.Equal(string.Empty, lines[header - 1]);
-        Assert.Equal(new string('─', 20), lines[header + 1]);
+        Assert.Equal(2, header);
+        Assert.Equal(string.Empty, lines[header - 2]);
+        Assert.Equal($"╭{new string('─', 21)}╮", lines[header - 1]);
+        Assert.Equal($"╰{new string('─', 21)}╯", lines[header + 1]);
         Assert.Equal(string.Empty, lines[header + 2]);
     }
 
     [Fact]
-    public void Underlines_a_long_step_name_across_its_whole_length()
+    public void Boxes_a_long_step_name_across_its_whole_length()
     {
         var console = new TestConsole();
         console.Profile.Capabilities.Unicode = true;
 
-        Assert.Equal(new string('─', 25), console.Underline(new string('a', 25)));
+        console.MarkupLine(console.Box(new string('a', 25)));
+
+        Assert.Equal(
+            $"╭{new string('─', 27)}╮\n│ {new string('a', 25)} │\n╰{new string('─', 27)}╯\n",
+            console.Output.ReplaceLineEndings("\n"));
     }
 
     [Fact]
@@ -535,7 +540,7 @@ public class BuildRunnerTests
 
         Assert.Equal(0, result.ExitCode);
         string[] lines = result.Output.ReplaceLineEndings("\n").Split('\n');
-        Assert.DoesNotContain(new string('─', 20), lines);
+        Assert.DoesNotContain(lines, line => line.StartsWith('╭'));
         Assert.Equal(
             ["::group::Clean", "::endgroup::", "::group::Restore", "::endgroup::", "::group::Compile", "::endgroup::"],
             lines.Where(line => line.StartsWith("::", StringComparison.Ordinal)));

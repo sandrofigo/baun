@@ -28,11 +28,21 @@ internal static class Theme
     public static string Chevron(this IAnsiConsole console) => console.SupportsUnicode() ? "›" : ">";
 
     /// <summary>
-    /// Returns a line to write under <paramref name="text"/>, as long as the text but at least
-    /// <paramref name="minWidth"/> characters.
+    /// Returns <paramref name="text"/> in a faint box with rounded corners, as markup. The box is as wide as the text but
+    /// at least <paramref name="minWidth"/> characters inside.
     /// </summary>
-    public static string Underline(this IAnsiConsole console, string text, int minWidth = 20) =>
-        new(console.SupportsUnicode() ? '─' : '-', Math.Max(text.GetCellWidth(), minWidth));
+    public static string Box(this IAnsiConsole console, string text, int minWidth = 21)
+    {
+        bool unicode = console.SupportsUnicode();
+        int width = Math.Max(text.GetCellWidth() + 2, minWidth);
+        string horizontal = new(unicode ? '─' : '-', width);
+        string vertical = Faint(unicode ? "│" : "|");
+        string padding = new(' ', width - text.GetCellWidth() - 1);
+
+        return $"{Faint(unicode ? $"╭{horizontal}╮" : $"+{horizontal}+")}\n" +
+               $"{vertical} {Markup.Escape(text)}{padding}{vertical}\n" +
+               Faint(unicode ? $"╰{horizontal}╯" : $"+{horizontal}+");
+    }
 
     public static void WriteSuccess(this IAnsiConsole console, string markup) =>
         console.MarkupLine($"{Success(console.Check())} {markup}");
