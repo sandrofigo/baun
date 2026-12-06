@@ -42,6 +42,8 @@ A step returns a lambda that configures it through the builder `_`. Put each cal
 - `Requires` names values the step needs, such as an API key (see [Step Requirements](../../guides/parameters/#step-requirements)).
 - `OnlyWhen`, `After`, `Before`, `Triggers`, `TriggeredBy`, `ProceedAfterFailure` and `AlwaysRuns` control when and in which order steps run (see [Control Flow](../../guides/control-flow/)).
 
+To share steps and parameters between builds, put them in a [module](../../guides/modules/).
+
 ## Grouping Steps
 
 A step without `Executes` is a group: it only runs its dependencies, so you can run several steps under one name:

@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Baun.Tests;
 
-public class StepGeneratorTests
+public partial class StepGeneratorTests
 {
     [Fact]
     public void Registers_every_step_under_its_property_name_in_declaration_order()

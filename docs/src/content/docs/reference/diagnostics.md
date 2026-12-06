@@ -20,6 +20,14 @@ baun's source generator checks the build class when it compiles and reports mist
 | [`BAUN012`](#baun012) | <span class="baun-severity-warning">Warning</span> | Parameter hides a built-in option |
 | [`BAUN013`](#baun013) | <span class="baun-severity-error">Error</span> | Step must be a property |
 | [`BAUN014`](#baun014) | <span class="baun-severity-error">Error</span> | Step must not be static |
+| [`BAUN015`](#baun015) | <span class="baun-severity-error">Error</span> | Module class is not supported |
+| [`BAUN016`](#baun016) | <span class="baun-severity-error">Error</span> | Used type is not a module |
+| [`BAUN017`](#baun017) | <span class="baun-severity-error">Error</span> | Modules have the same prefix |
+| [`BAUN018`](#baun018) | <span class="baun-severity-error">Error</span> | Link target not found |
+| [`BAUN019`](#baun019) | <span class="baun-severity-warning">Warning</span> | Entry on a module has no effect |
+| [`BAUN020`](#baun020) | <span class="baun-severity-error">Error</span> | Prefix is not valid |
+| [`BAUN021`](#baun021) | <span class="baun-severity-warning">Warning</span> | Modules give a module different prefixes |
+| [`BAUN022`](#baun022) | <span class="baun-severity-error">Error</span> | Module property name conflicts |
 
 To turn off a warning you accept on purpose, add its ID to `<NoWarn>` in the project file of the build:
 
@@ -39,7 +47,7 @@ The build class is generic or nested in another type. Declare it as a non-generi
 
 ## BAUN004
 
-The entry attribute names something that isn't a step of the build class. Use nameof with the step property, such as `[Entry(nameof(Test))]`, so the compiler checks the name.
+The entry attribute names something that isn't a step of the build class or of a module it uses. Use nameof with the step property, such as `[Entry(nameof(Test))]` or `[Entry(nameof(DotNetSteps.Test))]`, so the compiler checks the name.
 
 ## BAUN005
 
@@ -63,15 +71,17 @@ A parameter has a type that baun can't set. See [Types](../../guides/parameters/
 
 ## BAUN010
 
-A parameter is in a class without steps, so baun never sets it. Move it to the build class.
+A parameter is in a class that is neither a build class nor a [module](../../guides/modules/), so baun never sets it. Move it to the build class or a module.
 
 ## BAUN011
 
 A parameter's name conflicts with another name. Names match case-insensitively and ignore dashes and underscores, so NuGetApiKey and NUGET_API_KEY are the same name. The parameter conflicts with:
 
 - another parameter of the same name,
-- the built-in option `--help`, `--version`, `-h` or `-v`, or
-- the prefix `--baun-` of the built-in options, because its name starts with Baun.
+- the built-in option `--help`, `--version`, `-h` or `-v`,
+- the prefix `--baun-` of the built-in options, because its name starts with Baun,
+- the `.` that separates the prefix of a module parameter, because its name contains one, or
+- a parameter of a [module](../../guides/modules/) the build uses, whose name matches once its `.` is ignored, such as `DotNetConfiguration` and `DotNet.Configuration`. A module parameter is also checked against the built-in options this way.
 
 Rename it, or set another name with `[Parameter(Name = "...")]`.
 
@@ -86,3 +96,35 @@ A method of the build class returns a `Step`. Steps are properties, so declare i
 ## BAUN014
 
 A step is a static property. baun runs steps on an instance of the build class, so remove `static`.
+
+## BAUN015
+
+A class marked with `[Module]` is nested, generic or not `partial`. Declare it as a top-level, non-generic `partial` class.
+
+## BAUN016
+
+`[Uses<T>]` names a class that isn't marked with `[Module]`. Mark it with `[Module]`, or use another class.
+
+## BAUN017
+
+Two modules the build uses have the same prefix, so their steps and parameters would have the same names. Give one of them another prefix with `[Uses<T>(Prefix = "...")]` on the build class (see [Names](../../guides/modules/#names)).
+
+## BAUN018
+
+A `[Link]` names something baun can't pass the parameter's value to: a module or prefix the class doesn't use, a member that isn't a parameter of a module, or a module parameter of another type. It's also reported for a `[Link]` on a member that isn't a parameter (see [Linking Parameters](../../guides/modules/#linking-parameters)).
+
+## BAUN019
+
+A module has an `[Entry]` attribute, which baun ignores. Only the build class names the entry step, and it can name a step of a module.
+
+## BAUN020
+
+A prefix of `[Module]` or `[Uses<T>]` is empty or contains characters other than letters and digits.
+
+## BAUN021
+
+Modules give a module different prefixes with `[Uses<T>(Prefix = "...")]`. A module has one prefix for the whole run, so baun uses the one it finds first. Set the prefix with `[Uses<T>(Prefix = "...")]` on the build class to choose it.
+
+## BAUN022
+
+`[Uses<T>]` can't add the property that returns the module, because the class already has a member of that name, another module's property has it (two module classes with the same name), it's the name of the class or it isn't a valid name. Name the property with `[Uses<T>(Property = "...")]` (see [Using a Module](../../guides/modules/#using-a-module)).

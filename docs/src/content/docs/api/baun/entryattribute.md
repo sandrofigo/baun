@@ -23,7 +23,7 @@ partial class Build
 }
 ```
 
-baun reports a compiler error if the name doesn't belong to a step of the class.
+A step of a module the class uses works too, named with `nameof(DotNetSteps.Test)` or with its full name, such as `"DotNet.Test"`. baun reports a compiler error if the name doesn't belong to a step.
 
 ## Constructors
 
@@ -46,7 +46,7 @@ partial class Build
 }
 ```
 
-baun reports a compiler error if the name doesn't belong to a step of the class.
+A step of a module the class uses works too, named with `nameof(DotNetSteps.Test)` or with its full name, such as `"DotNet.Test"`. baun reports a compiler error if the name doesn't belong to a step.
 
 Parameters:
 

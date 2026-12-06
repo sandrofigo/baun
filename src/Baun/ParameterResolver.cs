@@ -43,6 +43,11 @@ internal sealed record ParameterSources(IReadOnlyDictionary<string, string> Envi
 }
 
 /// <summary>
+/// A module parameter that gets the value of a build parameter, from <see cref="LinkAttribute"/>.
+/// </summary>
+internal sealed record ParameterLink(BaunParameter Source, BaunParameter Target);
+
+/// <summary>
 /// Sets the parameters of a build from the command line, environment variables and <c>.baun/parameters.json</c>.
 /// </summary>
 internal static class ParameterResolver
@@ -53,8 +58,9 @@ internal static class ParameterResolver
     public const string ParametersFileDisplayName = RepositoryRoot.FolderName + "/" + RepositoryRoot.ParametersFileName;
 
     /// <summary>
-    /// Returns <paramref name="name"/> without <c>-</c> and <c>_</c>, in upper case, so names that differ only in case
-    /// and separators match, such as <c>NuGetApiKey</c>, <c>nuget-api-key</c> and <c>NUGET_API_KEY</c>.
+    /// Returns <paramref name="name"/> without <c>-</c>, <c>_</c> and <c>.</c>, in upper case, so names that differ only
+    /// in case and separators match, such as <c>NuGetApiKey</c>, <c>nuget-api-key</c> and <c>NUGET_API_KEY</c>, or the
+    /// module parameter <c>NuGet.ApiKey</c>, <c>nuget.api-key</c> and <c>nuget-api-key</c>.
     /// </summary>
     public static string Normalize(string name)
     {
@@ -62,7 +68,7 @@ internal static class ParameterResolver
 
         foreach (char c in name)
         {
-            if (c is not '-' and not '_')
+            if (c is not '-' and not '_' and not '.')
             {
                 builder.Append(char.ToUpperInvariant(c));
             }
@@ -72,10 +78,19 @@ internal static class ParameterResolver
     }
 
     /// <summary>
-    /// Returns the command-line option of a parameter, such as <c>--nu-get-api-key</c> for <c>NuGetApiKey</c>.
+    /// Returns the command-line option of a parameter, such as <c>--nu-get-api-key</c> for <c>NuGetApiKey</c> or
+    /// <c>--nuget.api-key</c> for the module parameter <c>NuGet.ApiKey</c>.
     /// </summary>
     public static string ToOption(string name)
     {
+        // The prefix of a module parameter stays one word, such as --nuget.api-key for NuGet.ApiKey.
+        int dot = name.IndexOf('.');
+
+        if (dot > 0)
+        {
+            return $"--{name[..dot].ToLowerInvariant()}.{ToOption(name[(dot + 1)..])[2..]}";
+        }
+
         var builder = new StringBuilder("--");
 
         for (int i = 0; i < name.Length; i++)
@@ -102,10 +117,11 @@ internal static class ParameterResolver
     }
 
     /// <summary>
-    /// Returns the environment variable of a parameter, such as <c>NU_GET_API_KEY</c> for <c>NuGetApiKey</c>.
+    /// Returns the environment variable of a parameter, such as <c>NU_GET_API_KEY</c> for <c>NuGetApiKey</c> or
+    /// <c>DOTNET_CONFIGURATION</c> for the module parameter <c>DotNet.Configuration</c>.
     /// </summary>
     public static string ToEnvironmentVariable(string name) =>
-        ToOption(name)[2..].Replace('-', '_').ToUpperInvariant();
+        ToOption(name)[2..].Replace('-', '_').Replace('.', '_').ToUpperInvariant();
 
     /// <summary>
     /// Returns how to set <paramref name="parameter"/>, such as
@@ -138,13 +154,17 @@ internal static class ParameterResolver
     /// <param name="parameters">The parameters of the build.</param>
     /// <param name="commandLine">The values given on the command line, by parameter.</param>
     /// <param name="sources">The environment variables and the parameters file.</param>
+    /// <param name="links">
+    /// The module parameters that get the value of another parameter when no source has a value for them.
+    /// </param>
     /// <exception cref="BuildConfigurationException">
     /// A value is invalid, the parameters file is, or a required parameter has no value.
     /// </exception>
     public static void Apply(
         IReadOnlyList<BaunParameter> parameters,
         IReadOnlyDictionary<BaunParameter, List<string>> commandLine,
-        ParameterSources sources)
+        ParameterSources sources,
+        IReadOnlyList<ParameterLink>? links = null)
     {
         if (parameters.Count == 0 && sources.ParametersFile is null)
         {
@@ -152,6 +172,8 @@ internal static class ParameterResolver
         }
 
         var values = SetValues(parameters, commandLine, sources);
+
+        ApplyLinks(links ?? [], values);
 
         var missing = parameters
             .Where(parameter => parameter.IsRequired && (!values.TryGetValue(parameter, out object? value) || IsMissing(value)))
@@ -161,6 +183,30 @@ internal static class ParameterResolver
         if (missing.Count > 0)
         {
             throw new BuildConfigurationException(string.Join(Environment.NewLine, missing));
+        }
+    }
+
+    /// <summary>
+    /// Passes the values of linked parameters to the module parameters that have no value of their own. A link runs once
+    /// no other link can still change its source, so a value passes along a chain such as build, NuGet, DotNet. Links
+    /// come in the order of their owners, so the build's link to a parameter wins over a module's.
+    /// </summary>
+    private static void ApplyLinks(IReadOnlyList<ParameterLink> links, Dictionary<BaunParameter, object?> values)
+    {
+        var pending = links.Where(link => !values.ContainsKey(link.Target)).ToList();
+
+        while (pending.Count > 0)
+        {
+            // In a cycle of links, every source still waits for a link, so the first one runs anyway.
+            ParameterLink link = pending.FirstOrDefault(link => !pending.Any(other => other.Target == link.Source)) ?? pending[0];
+            pending.Remove(link);
+
+            if (link.Source.Get?.Invoke() is { } value)
+            {
+                link.Target.Set(value);
+                values[link.Target] = value;
+                pending.RemoveAll(other => other.Target == link.Target);
+            }
         }
     }
 
@@ -185,13 +231,11 @@ internal static class ParameterResolver
 
         foreach (BaunParameter parameter in parameters)
         {
-            string key = Normalize(parameter.Name);
-
             if (commandLine.TryGetValue(parameter, out List<string>? arguments))
             {
                 values[parameter] = Set(parameter, arguments, $"option {ToOption(parameter.Name)}");
             }
-            else if (environment.TryGetValue(key, out var variable) && variable.Value.Length > 0)
+            else if (environment.TryGetValue(Normalize(parameter.Name), out var variable) && variable.Value.Length > 0)
             {
                 // An empty variable counts as not set: CI servers often pass secrets that aren't defined as empty values.
                 List<string> items = IsArray(parameter)

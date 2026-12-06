@@ -26,6 +26,8 @@
 			"api/baun/ionstepfailed",
 			"api/baun/ionstepstarted",
 			"api/baun/ionstepsucceeded",
+			"api/baun/linkattribute",
+			"api/baun/moduleattribute",
 			"api/baun/parameterattribute",
 			"api/baun/step",
 			"api/baun/stepbuilder",
@@ -37,7 +39,8 @@
 			"api/baun/toollogger",
 			"api/baun/tooloutputline",
 			"api/baun/toolresult",
-			"api/baun/toolstream"
+			"api/baun/toolstream",
+			"api/baun/usesattribute-1"
 		]
 	},
 	{
