@@ -26,7 +26,7 @@ npm run dev
 The [API reference](../../api/) is generated from the XML docs of `src/Baun` by `tools/Baun.ApiDocs`. After changing the public API or its XML docs, regenerate it and commit the result:
 
 ```shell
-baun ApiDocs
+baun GenerateApiDocs
 ```
 
 ## Publishing
