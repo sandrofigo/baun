@@ -311,3 +311,10 @@ html {
 	border-radius: 0.5rem;
 	box-sizing: border-box;
 }
+
+/* A line above the API section of the sidebar, which holds the generated reference pages. Its Overview links to /api/. */
+.sidebar-content .top-level > li:has(> details a[href='/api/']) {
+	margin-top: 1.4rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--sl-color-hairline-light);
+}
