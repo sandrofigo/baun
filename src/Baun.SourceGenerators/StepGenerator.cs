@@ -11,9 +11,9 @@ namespace Baun.SourceGenerators;
 
 /// <summary>
 /// Completes every build class, that is every class with properties of type <c>Step</c> or that uses modules, by implementing
-/// <c>IBaunBuild</c> and registering each step under its property name. The step named by the class's
-/// <c>[Entry]</c> attribute is marked as the entry step. A module, a class marked with <c>[Module]</c>, gets
-/// <c>IBaunModule</c>, and a class with <c>[Uses&lt;T&gt;]</c> gets a property for each module it uses.
+/// <c>IBaunBuild</c> and registering each step under its property name. The step named by the class's <c>[Entry]</c>
+/// attribute, a step of the class or of a module it uses, becomes the build's entry step. A module, a class marked with
+/// <c>[Module]</c>, gets <c>IBaunModule</c>, and a class with <c>[Uses&lt;T&gt;]</c> gets a property for each module it uses.
 /// <para>
 /// In an executable without top-level statements or a <c>Main</c> method, it also adds an entry point that runs
 /// the build class, so a build doesn't need to write one.
@@ -162,10 +162,10 @@ public sealed class StepGenerator : IIncrementalGenerator
 
     private static readonly DiagnosticDescriptor EntryOnModule = new(
         id: "BAUN019",
-        title: "Entry on a module has no effect",
-        messageFormat: "The [Entry] of module '{0}' has no effect. Only the [Entry] of the build class names the entry step.",
+        title: "Entry on a module is not allowed",
+        messageFormat: "The module '{0}' can't have an [Entry]. Only the build class names the entry step, which can be a step of a module.",
         category: Category,
-        defaultSeverity: DiagnosticSeverity.Warning,
+        defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor InvalidPrefix = new(
@@ -1109,10 +1109,6 @@ public sealed class StepGenerator : IIncrementalGenerator
                 }
             }
 
-            var registrations = stepNames
-                .Select(name => (Name: name, IsEntry: type.Entry is { ModuleTypeKey: null } entry && entry.StepName == name))
-                .ToList();
-
             var hintName = type.TypeKey.Replace("global::", string.Empty).Replace('<', '_').Replace('>', '_') + ".Steps.g.cs";
 
             var validParameters = GetValidParameters(
@@ -1120,7 +1116,7 @@ public sealed class StepGenerator : IIncrementalGenerator
                 parametersByType.TryGetValue(type.TypeKey, out var typeParameters) ? typeParameters : new List<ParameterMember>(),
                 type.IsModule);
 
-            context.AddSource(hintName, SourceText.From(GenerateSource(type, registrations, validParameters), Encoding.UTF8));
+            context.AddSource(hintName, SourceText.From(GenerateSource(type, stepNames, validParameters), Encoding.UTF8));
 
             if (!type.IsModule)
             {
@@ -1246,7 +1242,7 @@ public sealed class StepGenerator : IIncrementalGenerator
 
         """;
 
-    private static string GenerateSource(OwnerInfo type, IReadOnlyList<(string Name, bool IsEntry)> steps, IReadOnlyList<ParameterMember> parameters)
+    private static string GenerateSource(OwnerInfo type, IReadOnlyList<string> steps, IReadOnlyList<ParameterMember> parameters)
     {
         var source = new StringBuilder();
 
@@ -1266,7 +1262,7 @@ public sealed class StepGenerator : IIncrementalGenerator
                 $"new string[] {{ {string.Join(", ", values.Select(value => SymbolDisplay.FormatLiteral(value, quote: true)))} }}";
 
             source.AppendLine(
-                $"[global::Baun.BaunModuleMembers({Strings(steps.Select(step => step.Name))}, {Strings(parameters.Select(parameter => parameter.Name))}, {Strings(parameters.Select(parameter => parameter.Type))})]");
+                $"[global::Baun.BaunModuleMembers({Strings(steps)}, {Strings(parameters.Select(parameter => parameter.Name))}, {Strings(parameters.Select(parameter => parameter.Type))})]");
         }
 
         source.AppendLine($"partial class {type.TypeName} : global::Baun.{(type.IsModule ? "IBaunModule" : "IBaunBuild")}");
@@ -1328,9 +1324,9 @@ public sealed class StepGenerator : IIncrementalGenerator
             source.AppendLine();
         }
 
-        if (type.Entry is { ModuleTypeKey: { } entryModule } entry)
+        if (type.Entry is { } entry)
         {
-            source.AppendLine($"    global::Baun.BaunEntry? global::Baun.IBaunBuild.Entry => new global::Baun.BaunEntry(typeof({entryModule}), {SymbolDisplay.FormatLiteral(entry.StepName, quote: true)});");
+            source.AppendLine($"    global::Baun.BaunEntry? global::Baun.IBaunBuild.Entry => new global::Baun.BaunEntry(typeof({entry.ModuleTypeKey ?? type.TypeKey}), {SymbolDisplay.FormatLiteral(entry.StepName, quote: true)});");
             source.AppendLine();
         }
 
@@ -1338,10 +1334,9 @@ public sealed class StepGenerator : IIncrementalGenerator
         source.AppendLine("        new global::Baun.BaunStep[]");
         source.AppendLine("        {");
 
-        foreach (var (name, isEntry) in steps)
+        foreach (var name in steps)
         {
-            var entryArgument = isEntry ? ", IsEntry: true" : string.Empty;
-            source.AppendLine($"            new global::Baun.BaunStep(\"{name}\", {name}{entryArgument}),");
+            source.AppendLine($"            new global::Baun.BaunStep(\"{name}\", {name}),");
         }
 
         source.AppendLine("        };");

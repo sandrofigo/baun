@@ -889,9 +889,7 @@ internal sealed class BuildRunner(
                 Step definition = registration.Definition
                                   ?? throw new BuildConfigurationException($"Step {name} is null. Define it with a lambda, such as Step {registration.Name} => _ => _.");
 
-                bool isEntry = owner.Prefix is null
-                    ? registration.IsEntry
-                    : build.Entry is { } entry && entry.Module == owner.Instance.GetType() && entry.Step == registration.Name;
+                bool isEntry = build.Entry is { } entry && entry.Module == owner.Instance.GetType() && entry.Step == registration.Name;
 
                 var builder = new StepBuilder();
                 StepBuilder configured = definition(builder);
