@@ -29,12 +29,12 @@ internal static class Theme
 
     /// <summary>
     /// Returns <paramref name="text"/> in a faint box with rounded corners, as markup. The box is as wide as the text but
-    /// at least <paramref name="minWidth"/> characters inside.
+    /// at least <paramref name="minLength"/> characters for the text.
     /// </summary>
-    public static string Box(this IAnsiConsole console, string text, int minWidth = 21)
+    public static string Box(this IAnsiConsole console, string text, int minLength = 0)
     {
         bool unicode = console.SupportsUnicode();
-        int width = Math.Max(text.GetCellWidth() + 2, minWidth);
+        int width = Math.Max(text.GetCellWidth(), minLength) + 2;
         string horizontal = new(unicode ? '─' : '-', width);
         string vertical = Faint(unicode ? "│" : "|");
         string padding = new(' ', width - text.GetCellWidth() - 1);

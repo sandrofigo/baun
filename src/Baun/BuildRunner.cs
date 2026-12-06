@@ -315,7 +315,7 @@ internal sealed class BuildRunner(
             console,
             provider,
             step.Name,
-            console.Box(step.Name),
+            console.Box(step.Name, RecapTitle.Length),
             padFallback: true);
 
         try
