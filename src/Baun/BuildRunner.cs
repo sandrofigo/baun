@@ -55,6 +55,11 @@ internal sealed class BuildRunner(
     private LogRecap recap = new();
 
     /// <summary>
+    /// The configuration of the current run, from <see cref="IConfigureBuild"/>.
+    /// </summary>
+    private BuildConfiguration configuration = new();
+
+    /// <summary>
     /// Runs the build.
     /// </summary>
     /// <param name="arguments">The command-line arguments, without the program name.</param>
@@ -69,13 +74,27 @@ internal sealed class BuildRunner(
 
         ParameterSources sources = parameterSources ?? ParameterSources.Default();
 
-        // The verbosity is read first, so every message of the run, including errors in the arguments, is logged with it.
-        LogLevel verbosity = Log.DefaultLevel;
+        // The build is configured first, so its logging applies to every message of the run.
+        configuration = new BuildConfiguration();
+        Exception? configureError = null;
+
+        try
+        {
+            (build as IConfigureBuild)?.Configure(configuration);
+        }
+        catch (Exception exception)
+        {
+            configureError = exception;
+            configuration = new BuildConfiguration();
+        }
+
+        // The verbosity is read next, so every message of the run, including errors in the arguments, is logged with it.
+        LogLevel verbosity = configuration.LoggingConfiguration.Level;
         BuildConfigurationException? verbosityError = null;
 
         try
         {
-            (arguments, verbosity) = ReadVerbosity(arguments, sources);
+            (arguments, verbosity) = ReadVerbosity(arguments, sources, verbosity);
         }
         catch (BuildConfigurationException exception)
         {
@@ -83,10 +102,31 @@ internal sealed class BuildRunner(
         }
 
         recap = new LogRecap();
-        using SerilogBackend backend = SerilogBackend.ForConsole(console, verbosity, recap);
-        using IDisposable logScope = Log.Use(backend);
+        SerilogBackend backend;
 
-        return await RunAsync(arguments, sources, verbosityError);
+        try
+        {
+            backend = SerilogBackend.ForConsole(console, verbosity, recap, configuration.LoggingConfiguration);
+        }
+        catch (Exception exception) when (configureError is null)
+        {
+            // A Serilog change of the build failed, so its other logging settings aren't used either.
+            configureError = exception;
+            configuration = new BuildConfiguration();
+            backend = SerilogBackend.ForConsole(console, verbosity, recap);
+        }
+
+        using (backend)
+        using (Log.Use(backend))
+        {
+            if (configureError is not null)
+            {
+                Log.Error(configureError, "Configure failed");
+                return 1;
+            }
+
+            return await RunAsync(arguments, sources, verbosityError);
+        }
     }
 
     private async Task<int> RunAsync(IReadOnlyList<string> arguments, ParameterSources sources, BuildConfigurationException? verbosityError)
@@ -169,16 +209,9 @@ internal sealed class BuildRunner(
 
         results.AddRange(plan.Skip(results.Count).Select(step => new StepResult(step.Name, StepStatus.NotRun, null)));
         WriteRecap();
-        WriteSummary(results, plan);
+        WriteSummary(results, plan, succeeded, total.Elapsed);
 
-        if (!succeeded)
-        {
-            console.MarkupLine(Theme.Error($"{console.Cross()} Build failed after {Format(total.Elapsed)}"));
-            return 1;
-        }
-
-        console.MarkupLine(Theme.Success($"{console.Check()} Build succeeded in {Format(total.Elapsed)}"));
-        return 0;
+        return succeeded ? 0 : 1;
     }
 
     /// <summary>
@@ -200,6 +233,12 @@ internal sealed class BuildRunner(
 
         // The steps that failed or didn't run because of a failure, whose dependents don't run either.
         var notRun = new HashSet<ResolvedStep>();
+
+        // The numbers of the steps with work, which their headings show.
+        var numbers = plan
+            .Where(step => !step.Builder.IsGroup)
+            .Select((step, index) => (step, index))
+            .ToDictionary(item => item.step, item => item.index + 1);
 
         foreach (ResolvedStep step in plan)
         {
@@ -245,7 +284,7 @@ internal sealed class BuildRunner(
                 continue;
             }
 
-            failure ??= await RunStepAsync(step);
+            failure ??= await RunStepAsync(step, numbers[step], numbers.Count);
 
             if (failure is not null)
             {
@@ -307,19 +346,23 @@ internal sealed class BuildRunner(
     /// <summary>
     /// Runs the hooks and the work of <paramref name="step"/> in its log group.
     /// </summary>
+    /// <param name="step">The step to run.</param>
+    /// <param name="number">The number of the step among the steps with work, which its heading shows.</param>
+    /// <param name="count">The number of steps with work.</param>
     /// <returns>The exception that failed the step, or <see langword="null"/> when it succeeded.</returns>
-    private async Task<Exception?> RunStepAsync(ResolvedStep step)
+    private async Task<Exception?> RunStepAsync(ResolvedStep step, int number, int count)
     {
-        // Outside CI, the step name gets an empty line before and after it. In CI, the log groups separate the steps.
-        IDisposable group = LogGroups.Begin(
-            console,
-            provider,
-            step.Name,
-            console.Box(step.Name, RecapTitle.Length),
-            padFallback: true);
+        IDisposable? group = null;
 
         try
         {
+            // Outside CI, the step gets a heading. In CI, the log groups separate the steps. A failing heading fails the step.
+            group = LogGroups.Begin(
+                console,
+                provider,
+                step.Name,
+                () => WriteHeader(configuration.LoggingConfiguration.Header, new StepHeaderContext(step.Name, number, count, console)));
+
             // The start and success hooks belong to the step, so an exception in them fails it.
             await RunHookAsync<IOnStepStarted>(hook => hook.OnStepStartedAsync(step.Name));
 
@@ -338,8 +381,18 @@ internal sealed class BuildRunner(
         finally
         {
             // End the group first, so an error isn't hidden in a collapsed group.
-            group.Dispose();
+            group?.Dispose();
         }
+    }
+
+    /// <summary>
+    /// Writes a heading with <paramref name="header"/> and flushes the output, so a header that writes to
+    /// <see cref="StepHeaderContext.Out"/> lands before the messages after it.
+    /// </summary>
+    private void WriteHeader(Action<StepHeaderContext> header, StepHeaderContext context)
+    {
+        header(context);
+        console.Profile.Out.Writer.Flush();
     }
 
     /// <summary>
@@ -370,27 +423,34 @@ internal sealed class BuildRunner(
     }
 
     /// <summary>
-    /// Runs a hook if the build implements <typeparamref name="THook"/>, and lets an exception of it through.
+    /// Returns the hooks of type <typeparamref name="THook"/>: the build when it implements it, then the configured ones.
     /// </summary>
-    private Task RunHookAsync<THook>(Func<THook, Task> run)
+    private IEnumerable<THook> GetHooks<THook>()
         where THook : class =>
-        build is THook hook ? run(hook) : Task.CompletedTask;
+        build is THook hook ? [hook, .. configuration.GetHooks<THook>()] : configuration.GetHooks<THook>();
 
     /// <summary>
-    /// Runs a hook if the build implements <typeparamref name="THook"/>, and logs an exception of it as an error.
+    /// Runs the hooks of type <typeparamref name="THook"/> in order, and lets the first exception through.
     /// </summary>
-    /// <returns>Whether the hook succeeded or the build doesn't implement it.</returns>
+    private async Task RunHookAsync<THook>(Func<THook, Task> run)
+        where THook : class
+    {
+        foreach (THook hook in GetHooks<THook>())
+        {
+            await run(hook);
+        }
+    }
+
+    /// <summary>
+    /// Runs the hooks of type <typeparamref name="THook"/> in order until one throws, and logs its exception as an error.
+    /// </summary>
+    /// <returns>Whether every hook succeeded.</returns>
     private async Task<bool> TryRunHookAsync<THook>(Func<THook, Task> run)
         where THook : class
     {
-        if (build is not THook hook)
-        {
-            return true;
-        }
-
         try
         {
-            await run(hook);
+            await RunHookAsync(run);
             return true;
         }
         catch (Exception exception)
@@ -462,15 +522,11 @@ internal sealed class BuildRunner(
     }
 
     /// <summary>
-    /// The name of the log group of the warnings and errors before the summary.
-    /// </summary>
-    private const string RecapTitle = "Errors and Warnings";
-
-    /// <summary>
     /// Writes the warnings and errors of the build again, in a log group of their own, so they can be found without
     /// searching the output. The warnings come first and the errors last, each with the step it was written in.
     /// Exceptions are written as their type and message only. Writes nothing when there were none.
     /// </summary>
+    /// <remarks>The heading falls back to <see cref="StepHeaders.Box"/> when the configured one throws.</remarks>
     private void WriteRecap()
     {
         if (recap.IsEmpty)
@@ -478,14 +534,24 @@ internal sealed class BuildRunner(
             return;
         }
 
-        var sink = new AnsiConsoleSink(console);
+        var sink = new AnsiConsoleSink(console, configuration.LoggingConfiguration.Template);
+        var context = new StepHeaderContext(StepHeaders.RecapTitle, null, null, console);
 
         using (LogGroups.Begin(
                    console,
                    provider,
-                   RecapTitle,
-                   console.Box(RecapTitle),
-                   padFallback: true))
+                   StepHeaders.RecapTitle,
+                   () =>
+                   {
+                       try
+                       {
+                           WriteHeader(configuration.LoggingConfiguration.Header, context);
+                       }
+                       catch (Exception)
+                       {
+                           WriteHeader(StepHeaders.Box, context);
+                       }
+                   }))
         {
             foreach ((string? step, LogEvent logEvent) in recap.GetEntries())
             {
@@ -495,37 +561,39 @@ internal sealed class BuildRunner(
     }
 
     /// <summary>
-    /// Writes the results as a table. Groups only get a row when they failed, because they have no work of their own.
+    /// Writes the summary and the result line of the run. Groups are only listed when they failed, because they have no
+    /// work of their own.
     /// </summary>
-    private void WriteSummary(List<StepResult> results, List<ResolvedStep> plan)
+    /// <remarks>
+    /// When a configured summary or result line throws, the error is logged and the built-in one is written instead,
+    /// without changing the result of the build.
+    /// </remarks>
+    private void WriteSummary(List<StepResult> results, List<ResolvedStep> plan, bool succeeded, TimeSpan duration)
     {
         var groups = plan.Where(step => step.Builder.IsGroup).Select(step => step.Name).ToHashSet();
+        var context = new BuildSummaryContext(
+            [.. results.Where(result => result.Status is StepStatus.Failed || !groups.Contains(result.Name))],
+            succeeded,
+            duration,
+            console);
 
-        Table table = new Table()
-            .Border(TableBorder.Simple)
-            .BorderStyle(Theme.FaintStyle)
-            .AddColumn(new TableColumn(Theme.Faint("Step")).PadLeft(0))
-            .AddColumn(new TableColumn(Theme.Faint("Status")))
-            .AddColumn(new TableColumn(Theme.Faint("Duration")).RightAligned().PadRight(0));
+        Write(configuration.LoggingConfiguration.SummaryWriter, Summaries.Table, "Summary");
+        Write(configuration.LoggingConfiguration.ResultLineWriter, Summaries.ResultLine, "Result line");
 
-        foreach (StepResult result in results.Where(result => result.Status is StepStatus.Failed || !groups.Contains(result.Name)))
+        void Write(Action<BuildSummaryContext> write, Action<BuildSummaryContext> fallback, string name)
         {
-            Func<string, string> paint = result.Status switch
+            try
             {
-                StepStatus.Succeeded => Theme.Success,
-                StepStatus.Failed => Theme.Error,
-                StepStatus.NotRun => Theme.Warning,
-                _ => Theme.Faint
-            };
+                write(context);
+            }
+            catch (Exception exception)
+            {
+                Log.Error(exception, "{Name} failed", name);
+                fallback(context);
+            }
 
-            table.AddRow(
-                paint(result.Name),
-                paint(result.Status is StepStatus.NotRun ? "Not run" : result.Status.ToString()),
-                paint(result.Duration is { } duration ? Format(duration) : "-"));
+            console.Profile.Out.Writer.Flush();
         }
-
-        // The simple border starts with an empty line, which separates the table from the step output.
-        console.Write(table);
     }
 
     /// <summary>
@@ -537,7 +605,7 @@ internal sealed class BuildRunner(
     /// Reads the minimum log level from <c>--verbosity &lt;level&gt;</c> or <c>--verbosity=&lt;level&gt;</c>, or else from
     /// <see cref="VerbosityVariable"/>, and returns the arguments without the option.
     /// </summary>
-    private (IReadOnlyList<string> Arguments, LogLevel Verbosity) ReadVerbosity(IReadOnlyList<string> arguments, ParameterSources sources)
+    private (IReadOnlyList<string> Arguments, LogLevel Verbosity) ReadVerbosity(IReadOnlyList<string> arguments, ParameterSources sources, LogLevel defaultLevel)
     {
         var remaining = new List<string>(arguments.Count);
         string? value = null;
@@ -570,7 +638,7 @@ internal sealed class BuildRunner(
         {
             if (!sources.Environment.TryGetValue(VerbosityVariable, out value) || string.IsNullOrWhiteSpace(value))
             {
-                return (remaining, Log.DefaultLevel);
+                return (remaining, defaultLevel);
             }
         }
 
@@ -1103,14 +1171,6 @@ internal sealed class BuildRunner(
         }
     }
 
-    /// <summary>
-    /// Returns <paramref name="duration"/> in whole seconds, rounded down, or <c>&lt; 1s</c>.
-    /// </summary>
-    internal static string Format(TimeSpan duration) =>
-        duration.TotalSeconds < 1
-            ? "< 1s"
-            : string.Create(CultureInfo.InvariantCulture, $"{Math.Floor(duration.TotalSeconds):0}s");
-
     private sealed class ResolvedStep(string name, bool isEntry, StepBuilder builder)
     {
         public string Name { get; } = name;
@@ -1138,22 +1198,4 @@ internal sealed class BuildRunner(
         /// </summary>
         public List<ResolvedStep> TriggeredBy { get; } = [];
     }
-
-    private enum StepStatus
-    {
-        Succeeded,
-        Failed,
-
-        /// <summary>
-        /// Skipped with <c>--skip</c> or because one of its conditions is false.
-        /// </summary>
-        Skipped,
-
-        /// <summary>
-        /// Would have run, but didn't because a previous step or hook failed. Shown as "Not run" in the warning color.
-        /// </summary>
-        NotRun
-    }
-
-    private sealed record StepResult(string Name, StepStatus Status, TimeSpan? Duration);
 }

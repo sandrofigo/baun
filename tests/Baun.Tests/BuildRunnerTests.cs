@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Baun.CI;
+using Baun.Logging;
 using Baun.Plan;
 using Spectre.Console;
 using Spectre.Console.Testing;
@@ -599,7 +600,7 @@ public class BuildRunnerTests
     [InlineData(1.9, "1s")]
     [InlineData(72.6, "72s")]
     public void Rounds_durations_down_to_whole_seconds(double seconds, string expected) =>
-        Assert.Equal(expected, BuildRunner.Format(TimeSpan.FromSeconds(seconds)));
+        Assert.Equal(expected, Summaries.FormatDuration(TimeSpan.FromSeconds(seconds)));
 
     private static async Task<RunResult> RunAsync(IBaunBuild build, params string[] arguments)
     {

@@ -54,7 +54,7 @@ On CI, the warnings and errors are written in a log group of their own, named Er
 
 ## Verbosity
 
-A build writes messages of Debug and above, which includes the output of tools (see [Running Tools](../../guides/tools/)). Pass `--verbosity <level>` to change that, such as `--verbosity information` to hide Debug messages, or `--verbosity warning` to write only warnings and errors. The level is one of the six level names, in any case. Another value, such as a number, fails the build before any step runs.
+By default, a build writes messages of Debug and above (see [Minimum Level](../../customization/logging-output/#minimum-level) to change that), which includes the output of tools (see [Running Tools](../../guides/tools/)). Pass `--verbosity <level>` to change that, such as `--verbosity information` to hide Debug messages, or `--verbosity warning` to write only warnings and errors. The level is one of the six level names, in any case. Another value, such as a number, fails the build before any step runs.
 
 Without the option, baun reads the level from the environment variable `BAUN_VERBOSITY`, which is handy on a CI server:
 
@@ -66,3 +66,5 @@ env:
 A parameter named Verbosity takes the option over, and `--baun-verbosity` sets the level instead (see [Built-in Options](../../guides/parameters/#built-in-options)).
 
 `Log.IsEnabled(LogLevel.Debug)` tells whether a level is written, so you can skip work that only prepares a message.
+
+To change the default level, the form of each line or where messages go, such as to a file too, see [Logging Output](../../customization/logging-output/).

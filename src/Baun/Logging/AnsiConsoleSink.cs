@@ -9,20 +9,23 @@ using Spectre.Console.Rendering;
 namespace Baun.Logging;
 
 /// <summary>
-/// Writes log events to a console, one line each, as <c>HH:mm:ss LVL message</c> in the theme's colors.
+/// Writes log events to a console, one line each, in the form of an output template, such as
+/// <c>HH:mm:ss LVL message</c>, in the theme's colors.
 /// </summary>
 /// <remarks>
 /// Property values are written in the primary color. Strings are written without quotes, and values are formatted in the
 /// invariant culture. Further lines of a message are indented to the column the message starts in.
 /// </remarks>
-internal sealed class AnsiConsoleSink(IAnsiConsole console) : ILogEventSink
+/// <param name="console">The console to write to.</param>
+/// <param name="outputTemplate">
+/// The template of each line (see <see cref="LoggingConfiguration.OutputTemplate"/>). Defaults to
+/// <see cref="LoggingConfiguration.DefaultOutputTemplate"/>.
+/// </param>
+internal sealed class AnsiConsoleSink(IAnsiConsole console, MessageTemplate? outputTemplate = null) : ILogEventSink
 {
-    /// <summary>
-    /// The width of <c>HH:mm:ss LVL </c>, the prefix of each line.
-    /// </summary>
-    private const int PrefixWidth = 13;
+    private static readonly MessageTemplate defaultTemplate = new MessageTemplateParser().Parse(LoggingConfiguration.DefaultOutputTemplate);
 
-    private static readonly string Indent = new(' ', PrefixWidth);
+    private readonly MessageTemplate template = outputTemplate ?? defaultTemplate;
 
     private readonly Lock gate = new();
 
@@ -37,18 +40,41 @@ internal sealed class AnsiConsoleSink(IAnsiConsole console) : ILogEventSink
     /// <param name="source">Where the message comes from, such as the step, written with a colon before the message.</param>
     public void Write(LogEvent logEvent, bool fullException, string? source = null)
     {
-        string timestamp = logEvent.Timestamp.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-        string prefix = source is null ? string.Empty : $"{Theme.Faint($"{source}:")} ";
-        string line = $"{Theme.Faint(timestamp)} {Level(logEvent.Level)} {prefix}{RenderMessage(logEvent)}";
+        var head = new StringBuilder();
+        var body = new StringBuilder();
+        bool inBody = false;
+
+        foreach (MessageTemplateToken token in template.Tokens)
+        {
+            if (token is PropertyToken { PropertyName: "Message" })
+            {
+                inBody = true;
+                body.Append(source is null ? string.Empty : $"{Theme.Faint($"{source}:")} ");
+                body.Append(RenderMessage(logEvent));
+                continue;
+            }
+
+            (inBody ? body : head).Append(token switch
+            {
+                PropertyToken property => RenderProperty(logEvent, property),
+                TextToken text => string.IsNullOrWhiteSpace(text.Text) ? Markup.Escape(text.Text) : Theme.Faint(text.Text),
+                _ => Markup.Escape(token.ToString() ?? string.Empty),
+            });
+        }
 
         if (!fullException && logEvent.Exception is { } summarized)
         {
-            line += "\n" + Theme.Error($"{summarized.GetType().Name}: {summarized.Message}");
+            body.Append('\n').Append(Theme.Error($"{summarized.GetType().Name}: {summarized.Message}"));
         }
+
+        // Further lines start in the column the message starts in.
+        string prefix = Markup.Remove(head.ToString()).ReplaceLineEndings("\n");
+        string indent = new(' ', prefix[(prefix.LastIndexOf('\n') + 1)..].GetCellWidth());
+        string line = head + body.ToString().ReplaceLineEndings("\n" + indent);
 
         lock (gate)
         {
-            console.Write(new Unwrapped(new Markup(line.ReplaceLineEndings("\n" + Indent))));
+            console.Write(new Unwrapped(new Markup(line)));
             console.WriteLine();
 
             if (fullException && logEvent.Exception is { } exception)
@@ -58,15 +84,36 @@ internal sealed class AnsiConsoleSink(IAnsiConsole console) : ILogEventSink
         }
     }
 
-    private static string Level(LogEventLevel level) => level switch
+    /// <summary>
+    /// Returns a value of the output template other than the message as markup: the timestamp, the level, or a property of
+    /// <paramref name="logEvent"/>, which is empty when the event doesn't have it.
+    /// </summary>
+    private static string RenderProperty(LogEvent logEvent, PropertyToken property)
     {
-        LogEventLevel.Verbose => Theme.Faint("VRB"),
-        LogEventLevel.Debug => Theme.Faint("DBG"),
-        LogEventLevel.Information => Theme.Accent("INF"),
-        LogEventLevel.Warning => Theme.Warning("WRN"),
-        LogEventLevel.Error => Theme.Error("ERR"),
-        _ => Theme.Error("FTL"),
-    };
+        switch (property.PropertyName)
+        {
+            case "Timestamp":
+                string timestamp = logEvent.Timestamp.ToLocalTime().ToString(property.Format ?? "HH:mm:ss", CultureInfo.InvariantCulture);
+                return Theme.Faint(Align(timestamp, property.Alignment));
+
+            case "Level":
+                string level = Align(LoggingConfiguration.FormatLevel(logEvent.Level, property.Format), property.Alignment);
+                return logEvent.Level switch
+                {
+                    LogEventLevel.Verbose or LogEventLevel.Debug => Theme.Faint(level),
+                    LogEventLevel.Information => Theme.Accent(level),
+                    LogEventLevel.Warning => Theme.Warning(level),
+                    _ => Theme.Error(level),
+                };
+
+            default:
+                string value = logEvent.Properties.TryGetValue(property.PropertyName, out LogEventPropertyValue? found)
+                    ? Render(found, property.Format)
+                    : string.Empty;
+                value = Align(value, property.Alignment);
+                return value.Length == 0 ? string.Empty : Theme.Accent(value);
+        }
+    }
 
     /// <summary>
     /// Returns the message of <paramref name="logEvent"/> as markup.

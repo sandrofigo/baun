@@ -61,11 +61,12 @@ The `[Entry]` attribute on the build class names the step that runs when you don
 
 When you run `baun Pack`, baun:
 
-1. Sets the [parameters](../../guides/parameters/) from the command line, environment variables and `parameters.json`.
-2. Works out the steps to run: the named steps, or the entry step, with their dependencies and the steps they [trigger](../../guides/control-flow/#triggers).
-3. Checks the [requirements](../../guides/parameters/#step-requirements) of these steps, so a missing value can't stop the build halfway.
-4. Runs the steps one at a time, each once.
-5. Writes a summary and exits with code 0 when every step succeeded, or 1 when the build failed, so a CI server sees the result.
+1. Applies the [configuration](../../customization/configuration/) of the build, if it has one.
+2. Sets the [parameters](../../guides/parameters/) from the command line, environment variables and `parameters.json`.
+3. Works out the steps to run: the named steps, or the entry step, with their dependencies and the steps they [trigger](../../guides/control-flow/#triggers).
+4. Checks the [requirements](../../guides/parameters/#step-requirements) of these steps, so a missing value can't stop the build halfway.
+5. Runs the steps one at a time, each once.
+6. Writes a summary and exits with code 0 when every step succeeded, or 1 when the build failed, so a CI server sees the result.
 
 Because the parameters are set first, a step's configuration, such as `OnlyWhen` or `Requires`, can already use them. A mistake found before the steps run, such as an unknown step, an invalid parameter value or a circular dependency, fails the build before any step runs. [Hooks](../../guides/hooks/) run code at points of this sequence.
 

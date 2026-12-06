@@ -44,6 +44,29 @@ internal static class Theme
                Faint(unicode ? $"╰{horizontal}╯" : $"+{horizontal}+");
     }
 
+    /// <summary>
+    /// Returns <paramref name="text"/> over a faint line, as markup. The line is as long as the text but at least
+    /// <paramref name="minLength"/> characters.
+    /// </summary>
+    public static string Underline(this IAnsiConsole console, string text, int minLength = 0)
+    {
+        string line = new(console.SupportsUnicode() ? '─' : '-', Math.Max(text.GetCellWidth(), minLength));
+
+        return $"{Markup.Escape(text)}\n{Faint(line)}";
+    }
+
+    /// <summary>
+    /// Returns <paramref name="text"/> in the primary color within a faint horizontal line, as markup. The line is as long
+    /// as for a text of at least <paramref name="minLength"/> characters.
+    /// </summary>
+    public static string Rule(this IAnsiConsole console, string text, int minLength = 0)
+    {
+        char line = console.SupportsUnicode() ? '─' : '-';
+        string end = new(line, Math.Max(minLength - text.GetCellWidth(), 0) + 2);
+
+        return $"{Faint($"{line}{line} ")}{Accent(text)}{Faint($" {end}")}";
+    }
+
     public static void WriteSuccess(this IAnsiConsole console, string markup) =>
         console.MarkupLine($"{Success(console.Check())} {markup}");
 

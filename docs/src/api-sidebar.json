@@ -11,10 +11,12 @@
 			"api/baun/assert",
 			"api/baun/assertionexception",
 			"api/baun/baunbuild",
+			"api/baun/buildconfiguration",
 			"api/baun/collectionextensions",
 			"api/baun/entryattribute",
 			"api/baun/enumeration-2",
 			"api/baun/environmentvariables",
+			"api/baun/iconfigurebuild",
 			"api/baun/ionbuildcompleted",
 			"api/baun/ionbuildcreated",
 			"api/baun/ionbuildfailed",
@@ -87,8 +89,15 @@
 		"label": "Baun.Logging",
 		"collapsed": true,
 		"items": [
+			"api/baun-logging/buildsummarycontext",
 			"api/baun-logging/log",
-			"api/baun-logging/loglevel"
+			"api/baun-logging/loggingconfiguration",
+			"api/baun-logging/loglevel",
+			"api/baun-logging/stepheadercontext",
+			"api/baun-logging/stepheaders",
+			"api/baun-logging/stepresult",
+			"api/baun-logging/stepstatus",
+			"api/baun-logging/summaries"
 		]
 	},
 	{

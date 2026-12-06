@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `IConfigureBuild` configures a build with a `BuildConfiguration`, which can be shared between builds as extension methods.
+- `BuildConfiguration.Logging` sets the default minimum level, the output template of log lines, the step headings and further Serilog settings, such as sinks.
+- Step headings can be customized with `StepHeader`, with the built-in `StepHeaders.Box`, `StepHeaders.Underline` and `StepHeaders.Line` or a method that writes the heading itself.
+- The summary and the result line at the end of a run can be customized with `Summary` and `ResultLine`, which get the result of each step, or left out.
+- Hooks can be added in the configuration with `OnStepFailed`, `OnBuildFailed` and the other `On...` methods, next to the hook interfaces.
+
 ### Changed
 
 - Step headings and the Errors and Warnings heading in the console are written in a box with rounded corners, so they stand out in the log.

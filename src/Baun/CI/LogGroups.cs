@@ -25,17 +25,25 @@ internal static class LogGroups
     /// <param name="fallbackMarkup">
     /// The line, as markup, to write instead of a group outside CI or inside another group.
     /// </param>
-    /// <param name="padFallback">Whether to write an empty line before and after <paramref name="fallbackMarkup"/>.</param>
     /// <returns>A scope that ends the group when it's disposed.</returns>
-    public static IDisposable Begin(
-        IAnsiConsole console,
-        CIProviderType provider,
-        string name,
-        string fallbackMarkup,
-        bool padFallback = false)
+    public static IDisposable Begin(IAnsiConsole console, CIProviderType provider, string name, string fallbackMarkup) =>
+        Begin(console, provider, name, () => console.MarkupLine(fallbackMarkup));
+
+    /// <summary>
+    /// Opens a log group named <paramref name="name"/>.
+    /// </summary>
+    /// <param name="console">The console to write to.</param>
+    /// <param name="provider">The CI provider to write the group for.</param>
+    /// <param name="name">The name of the group.</param>
+    /// <param name="writeFallback">
+    /// Writes what stands for the group outside CI or inside another group. If it throws, no group is opened.
+    /// </param>
+    /// <returns>A scope that ends the group when it's disposed.</returns>
+    public static IDisposable Begin(IAnsiConsole console, CIProviderType provider, string name, Action writeFallback)
     {
         ArgumentNullException.ThrowIfNull(console);
         ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(writeFallback);
 
         int level = depth.Value + 1;
         depth.Value = level;
@@ -49,16 +57,14 @@ internal static class LogGroups
             return new Scope(level, () => WriteRaw(console, EndMarker(provider, singleLine, gitLabId)));
         }
 
-        if (padFallback)
+        try
         {
-            console.WriteLine();
+            writeFallback();
         }
-
-        console.MarkupLine(fallbackMarkup);
-
-        if (padFallback)
+        catch
         {
-            console.WriteLine();
+            depth.Value = level - 1;
+            throw;
         }
 
         return new Scope(level, null);

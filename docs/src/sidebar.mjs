@@ -23,6 +23,10 @@ export const sidebar = [
 		],
 	},
 	{
+		label: 'Customization',
+		items: ['customization/configuration', 'customization/console-output', 'customization/logging-output'],
+	},
+	{
 		label: 'Tools',
 		items: ['tools/dotnet', 'tools/git'],
 	},
