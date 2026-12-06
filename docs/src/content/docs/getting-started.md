@@ -45,7 +45,8 @@ description: Install the baun CLI, create a build and run it.
 - [Parameters](../guides/parameters/): pass values such as a configuration or an API key
 - [Running Tools](../guides/tools/) and [dotnet](../tools/dotnet/): run command-line tools from steps
 - [CI](../guides/ci/): run on a CI server, publish releases and read changelogs
+- [API Reference](../api/): every public type and member, from the XML docs of the code
 
 ## Docs for AI Agents
 
-To let an AI agent write your build, point it to [baun.dev/llms.txt](https://baun.dev/llms.txt). It lists every page of these docs as Markdown, and [llms-full.txt](https://baun.dev/llms-full.txt) holds all of them in one file. Each page is also available as Markdown by adding `.md` to its URL, such as [baun.dev/guides/concept.md](https://baun.dev/guides/concept.md).
+To let an AI agent write your build, point it to [baun.dev/llms.txt](https://baun.dev/llms.txt). It lists every page of these docs as Markdown, including the API reference, and [llms-full.txt](https://baun.dev/llms-full.txt) holds all of them in one file. Each page is also available as Markdown by adding `.md` to its URL, such as [baun.dev/guides/concept.md](https://baun.dev/guides/concept.md).

@@ -23,6 +23,12 @@ npm install
 npm run dev
 ```
 
+The [API reference](../../api/) is generated from the XML docs of `src/Baun` by `tools/Baun.ApiDocs`. After changing the public API or its XML docs, regenerate it and commit the result:
+
+```shell
+baun ApiDocs
+```
+
 ## Publishing
 
 The [`Release`](https://github.com/sandrofigo/baun/blob/main/.github/workflows/release.yml) workflow publishes the Baun and Baun.Cli packages to nuget.org with [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing), so no long-lived API key is stored in the repository. It runs when a version tag is pushed, and the tag sets the version: the tag v1.2.3 publishes version 1.2.3, and the build then creates the GitHub release. See [Releasing baun](https://github.com/sandrofigo/baun/blob/main/.github/RELEASING.md) for the steps, and [`CHANGELOG.md`](https://github.com/sandrofigo/baun/blob/main/CHANGELOG.md) for the changes in each version.

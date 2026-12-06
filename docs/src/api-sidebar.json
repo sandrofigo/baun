@@ -1,0 +1,123 @@
+[
+	{
+		"label": "Overview",
+		"slug": "api"
+	},
+	{
+		"label": "Baun",
+		"collapsed": true,
+		"items": [
+			"api/baun/absolutepath",
+			"api/baun/assert",
+			"api/baun/assertionexception",
+			"api/baun/baunbuild",
+			"api/baun/collectionextensions",
+			"api/baun/entryattribute",
+			"api/baun/enumeration-2",
+			"api/baun/environmentvariables",
+			"api/baun/ionbuildcompleted",
+			"api/baun/ionbuildcreated",
+			"api/baun/ionbuildfailed",
+			"api/baun/ionbuildinitialized",
+			"api/baun/ionbuildsucceeded",
+			"api/baun/ionstepcompleted",
+			"api/baun/ionstepfailed",
+			"api/baun/ionstepstarted",
+			"api/baun/ionstepsucceeded",
+			"api/baun/parameterattribute",
+			"api/baun/step",
+			"api/baun/stepbuilder",
+			"api/baun/stringextensions",
+			"api/baun/tool",
+			"api/baun/toolcommand",
+			"api/baun/toolcommand-1",
+			"api/baun/toolexception",
+			"api/baun/toollogger",
+			"api/baun/tooloutputline",
+			"api/baun/toolresult",
+			"api/baun/toolstream"
+		]
+	},
+	{
+		"label": "Baun.CI",
+		"collapsed": true,
+		"items": [
+			"api/baun-ci/changelog",
+			"api/baun-ci/changelogcategory",
+			"api/baun-ci/changelogformatexception",
+			"api/baun-ci/changelogrelease",
+			"api/baun-ci/ciprovider",
+			"api/baun-ci/ciprovidertype"
+		]
+	},
+	{
+		"label": "Baun.CI.AzureDevOps",
+		"collapsed": true,
+		"items": [
+			"api/baun-ci-azuredevops/azurepipelines"
+		]
+	},
+	{
+		"label": "Baun.CI.GitHub",
+		"collapsed": true,
+		"items": [
+			"api/baun-ci-github/githubactions",
+			"api/baun-ci-github/githubreftype",
+			"api/baun-ci-github/githubrelease",
+			"api/baun-ci-github/githubreleaseasset",
+			"api/baun-ci-github/githubreleases",
+			"api/baun-ci-github/githubrepository"
+		]
+	},
+	{
+		"label": "Baun.CI.GitLab",
+		"collapsed": true,
+		"items": [
+			"api/baun-ci-gitlab/gitlabci"
+		]
+	},
+	{
+		"label": "Baun.CI.TeamCity",
+		"collapsed": true,
+		"items": [
+			"api/baun-ci-teamcity/teamcitybuild"
+		]
+	},
+	{
+		"label": "Baun.Logging",
+		"collapsed": true,
+		"items": [
+			"api/baun-logging/log",
+			"api/baun-logging/loglevel"
+		]
+	},
+	{
+		"label": "Baun.Tools.DotNet",
+		"collapsed": true,
+		"items": [
+			"api/baun-tools-dotnet/dotnet",
+			"api/baun-tools-dotnet/dotnetbuildcommand",
+			"api/baun-tools-dotnet/dotnetcleancommand",
+			"api/baun-tools-dotnet/dotnetlogger",
+			"api/baun-tools-dotnet/dotnetmsbuildcommand-1",
+			"api/baun-tools-dotnet/dotnetnugetpushcommand",
+			"api/baun-tools-dotnet/dotnetpackcommand",
+			"api/baun-tools-dotnet/dotnetpublishcommand",
+			"api/baun-tools-dotnet/dotnetrestorecommand",
+			"api/baun-tools-dotnet/dotnettestcommand",
+			"api/baun-tools-dotnet/dotnetverbosity",
+			"api/baun-tools-dotnet/project",
+			"api/baun-tools-dotnet/solution",
+			"api/baun-tools-dotnet/solutionformatexception"
+		]
+	},
+	{
+		"label": "Baun.Tools.Git",
+		"collapsed": true,
+		"items": [
+			"api/baun-tools-git/git",
+			"api/baun-tools-git/gitlogger",
+			"api/baun-tools-git/gitrepository"
+		]
+	}
+]

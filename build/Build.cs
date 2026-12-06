@@ -8,6 +8,10 @@ partial class Build
 
     readonly GitRepository Repository = GitRepository.Current;
 
+    readonly AbsolutePath ApiDocsDirectory = RootDirectory / "docs" / "src" / "content" / "docs" / "api";
+
+    readonly AbsolutePath ApiSidebarFile = RootDirectory / "docs" / "src" / "api-sidebar.json";
+
     [Parameter("Configuration to test and pack")]
     readonly Configuration Configuration = Configuration.Release;
 
@@ -128,6 +132,22 @@ partial class Build
             Log.Information("Released {Release}: {Url}", release.Name, release.Url);
 
             GitHubActions.AppendStepSummary($"## [{release.Name}]({release.Url})\n\n{notes}");
+        });
+
+    Step ApiDocs => _ => _
+        .Executes(async () =>
+        {
+            await DotNet.RunAsync("run", "--project", RootDirectory / "tools" / "Baun.ApiDocs", "--configuration", Configuration, "--", RootDirectory / "docs");
+        });
+
+    Step ValidateApiDocs => _ => _
+        .DependsOn(ApiDocs)
+        .Executes(async () =>
+        {
+            ToolResult status = await Git.RunAsync("status", "--porcelain", "--", ApiDocsDirectory, ApiSidebarFile);
+            Assert.Empty(status.StandardOutput, "The API reference in the docs is out of date. Run 'baun ApiDocs' and commit the changes.");
+
+            Log.Information("The API reference in the docs is up to date");
         });
 
     Step FormatChangelog => _ => _

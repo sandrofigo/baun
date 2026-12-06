@@ -1,4 +1,7 @@
 // The sidebar of the site. llms.txt uses it too, so it lists the pages in the same sections and order.
+// The API section is generated with the API pages by `baun ApiDocs`.
+import api from './api-sidebar.json' with { type: 'json' };
+
 export const sidebar = [
 	{ label: 'Getting Started', slug: 'getting-started' },
 	{
@@ -26,6 +29,10 @@ export const sidebar = [
 	{
 		label: 'Reference',
 		items: ['reference/cli', 'reference/diagnostics'],
+	},
+	{
+		label: 'API',
+		items: api,
 	},
 	{
 		label: 'Contributing',
