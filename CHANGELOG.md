@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Step headings can be customized with `StepHeader`, with the built-in `StepHeaders.Box`, `StepHeaders.Underline` and `StepHeaders.Line` or a method that writes the heading itself.
 - The summary and the result line at the end of a run can be customized with `Summary` and `ResultLine`, which get the result of each step, or left out.
 - Hooks can be added in the configuration with `OnStepFailed`, `OnBuildFailed` and the other `On...` methods, next to the hook interfaces.
-- Modules share steps, parameters and their dependencies between builds: a `[Module]` class is plugged into a build with `[Uses<T>]`, its steps and parameters are named with its prefix, such as `baun DotNet.Test --dotnet.configuration Release`, and `[Link]` passes the value of a build parameter to module parameters.
+- Modules share steps, parameters and their dependencies between builds: a `[Module]` class is plugged into a build with `[Uses<T>]`, its steps and parameters are named with its prefix, such as `baun DotNet.Test --dotnet.configuration Release`, and `[Link]` passes the value of a build parameter to module parameters. `[Entry]` on the build class can name a step of a module, such as `[Entry(nameof(DotNetSteps.Test))]`. Mistakes with modules are reported as BAUN015 to BAUN022.
 
 ### Changed
 
