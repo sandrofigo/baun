@@ -43,7 +43,7 @@ partial class Build
 
     Step Clean => _ => _
         .Before(Restore)
-        .Executes(async () =>
+        .Executes(() =>
         {
             if (ArtifactsDirectory.Exists)
             {
@@ -51,20 +51,20 @@ partial class Build
                 Log.Information("Deleted {ArtifactsDirectory}", ArtifactsDirectory);
             }
 
-            await DotNet.CleanAsync(s => s.Solution(Solution).Configuration(Configuration));
+            DotNet.Clean(s => s.Solution(Solution).Configuration(Configuration));
         });
 
     Step Restore => _ => _
-        .Executes(async () =>
+        .Executes(() =>
         {
-            await DotNet.RestoreAsync(s => s.Solution(Solution));
+            DotNet.Restore(s => s.Solution(Solution));
         });
 
     Step Compile => _ => _
         .DependsOn(Restore)
-        .Executes(async () =>
+        .Executes(() =>
         {
-            await DotNet.BuildAsync(s => s
+            DotNet.Build(s => s
                 .Solution(Solution)
                 .Configuration(Configuration)
                 .NoRestore()
@@ -73,16 +73,16 @@ partial class Build
 
     Step Test => _ => _
         .DependsOn(Compile)
-        .Executes(async () =>
+        .Executes(() =>
         {
-            await DotNet.TestAsync(s => s.Solution(Solution).Configuration(Configuration).NoBuild());
+            DotNet.Test(s => s.Solution(Solution).Configuration(Configuration).NoBuild());
         });
 
     Step Pack => _ => _
         .DependsOn(ValidateChangelog, Clean, Compile, Test)
-        .Executes(async () =>
+        .Executes(() =>
         {
-            await DotNet.PackAsync(s => s
+            DotNet.Pack(s => s
                 .Solution(Solution)
                 .Configuration(Configuration)
                 .Output(ArtifactsDirectory)
@@ -92,14 +92,14 @@ partial class Build
 
     Step PushPackages => _ => _
         .Requires(() => NuGetApiKey)
-        .Executes(async () =>
+        .Executes(() =>
         {
             string apiKey = NuGetApiKey!;
             IReadOnlyList<AbsolutePath> packages = Assert.NotEmpty(ArtifactsDirectory.GlobFiles("*.nupkg"), $"{ArtifactsDirectory} has no packages to push. Run Pack first.");
 
             foreach (AbsolutePath package in packages)
             {
-                await DotNet.NuGetPushAsync(package, s => s
+                DotNet.NuGetPush(package, s => s
                     .ApiKey(apiKey)
                     .Source("https://api.nuget.org/v3/index.json")
                     .SkipDuplicate());
@@ -108,7 +108,7 @@ partial class Build
 
     Step GitHubRelease => _ => _
         .DependsOn(PushPackages)
-        .Executes(async () =>
+        .Executes(() =>
         {
             string version = GetVersionFromTag();
             string notes = Changelog.Read().GetReleaseNotes(version);
@@ -122,7 +122,7 @@ partial class Build
 
             release.AddAssets(ArtifactsDirectory.GlobFiles("*.nupkg"));
 
-            await GitHubReleases.CreateOrUpdateAsync(release);
+            GitHubReleases.CreateOrUpdate(release);
 
             Log.Information("Released {Release}: {Url}", release.Name, release.Url);
 
@@ -130,19 +130,19 @@ partial class Build
         });
 
     Step GenerateApiDocs => _ => _
-        .Executes(async () =>
+        .Executes(() =>
         {
-            await DotNet.RunAsync(s => s.Project(RootDirectory / "tools" / "Baun.ApiDocs").Configuration(Configuration).ApplicationArguments(RootDirectory / "docs"));
+            DotNet.Run(s => s.Project(RootDirectory / "tools" / "Baun.ApiDocs").Configuration(Configuration).ApplicationArguments(RootDirectory / "docs"));
         });
 
     Step ValidateApiDocs => _ => _
         .DependsOn(GenerateApiDocs)
-        .Executes(async () =>
+        .Executes(() =>
         {
             AbsolutePath apiDocsDirectory = RootDirectory / "docs" / "src" / "content" / "docs" / "api";
             AbsolutePath apiSidebarFile = RootDirectory / "docs" / "src" / "api-sidebar.json";
 
-            ToolResult status = await Git.CommandAsync(s => s.WithArguments("status", "--porcelain", "--", apiDocsDirectory, apiSidebarFile));
+            ToolResult status = Git.Command(s => s.WithArguments("status", "--porcelain", "--", apiDocsDirectory, apiSidebarFile));
             Assert.Empty(status.StandardOutput, $"The API reference in the docs is out of date. Run 'baun {nameof(GenerateApiDocs)}' and commit the changes.");
 
             Log.Information("The API reference in the docs is up to date");
