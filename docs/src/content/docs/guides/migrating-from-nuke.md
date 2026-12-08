@@ -84,6 +84,14 @@ partial class Build
 
 Parameters are read from the command line, environment variables and `.baun/parameters.json`, with names that ignore case, dashes and underscores, so the environment variables of an existing CI setup usually keep working. See [Parameters](../../guides/parameters/).
 
+On the command line, options and parameters take two dashes. NUKE also accepts one, but baun fails with `Unknown option` before any step runs. Adding the second dash is enough, as names ignore case and dashes, so `--SkipTests` works like `--skip-tests`:
+
+| NUKE | baun |
+| --- | --- |
+| `build.cmd -Configuration Release` | `build.cmd --configuration Release` |
+| `build.cmd -SkipTests` | `build.cmd --skip-tests` |
+| `build.cmd --target Pack` | `build.cmd Pack` |
+
 baun has no semantic version type. To parse versions from git tags, keep a package such as `NuGet.Versioning` in the build project.
 
 ## Clean Up
@@ -91,6 +99,7 @@ baun has no semantic version type. To parse versions from git tags, keep a packa
 - **Solution:** if the solution contains the build project, keep it there, but don't build it with the solution. Otherwise, a step that builds the solution also rebuilds the build that runs it, which fails on Windows because its files are in use. In a `.slnx`, add `<Build Project="false" />` to the build project. In a `.sln`, remove the `Build.0` lines of the build project.
 - **`.gitignore`:** remove `.nuke/temp/`. `.baun/.gitignore` covers the folders baun creates.
 - **CI:** run `./build.sh <Step>` on Linux and macOS. Unlike NUKE's, the `build.cmd` of baun only runs on Windows.
+- **Callers of the build:** search CI workflows, scripts and code that start the build for arguments with one dash, such as `-SkipTests`, and change them to two, such as `--skip-tests`.
 - **GitHub token:** GitHub Actions doesn't pass `GITHUB_TOKEN` to the build by itself. Set it on the step that runs the build when the build needs it, for example for releases:
 
   ```yaml
