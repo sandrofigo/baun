@@ -48,3 +48,18 @@ BAUN013 | Baun | Error | StepGenerator
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 BAUN014 | Baun | Error | StepGenerator
+
+## Release 0.13.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+BAUN015 | Baun | Error | StepGenerator
+BAUN016 | Baun | Error | StepGenerator
+BAUN017 | Baun | Error | StepGenerator
+BAUN018 | Baun | Error | StepGenerator
+BAUN019 | Baun | Error | StepGenerator
+BAUN020 | Baun | Error | StepGenerator
+BAUN021 | Baun | Warning | StepGenerator
+BAUN022 | Baun | Error | StepGenerator
