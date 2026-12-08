@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `DotNet.Run` returns a typed `dotnet run` command, with `ApplicationArguments` for the arguments of the app.
+- `AbsolutePath.NameWithoutExtension` returns the name of a file without its extension.
 
 ### Removed
 

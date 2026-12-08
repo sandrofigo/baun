@@ -55,8 +55,10 @@ public sealed class AbsolutePathTests
 
         Assert.Equal("App.cs", path.Name);
         Assert.Equal(".cs", path.Extension);
+        Assert.Equal("App", path.NameWithoutExtension);
         Assert.Equal("src", path.Parent!.Name);
         Assert.Equal(string.Empty, path.Parent.Extension);
+        Assert.Equal("src", path.Parent.NameWithoutExtension);
     }
 
     [Fact]

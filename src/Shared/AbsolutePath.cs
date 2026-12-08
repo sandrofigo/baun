@@ -38,6 +38,11 @@ public sealed partial class AbsolutePath : IEquatable<AbsolutePath>
     public string Extension => Path.GetExtension(_path);
 
     /// <summary>
+    /// Gets the name of the file or directory without its extension, such as <c>App</c> for <c>App.cs</c>.
+    /// </summary>
+    public string NameWithoutExtension => Path.GetFileNameWithoutExtension(_path);
+
+    /// <summary>
     /// Gets the directory that contains this path, or <see langword="null"/> for a root such as <c>C:\</c> or <c>/</c>.
     /// </summary>
     public AbsolutePath? Parent => Path.GetDirectoryName(_path) is { } parent ? new AbsolutePath(parent) : null;

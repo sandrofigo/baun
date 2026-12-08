@@ -46,7 +46,7 @@ AbsolutePath Package => ArtifactsDirectory / "packages" / "App.1.0.0.nupkg";
 
 - A path converts to a string implicitly, so you can pass it to the file APIs of .NET and to process arguments.
 - To turn a string into a path, cast it: `(AbsolutePath)"/tmp/output"`. The cast throws for a relative path, and `/` throws for a rooted one.
-- `Name`, `Extension` and `Parent` return the parts of a path.
+- `Name`, `NameWithoutExtension`, `Extension` and `Parent` return the parts of a path.
 - Two paths are equal when they name the same file, ignoring case on Windows and macOS.
 
 ## File Helpers

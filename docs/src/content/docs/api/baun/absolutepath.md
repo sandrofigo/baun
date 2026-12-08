@@ -56,6 +56,14 @@ public string Name { get; }
 
 Gets the name of the file or directory, with its extension, or an empty string for a root such as `C:\`.
 
+### NameWithoutExtension
+
+```csharp
+public string NameWithoutExtension { get; }
+```
+
+Gets the name of the file or directory without its extension, such as `App` for `App.cs`.
+
 ### Parent
 
 ```csharp
