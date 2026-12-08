@@ -31,7 +31,7 @@ logging.StepHeader(header => header.Out.WriteLine($"\n[{header.Number}/{header.C
 
 ## Summary and Result Line
 
-At the end of a run, `Summaries.Table` writes the steps with their status and duration, and `Summaries.ResultLine` whether the build succeeded and how long it took. Both get the result of the run: `Steps`, each with its `Name`, `Status` and `Duration`, `Succeeded` and `Duration`.
+At the end of a run, `Summaries.Table` writes the steps with their status and duration, and `Summaries.ResultLine` whether the build succeeded, failed or was canceled and how long it took. Both get the result of the run: `Steps`, each with its `Name`, `Status` and `Duration`, `Succeeded`, `Canceled` and `Duration`.
 
 ```csharp
 logging.Summary(summary =>

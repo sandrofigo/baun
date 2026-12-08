@@ -72,7 +72,7 @@ public class HookTests
         try
         {
             var exitCode = await new BuildRunner(build, new TestConsole(), ParameterSources.None, CIProviderType.None, _ => true, folder)
-                .RunAsync(["--plan"]);
+                .RunAsync(["--plan"], TestContext.Current.CancellationToken);
 
             Assert.Equal(0, exitCode);
             Assert.Equal(["BuildCreated"], build.Calls);

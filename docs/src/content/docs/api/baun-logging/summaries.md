@@ -20,7 +20,7 @@ The built-in summary and result line, to pass to [`LoggingConfiguration.Summary`
 public static void ResultLine(BuildSummaryContext context)
 ```
 
-Writes whether the build succeeded and how long it took, such as `✓ Build succeeded in 12s`. This is the default result line.
+Writes whether the build succeeded, failed or was canceled and how long it took, such as `✓ Build succeeded in 12s`. This is the default result line.
 
 Parameters:
 

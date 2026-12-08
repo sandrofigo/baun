@@ -293,7 +293,7 @@ public class ConfigurationTests
             .Logging(logging => logging.StepHeader(_ => called = true)));
         var console = new TestConsole().Width(250);
 
-        await new BuildRunner(build, console, ParameterSources.None, CIProviderType.GitHubActions).RunAsync(["Levels"]);
+        await new BuildRunner(build, console, ParameterSources.None, CIProviderType.GitHubActions).RunAsync(["Levels"], TestContext.Current.CancellationToken);
 
         Assert.False(called);
     }

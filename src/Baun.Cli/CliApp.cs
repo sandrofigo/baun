@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Spectre.Console;
 using Spectre.Console.Cli;
 
@@ -130,6 +131,9 @@ internal static class ProcessRunner
     public static async Task<int> RunAsync(ProcessStartInfo startInfo)
     {
         using Process process = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start '{startInfo.FileName}'.");
+
+        // Ctrl+C also reaches the build, which cancels its steps, so the CLI waits for it to exit instead of exiting first.
+        using PosixSignalRegistration interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, context => context.Cancel = true);
 
         await process.WaitForExitAsync();
 

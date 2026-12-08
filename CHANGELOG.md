@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DotNet.Run` runs `dotnet run` with typed settings, with `ApplicationArguments` for the arguments of the app.
 - `DotNet.ToolInstall`, `ToolUninstall`, `ToolUpdate`, `ToolList`, `ToolRun`, `ToolRestore`, `ToolSearch` and `ToolExecute` run the `dotnet tool` commands with typed settings.
 - `AbsolutePath.NameWithoutExtension` returns the name of a file without its extension.
+- Ctrl+C cancels the build: `Executes` can take a cancellation token, such as `.Executes(ct => DotNet.Build(cancellationToken: ct))`, which is canceled on Ctrl+C or `SIGTERM`, and no further step runs. The summary shows the running step as `Canceled`, a new `StepStatus`, and ends with `Build canceled`. `BuildSummaryContext.Canceled` tells custom summaries. A second Ctrl+C stops the build at once.
 
 ### Changed
 

@@ -36,7 +36,7 @@ public class ToolTests
         console.Profile.Capabilities.Unicode = false;
 
         var exitCode = await new BuildRunner(new ToolBuild(), console, ParameterSources.None, CIProviderType.None)
-            .RunAsync(["Version"]);
+            .RunAsync(["Version"], TestContext.Current.CancellationToken);
 
         Assert.Equal(0, exitCode);
         Assert.Contains("INF > dotnet --version", console.Output);

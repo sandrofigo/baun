@@ -180,7 +180,7 @@ public class LogTests
         var console = new TestConsole().Width(80);
         var build = new LongLineBuild(text);
 
-        var exitCode = await new BuildRunner(build, console, ParameterSources.None, CIProviderType.None).RunAsync([]);
+        var exitCode = await new BuildRunner(build, console, ParameterSources.None, CIProviderType.None).RunAsync([], TestContext.Current.CancellationToken);
 
         Assert.Equal(0, exitCode);
         Assert.Matches(new Regex($@"^\d\d:\d\d:\d\d INF {text}$", RegexOptions.Multiline), console.Output);

@@ -9,7 +9,7 @@ namespace Baun;
 public sealed class StepBuilder
 {
     private readonly List<Step> dependencies = [];
-    private readonly List<Func<Task>> actions = [];
+    private readonly List<Func<CancellationToken, Task>> actions = [];
     private readonly List<StepRequirement> requirements = [];
     private readonly List<StepCondition> conditions = [];
     private readonly List<Step> after = [];
@@ -23,7 +23,7 @@ public sealed class StepBuilder
 
     internal IReadOnlyList<Step> Dependencies => dependencies;
 
-    internal IReadOnlyList<Func<Task>> Actions => actions;
+    internal IReadOnlyList<Func<CancellationToken, Task>> Actions => actions;
 
     internal IReadOnlyList<StepRequirement> Requirements => requirements;
 
@@ -229,9 +229,21 @@ public sealed class StepBuilder
     {
         ArgumentNullException.ThrowIfNull(action);
 
-        actions.Add(() =>
+        return Executes(_ => action());
+    }
+
+    /// <summary>
+    /// Sets the work this step does, with a token that is canceled when the build is canceled, such as with Ctrl+C.
+    /// </summary>
+    /// <param name="action">The work to do.</param>
+    /// <returns>This builder, to chain further calls.</returns>
+    public StepBuilder Executes(Action<CancellationToken> action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+
+        actions.Add(cancellationToken =>
         {
-            action();
+            action(cancellationToken);
             return Task.CompletedTask;
         });
 
@@ -244,6 +256,19 @@ public sealed class StepBuilder
     /// <param name="action">The work to do.</param>
     /// <returns>This builder, to chain further calls.</returns>
     public StepBuilder Executes(Func<Task> action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+
+        return Executes(_ => action());
+    }
+
+    /// <summary>
+    /// Sets the asynchronous work this step does, with a token that is canceled when the build is canceled, such as with
+    /// Ctrl+C.
+    /// </summary>
+    /// <param name="action">The work to do.</param>
+    /// <returns>This builder, to chain further calls.</returns>
+    public StepBuilder Executes(Func<CancellationToken, Task> action)
     {
         ArgumentNullException.ThrowIfNull(action);
 

@@ -21,9 +21,14 @@ public enum StepStatus
     Skipped,
 
     /// <summary>
-    /// The step would have run, but didn't because a previous step or hook failed.
+    /// The step would have run, but didn't because a previous step or hook failed, or the build was canceled.
     /// </summary>
     NotRun,
+
+    /// <summary>
+    /// The step ran and stopped because the build was canceled, such as with Ctrl+C.
+    /// </summary>
+    Canceled,
 }
 
 /// <summary>

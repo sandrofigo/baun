@@ -54,7 +54,7 @@ To change the level of the lines, use a [tool logger](#tool-loggers).
 
 ## Arguments and Results
 
-Each argument is passed as it is, so an argument with spaces, such as a path, doesn't need quotes. Each method also takes a cancellation token, which stops the tool along with the processes it started.
+Each argument is passed as it is, so an argument with spaces, such as a path, doesn't need quotes. Each method also takes a cancellation token, such as the one of the [step](../../guides/concept/#cancellation), which stops the tool along with the processes it started.
 
 The result has the exit code and the lines of the standard output and standard error, so you can use what a tool writes:
 

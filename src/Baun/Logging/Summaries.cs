@@ -29,7 +29,7 @@ public static class Summaries
             Func<string, string> paint = result.Status switch
             {
                 StepStatus.Succeeded => Theme.Success,
-                StepStatus.Failed => Theme.Error,
+                StepStatus.Failed or StepStatus.Canceled => Theme.Error,
                 StepStatus.NotRun => Theme.Warning,
                 _ => Theme.Faint
             };
@@ -45,8 +45,8 @@ public static class Summaries
     }
 
     /// <summary>
-    /// Writes whether the build succeeded and how long it took, such as <c>✓ Build succeeded in 12s</c>. This is the
-    /// default result line.
+    /// Writes whether the build succeeded, failed or was canceled and how long it took, such as
+    /// <c>✓ Build succeeded in 12s</c>. This is the default result line.
     /// </summary>
     /// <param name="context">The result of the run.</param>
     public static void ResultLine(BuildSummaryContext context)
@@ -57,7 +57,7 @@ public static class Summaries
 
         console.MarkupLine(context.Succeeded
             ? Theme.Success($"{console.Check()} Build succeeded in {FormatDuration(context.Duration)}")
-            : Theme.Error($"{console.Cross()} Build failed after {FormatDuration(context.Duration)}"));
+            : Theme.Error($"{console.Cross()} Build {(context.Canceled ? "canceled" : "failed")} after {FormatDuration(context.Duration)}"));
     }
 
     /// <summary>

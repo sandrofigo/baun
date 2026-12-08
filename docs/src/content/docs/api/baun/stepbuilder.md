@@ -93,6 +93,34 @@ Parameters:
 
 Returns: This builder, to chain further calls.
 
+### Executes(Action\<CancellationToken>)
+
+```csharp
+public StepBuilder Executes(Action<CancellationToken> action)
+```
+
+Sets the work this step does, with a token that is canceled when the build is canceled, such as with Ctrl+C.
+
+Parameters:
+
+- `action`: The work to do.
+
+Returns: This builder, to chain further calls.
+
+### Executes(Func\<CancellationToken, Task>)
+
+```csharp
+public StepBuilder Executes(Func<CancellationToken, Task> action)
+```
+
+Sets the asynchronous work this step does, with a token that is canceled when the build is canceled, such as with Ctrl+C.
+
+Parameters:
+
+- `action`: The work to do.
+
+Returns: This builder, to chain further calls.
+
 ### Executes(Func\<Task>)
 
 ```csharp

@@ -38,7 +38,7 @@ The partial class `Build` holds the steps, and each step is a property of type `
 A step returns a lambda that configures it through the builder `_`. Put each call on its own line, so a step reads from top to bottom: its name, its dependencies, then its work. IntelliSense lists every option after `_.`:
 
 - `DependsOn` names the steps that run first.
-- `Executes` sets the work of the step, as a synchronous or an async lambda.
+- `Executes` sets the work of the step, as a synchronous or an async lambda. It can take a cancellation token, which is canceled when the build is (see [Cancellation](#cancellation)).
 - `Requires` names values the step needs, such as an API key (see [Step Requirements](../../guides/parameters/#step-requirements)).
 - `OnlyWhen`, `After`, `Before`, `Triggers`, `TriggeredBy`, `ProceedAfterFailure` and `AlwaysRuns` control when and in which order steps run (see [Control Flow](../../guides/control-flow/)).
 
@@ -74,6 +74,16 @@ Because the parameters are set first, a step's configuration, such as `OnlyWhen`
 
 A step runs after its dependencies, which run in the order `DependsOn` lists them. Steps named together, such as `baun Test Pack`, run in the order you name them, unless one depends on the other. To order steps that don't depend on each other, use [`After` and `Before`](../../guides/control-flow/#ordering). `baun --plan` shows the order without running anything (see [Viewing the Plan](../../reference/cli/#viewing-the-plan)).
 
+## Cancellation
+
+Ctrl+C cancels the build. The running step gets a canceled token, and the summary shows it as `Canceled` and ends with `Build canceled`. No further step runs, not even one that [always runs](../../guides/control-flow/#failures). Pressing Ctrl+C again stops the build at once. In CI, `SIGTERM` cancels the build too. A canceled build fails.
+
+To stop a tool when the build is canceled, let `Executes` take the token and pass it on:
+
+```csharp
+Step Test => _ => _
+    .Executes(ct => DotNet.Test(s => s.Solution(Solution), ct));
+```
 ## Sharing Values Between Steps
 
 All steps of a run work on the same build instance, so a step can store a value in a field for the steps after it:

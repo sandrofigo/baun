@@ -55,6 +55,11 @@ internal sealed class BuildRunner(
     private LogRecap recap = new();
 
     /// <summary>
+    /// Whether the current run was canceled before its steps finished.
+    /// </summary>
+    private bool canceled;
+
+    /// <summary>
     /// The configuration of the current run, from <see cref="IConfigureBuild"/>.
     /// </summary>
     private BaunConfiguration configuration = new();
@@ -70,8 +75,11 @@ internal sealed class BuildRunner(
     /// Runs the build.
     /// </summary>
     /// <param name="arguments">The command-line arguments, without the program name.</param>
+    /// <param name="cancellationToken">
+    /// Cancels the build: the running step gets it, and the steps after it don't run, not even those that always run.
+    /// </param>
     /// <returns>The process exit code: 0 on success, 1 on failure.</returns>
-    public async Task<int> RunAsync(IReadOnlyList<string> arguments)
+    public async Task<int> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
     {
         if (HasOption(arguments, "version", "-v"))
         {
@@ -125,6 +133,7 @@ internal sealed class BuildRunner(
         }
 
         recap = new LogRecap();
+        canceled = false;
         SerilogBackend backend;
 
         try
@@ -160,11 +169,15 @@ internal sealed class BuildRunner(
                 return 1;
             }
 
-            return await RunAsync(arguments, sources, verbosityError);
+            return await RunAsync(arguments, sources, verbosityError, cancellationToken);
         }
     }
 
-    private async Task<int> RunAsync(IReadOnlyList<string> arguments, ParameterSources sources, BuildConfigurationException? verbosityError)
+    private async Task<int> RunAsync(
+        IReadOnlyList<string> arguments,
+        ParameterSources sources,
+        BuildConfigurationException? verbosityError,
+        CancellationToken cancellationToken)
     {
         if (!await TryRunHookAsync<IOnBuildCreated>(hook => hook.OnBuildCreatedAsync()))
         {
@@ -227,7 +240,7 @@ internal sealed class BuildRunner(
         var total = Stopwatch.StartNew();
 
         bool succeeded = await TryRunHookAsync<IOnBuildInitialized>(hook => hook.OnBuildInitializedAsync())
-                         && await RunStepsAsync(plan, skipped, results);
+                         && await RunStepsAsync(plan, skipped, results, cancellationToken);
 
         if (succeeded)
         {
@@ -253,13 +266,14 @@ internal sealed class BuildRunner(
     /// </summary>
     /// <remarks>
     /// After a step fails, the remaining steps are skipped, except those that always run. A step that proceeds after a
-    /// failure only skips the steps that depend on it.
+    /// failure only skips the steps that depend on it. After the build is canceled, no step runs.
     /// </remarks>
     /// <returns>Whether every step and its hooks succeeded.</returns>
     private async Task<bool> RunStepsAsync(
         List<ResolvedStep> plan,
         HashSet<ResolvedStep> skipped,
-        List<StepResult> results)
+        List<StepResult> results,
+        CancellationToken cancellationToken)
     {
         bool failed = false;
         bool stopped = false;
@@ -281,6 +295,14 @@ internal sealed class BuildRunner(
             if (skipped.Contains(step))
             {
                 results.Add(new StepResult(step.Name, StepStatus.Skipped, null));
+                continue;
+            }
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                canceled = true;
+                failed = true;
+                results.Add(new StepResult(step.Name, StepStatus.NotRun, null));
                 continue;
             }
 
@@ -317,12 +339,15 @@ internal sealed class BuildRunner(
                 continue;
             }
 
-            failure ??= await RunStepAsync(step, numbers[step], numbers.Count);
+            failure ??= await RunStepAsync(step, numbers[step], numbers.Count, cancellationToken);
 
             if (failure is not null)
             {
-                results.Add(new StepResult(step.Name, StepStatus.Failed, stopwatch.Elapsed));
-                LogFailure(step, failure);
+                // A tool can also fail because Ctrl+C reached it, so any failure after a cancellation counts as one.
+                bool stepCanceled = cancellationToken.IsCancellationRequested;
+                canceled |= stepCanceled;
+                results.Add(new StepResult(step.Name, stepCanceled ? StepStatus.Canceled : StepStatus.Failed, stopwatch.Elapsed));
+                LogFailure(step, failure, stepCanceled);
 
                 await TryRunHookAsync<IOnStepFailed>(hook => hook.OnStepFailedAsync(step.Name, failure));
                 await TryRunHookAsync<IOnStepCompleted>(hook => hook.OnStepCompletedAsync(step.Name));
@@ -383,8 +408,9 @@ internal sealed class BuildRunner(
     /// <param name="step">The step to run.</param>
     /// <param name="number">The number of the step among the steps with work, which its heading shows.</param>
     /// <param name="count">The number of steps with work.</param>
+    /// <param name="cancellationToken">Cancels the work of the step.</param>
     /// <returns>The exception that failed the step, or <see langword="null"/> when it succeeded.</returns>
-    private async Task<Exception?> RunStepAsync(ResolvedStep step, int number, int count)
+    private async Task<Exception?> RunStepAsync(ResolvedStep step, int number, int count, CancellationToken cancellationToken)
     {
         IDisposable? group = null;
 
@@ -402,7 +428,7 @@ internal sealed class BuildRunner(
 
             foreach (var action in step.Builder.Actions)
             {
-                await action();
+                await action(cancellationToken);
             }
 
             await RunHookAsync<IOnStepSucceeded>(hook => hook.OnStepSucceededAsync(step.Name));
@@ -432,9 +458,16 @@ internal sealed class BuildRunner(
     /// <summary>
     /// Logs that <paramref name="step"/> failed with <paramref name="failure"/>. A missing requirement or a failed
     /// <see cref="Assert"/> is logged as its message only, the same way as before the build starts.
+    /// A step of a canceled build is only logged as canceled.
     /// </summary>
-    private static void LogFailure(ResolvedStep step, Exception failure)
+    private static void LogFailure(ResolvedStep step, Exception failure, bool canceled)
     {
+        if (canceled)
+        {
+            Log.Error("Step {Step} was canceled", step.Name);
+            return;
+        }
+
         if (failure is BuildConfigurationException or AssertionException)
         {
             LogMessage(failure);
@@ -609,6 +642,7 @@ internal sealed class BuildRunner(
         var context = new BuildSummaryContext(
             [.. results.Where(result => result.Status is StepStatus.Failed || !groups.Contains(result.Name))],
             succeeded,
+            canceled,
             duration,
             console);
 

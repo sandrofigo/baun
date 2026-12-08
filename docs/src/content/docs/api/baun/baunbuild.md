@@ -94,6 +94,8 @@ Runs the steps named on the command line, or the step marked with [`EntryAttribu
 
 The command-line arguments are read from `Environment.GetCommandLineArgs`. If the build fails, `Environment.ExitCode` is set to a non-zero value.
 
+Ctrl+C or `SIGTERM` cancels the build: the running step gets a canceled token, and no further step runs. Pressing Ctrl+C again stops the process at once.
+
 Type parameters:
 
 - `TBuild`: The build class. It must be `partial` so baun can complete it.

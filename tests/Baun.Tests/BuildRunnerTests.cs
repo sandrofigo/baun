@@ -118,7 +118,7 @@ public class BuildRunnerTests
     {
         var console = new TestConsole().Width(250).EmitAnsiSequences().Colors(ColorSystem.TrueColor);
 
-        var exitCode = await new BuildRunner(new SampleBuild(), console).RunAsync(["--help"]);
+        var exitCode = await new BuildRunner(new SampleBuild(), console).RunAsync(["--help"], TestContext.Current.CancellationToken);
 
         Assert.Equal(0, exitCode);
         var colored = Regex.Matches(console.Output, @"\e\[38;[0-9;]+m([^\e]*)\e\[0m").Select(match => match.Groups[1].Value);
@@ -181,7 +181,7 @@ public class BuildRunnerTests
 
             // A file where the folder should be, so the folder can't be created.
             var exitCode = await new BuildRunner(new SampleBuild(), console, ParameterSources.None, CIProviderType.None, _ => true, file)
-                .RunAsync(["--plan"]);
+                .RunAsync(["--plan"], TestContext.Current.CancellationToken);
 
             Assert.Equal(1, exitCode);
             Assert.Contains("Could not write the plan", console.Output);
@@ -201,8 +201,8 @@ public class BuildRunnerTests
         {
             using var console = new TestConsole();
 
-            await new BuildRunner(new SampleBuild(), console, ParameterSources.None, CIProviderType.None, _ => true, folder).RunAsync(["--plan", "Pack"]);
-            await new BuildRunner(new SampleBuild(), console, ParameterSources.None, CIProviderType.None, _ => true, folder).RunAsync(["--plan", "Clean"]);
+            await new BuildRunner(new SampleBuild(), console, ParameterSources.None, CIProviderType.None, _ => true, folder).RunAsync(["--plan", "Pack"], TestContext.Current.CancellationToken);
+            await new BuildRunner(new SampleBuild(), console, ParameterSources.None, CIProviderType.None, _ => true, folder).RunAsync(["--plan", "Clean"], TestContext.Current.CancellationToken);
 
             Assert.Equal(["plan.html"], Directory.GetFiles(folder).Select(Path.GetFileName));
             Assert.Contains("""{"name":"Pack","dependencies":["Test","Compile"],"order":null}""", File.ReadAllText(folder / "plan.html"));
@@ -573,13 +573,32 @@ public class BuildRunnerTests
         var console = new TestConsole().Width(250);
         var build = new GroupingBuild(console);
 
-        var exitCode = await new BuildRunner(build, console, ParameterSources.None, CIProviderType.GitHubActions).RunAsync([]);
+        var exitCode = await new BuildRunner(build, console, ParameterSources.None, CIProviderType.GitHubActions).RunAsync([], TestContext.Current.CancellationToken);
         var result = new RunResult(exitCode, console.Output);
 
         Assert.Equal(0, result.ExitCode);
         Assert.Equal(1, CountOccurrences(result.Output, "::group::"));
         Assert.Equal(1, CountOccurrences(result.Output, "::endgroup::"));
         Assert.Contains("› Inner", result.Output);
+    }
+
+    [Fact]
+    public async Task Passes_the_token_to_steps_and_runs_no_step_after_it_is_canceled()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var console = new TestConsole().Width(250);
+        var build = new CancelingBuild(cancellation);
+
+        var exitCode = await new BuildRunner(build, console, ParameterSources.None, CIProviderType.None).RunAsync([], cancellation.Token);
+
+        Assert.Equal(1, exitCode);
+        Assert.Equal(["First", "Waiting"], build.Executed);
+        Assert.Equal(cancellation.Token, build.Token);
+        Assert.Contains("Step Waiting was canceled", console.Output);
+        Assert.Matches(@"Waiting\s+Canceled", console.Output);
+        Assert.Matches(@"Cleanup\s+Not run", console.Output);
+        Assert.Contains("Build canceled after", console.Output);
+        Assert.DoesNotContain("OperationCanceledException", console.Output);
     }
 
     private static int CountOccurrences(string text, string value) =>
@@ -758,4 +777,37 @@ internal sealed partial class StepParameterBuild
     public string? Step { get; set; }
 
     public Step Compile => _ => _.Executes(() => Executed.Add("Compile"));
+}
+
+[Entry(nameof(Last))]
+internal sealed partial class CancelingBuild(CancellationTokenSource cancellation)
+{
+    public List<string> Executed { get; } = [];
+
+    public CancellationToken Token { get; private set; }
+
+    public Step First => _ => _
+        .Executes(cancellationToken =>
+        {
+            Token = cancellationToken;
+            Executed.Add(nameof(First));
+        });
+
+    public Step Waiting => _ => _
+        .DependsOn(First)
+        .Executes(async cancellationToken =>
+        {
+            Executed.Add(nameof(Waiting));
+            await cancellation.CancelAsync();
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+        });
+
+    public Step Cleanup => _ => _
+        .TriggeredBy(Waiting)
+        .AlwaysRuns()
+        .Executes(() => Executed.Add(nameof(Cleanup)));
+
+    public Step Last => _ => _
+        .DependsOn(Waiting)
+        .Executes(() => Executed.Add(nameof(Last)));
 }

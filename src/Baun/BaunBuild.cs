@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Baun;
 
 /// <summary>
@@ -137,6 +139,10 @@ public static class BaunBuild
     /// <remarks>
     /// The command-line arguments are read from <see cref="Environment.GetCommandLineArgs"/>.
     /// If the build fails, <see cref="Environment.ExitCode"/> is set to a non-zero value.
+    /// <para>
+    /// Ctrl+C or <c>SIGTERM</c> cancels the build: the running step gets a canceled token, and no further step runs.
+    /// Pressing Ctrl+C again stops the process at once.
+    /// </para>
     /// </remarks>
     /// <typeparam name="TBuild">The build class. It must be <c>partial</c> so baun can complete it.</typeparam>
     public static async Task RunAsync<TBuild>() where TBuild : IBaunBuild, new()
@@ -144,11 +150,22 @@ public static class BaunBuild
         var build = new TBuild();
         var arguments = Environment.GetCommandLineArgs()[1..];
 
-        var exitCode = await new BuildRunner(build, BaunConsole.Create()).RunAsync(arguments);
+        using var cancellation = new CancellationTokenSource();
+        using PosixSignalRegistration interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Cancel);
+        using PosixSignalRegistration terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Cancel);
+
+        var exitCode = await new BuildRunner(build, BaunConsole.Create()).RunAsync(arguments, cancellation.Token);
 
         if (exitCode != 0)
         {
             Environment.ExitCode = exitCode;
+        }
+
+        // The first signal cancels the build, a second one stops the process.
+        void Cancel(PosixSignalContext context)
+        {
+            context.Cancel = !cancellation.IsCancellationRequested;
+            cancellation.Cancel();
         }
     }
 }

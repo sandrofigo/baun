@@ -14,6 +14,14 @@ The result of a run, passed to [`LoggingConfiguration.Summary`](../../baun-loggi
 
 ## Properties
 
+### Canceled
+
+```csharp
+public bool Canceled { get; }
+```
+
+Gets whether the build was canceled, such as with Ctrl+C, before its steps finished. A canceled build doesn't succeed.
+
 ### Console
 
 ```csharp

@@ -249,7 +249,7 @@ public sealed class ParameterTests : IDisposable
         var path = WriteParametersFile("""{ "Configuration": "Release" }""");
         var console = new TestConsole().Width(250);
 
-        var exitCode = await new BuildRunner(new NoEntryBuild(), console, new ParameterSources(new Dictionary<string, string>(), path)).RunAsync(["Compile"]);
+        var exitCode = await new BuildRunner(new NoEntryBuild(), console, new ParameterSources(new Dictionary<string, string>(), path)).RunAsync(["Compile"], TestContext.Current.CancellationToken);
 
         Assert.Equal(1, exitCode);
         Assert.Contains("Unknown parameter Configuration in .baun/parameters.json. The build has no parameters.", console.Output);
@@ -261,7 +261,7 @@ public sealed class ParameterTests : IDisposable
         var path = WriteParametersFile("{}\n");
         var console = new TestConsole().Width(250);
 
-        var exitCode = await new BuildRunner(new NoEntryBuild(), console, new ParameterSources(new Dictionary<string, string>(), path)).RunAsync(["Compile"]);
+        var exitCode = await new BuildRunner(new NoEntryBuild(), console, new ParameterSources(new Dictionary<string, string>(), path)).RunAsync(["Compile"], TestContext.Current.CancellationToken);
 
         Assert.Equal(0, exitCode);
     }
@@ -296,7 +296,7 @@ public sealed class ParameterTests : IDisposable
     {
         var console = new TestConsole().Width(250).EmitAnsiSequences().Colors(ColorSystem.TrueColor);
 
-        var exitCode = await new BuildRunner(new ParameterBuild(), console, ParameterSources.None).RunAsync(["--help"]);
+        var exitCode = await new BuildRunner(new ParameterBuild(), console, ParameterSources.None).RunAsync(["--help"], TestContext.Current.CancellationToken);
 
         Assert.Equal(0, exitCode);
         var colored = Regex.Matches(console.Output, @"\e\[38;[0-9;]+m([^\e]*)\e\[0m").Select(match => match.Groups[1].Value);

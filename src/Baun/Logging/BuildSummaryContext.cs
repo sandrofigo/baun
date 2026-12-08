@@ -7,10 +7,11 @@ namespace Baun.Logging;
 /// </summary>
 public sealed class BuildSummaryContext
 {
-    internal BuildSummaryContext(IReadOnlyList<StepResult> steps, bool succeeded, TimeSpan duration, IAnsiConsole console)
+    internal BuildSummaryContext(IReadOnlyList<StepResult> steps, bool succeeded, bool canceled, TimeSpan duration, IAnsiConsole console)
     {
         Steps = steps;
         Succeeded = succeeded;
+        Canceled = canceled;
         Duration = duration;
         Console = console;
     }
@@ -24,6 +25,11 @@ public sealed class BuildSummaryContext
     /// Gets whether the build succeeded.
     /// </summary>
     public bool Succeeded { get; }
+
+    /// <summary>
+    /// Gets whether the build was canceled, such as with Ctrl+C, before its steps finished. A canceled build doesn't succeed.
+    /// </summary>
+    public bool Canceled { get; }
 
     /// <summary>
     /// Gets how long the steps and the build hooks ran.
