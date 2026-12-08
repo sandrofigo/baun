@@ -820,6 +820,73 @@ public partial class StepGeneratorTests
         Assert.Contains(warnings, warning => !warning.IsSuppressed && warning.GetMessage().Contains("'NotAStep'"));
     }
 
+    [Fact]
+    public async Task Reports_private_parameters_that_are_never_used()
+    {
+        var compilation = CreateCompilation("""
+            using System;
+
+            partial class Build
+            {
+                [Parameter] string Unused = "";
+                [Parameter] readonly string UnusedReadOnly = "";
+                [Parameter] string UnusedProperty { get; set; } = "";
+                [Parameter] string Used = "";
+                [Parameter] string UsedInNested = "";
+                [Parameter] string UsedInNameof = "";
+                [Parameter] public string Public = "";
+
+                Step Compile => _ => _.Executes(() => Console.WriteLine(Used + nameof(UsedInNameof)));
+
+                class Nested
+                {
+                    static string Read(Build build) => build.UsedInNested;
+                }
+            }
+            """, OutputKind.DynamicallyLinkedLibrary, NullableContextOptions.Enable);
+
+        CSharpGeneratorDriver.Create(new StepGenerator())
+            .RunGeneratorsAndUpdateCompilation(compilation, out var generated, out _, TestContext.Current.CancellationToken);
+        var diagnostics = await generated
+            .WithAnalyzers([new UnusedParameterAnalyzer()])
+            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
+
+        Assert.All(diagnostics, diagnostic => Assert.Equal("BAUN023", diagnostic.Id));
+        Assert.Equal(
+            ["The parameter 'Unused' is never used", "The parameter 'UnusedReadOnly' is never used", "The parameter 'UnusedProperty' is never used"],
+            diagnostics.Select(diagnostic => diagnostic.GetMessage()));
+    }
+
+    [Fact]
+    public async Task Does_not_report_linked_parameters_as_unused()
+    {
+        var compilation = CreateCompilation("""
+            [Module]
+            partial class Library
+            {
+                [Parameter] public string Configuration = "";
+            }
+
+            [Uses<Library>]
+            partial class Build
+            {
+                [Parameter]
+                [Link(nameof(global::Library.Configuration))]
+                string Configuration = "";
+
+                Step Compile => _ => _;
+            }
+            """, OutputKind.DynamicallyLinkedLibrary, NullableContextOptions.Enable);
+
+        CSharpGeneratorDriver.Create(new StepGenerator())
+            .RunGeneratorsAndUpdateCompilation(compilation, out var generated, out _, TestContext.Current.CancellationToken);
+        var diagnostics = await generated
+            .WithAnalyzers([new UnusedParameterAnalyzer()])
+            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
+
+        Assert.Empty(diagnostics);
+    }
+
     /// <summary>
     /// Returns the analyzers of the .NET SDK that report <paramref name="id"/>, from the Microsoft.CodeAnalysis.NetAnalyzers
     /// package the test project copies to its output.

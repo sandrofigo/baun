@@ -106,7 +106,7 @@ An array takes its values from the first source that has any, without merging so
 
 baun reports an invalid value, such as `--retries many` for a number, as an error before it runs any step. An unknown key in `parameters.json` is also an error, so typos don't go unnoticed.
 
-The source generator reports parameters it can't set as compiler errors: a const or static field, or a property that is static or has no setter (`BAUN008`), and an unsupported type (`BAUN009`). A parameter outside the build class is never set, and the generator warns about it (`BAUN010`). See [Diagnostics](../../reference/diagnostics/) for every rule.
+The source generator reports parameters it can't set as compiler errors: a const or static field, or a property that is static or has no setter (`BAUN008`), and an unsupported type (`BAUN009`). A parameter outside the build class is never set, and the generator warns about it (`BAUN010`). A private parameter that the class never uses gets a warning too (`BAUN023`). See [Diagnostics](../../reference/diagnostics/) for every rule.
 
 ## Built-in Options
 

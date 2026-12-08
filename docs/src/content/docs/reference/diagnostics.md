@@ -28,6 +28,7 @@ baun's source generator checks the build class when it compiles and reports mist
 | [`BAUN020`](#baun020) | <span class="baun-severity-error">Error</span> | Prefix is not valid |
 | [`BAUN021`](#baun021) | <span class="baun-severity-warning">Warning</span> | Modules give a module different prefixes |
 | [`BAUN022`](#baun022) | <span class="baun-severity-error">Error</span> | Module property name conflicts |
+| [`BAUN023`](#baun023) | <span class="baun-severity-warning">Warning</span> | Parameter is never used |
 
 To turn off a warning you accept on purpose, add its ID to `<NoWarn>` in the project file of the build:
 
@@ -128,3 +129,7 @@ Modules give a module different prefixes with `[Uses<T>(Prefix = "...")]`. A mod
 ## BAUN022
 
 `[Uses<T>]` can't add the property that returns the module, because the class already has a member of that name, another module's property has it (two module classes with the same name), it's the name of the class or it isn't a valid name. Name the property with `[Uses<T>(Property = "...")]` (see [Using a Module](../../guides/modules/#using-a-module)).
+
+## BAUN023
+
+A private parameter isn't used anywhere in its class. baun sets the parameter, so the IDE doesn't report it as unused. Use it in a step or remove it. A parameter with a `[Link]` counts as used, because baun passes its value to the modules.
