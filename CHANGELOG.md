@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-08
+
 ### Added
 
 - `DotNet.Run` runs `dotnet run` with typed settings, with `ApplicationArguments` for the arguments of the app.
@@ -312,7 +314,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single-file (`Build.cs`) and project (`build/Build.csproj`) builds, with Spectre.Console output.
 - `baun` tool (`Baun.Cli`) that runs builds and creates or updates them with `baun init`, including bootstrap scripts that install the .NET SDK locally when it's missing.
 
-[Unreleased]: https://github.com/sandrofigo/baun/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/sandrofigo/baun/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/sandrofigo/baun/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/sandrofigo/baun/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/sandrofigo/baun/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/sandrofigo/baun/compare/v0.12.0...v0.12.1
