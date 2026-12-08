@@ -11,7 +11,7 @@ namespace Baun.Tools.Git;
 /// <c>fatal:</c> or <c>error:</c>, and only a warning when it starts with <c>warning:</c>. Other lines are logged as
 /// <see cref="LogLevel.Debug"/>. To change this, override <see cref="GetStandardErrorLevel"/> for lines on the standard
 /// error, or <see cref="GetLevel"/> for any line. Then use your logger with <see cref="Git.Logger"/> or
-/// <see cref="ToolCommand.Logger"/>.
+/// <see cref="ToolSettings{TSelf}.WithLogger"/>.
 /// </remarks>
 public class GitLogger : ToolLogger
 {

@@ -13,10 +13,10 @@ Step Publish => _ => _
         Assert.NotNullOrWhiteSpace(Version);
         AbsolutePath package = Assert.FileExists(OutputDirectory / $"App.{Version}.nupkg");
 
-        ToolResult status = Git.Command("status", "--porcelain").Run();
+        ToolResult status = Git.Command(s => s.WithArguments("status", "--porcelain"));
         Assert.NullOrWhiteSpace(status.StandardOutput, "The working tree has uncommitted changes");
 
-        DotNet.NuGetPush(package).Run();
+        DotNet.NuGetPush(package);
     });
 ```
 

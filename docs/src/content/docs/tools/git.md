@@ -3,10 +3,10 @@ title: git
 description: Run git from steps and read information about the repository, such as its tags and branches.
 ---
 
-`Git` runs git, with `Git.Command` like `Tool.Command` (see [Running Tools](../../guides/tools/)):
+`Git.Command` runs git with any arguments, like `Tool.Run` (see [Running Tools](../../guides/tools/)):
 
 ```csharp
-Git.Command("fetch", "--tags").Run();
+Git.Command(s => s.WithArguments("fetch", "--tags"));
 ```
 
 ## Repository Information

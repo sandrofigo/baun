@@ -51,43 +51,43 @@ partial class Build
                 Log.Information("Deleted {ArtifactsDirectory}", ArtifactsDirectory);
             }
 
-            await DotNet.Clean(Solution).Configuration(Configuration).RunAsync();
+            await DotNet.CleanAsync(s => s.Solution(Solution).Configuration(Configuration));
         });
 
     Step Restore => _ => _
         .Executes(async () =>
         {
-            await DotNet.Restore(Solution).RunAsync();
+            await DotNet.RestoreAsync(s => s.Solution(Solution));
         });
 
     Step Compile => _ => _
         .DependsOn(Restore)
         .Executes(async () =>
         {
-            await DotNet.Build(Solution)
+            await DotNet.BuildAsync(s => s
+                .Solution(Solution)
                 .Configuration(Configuration)
                 .NoRestore()
-                .WithReleaseProperties(ReleaseVersion)
-                .RunAsync();
+                .ReleaseProperties(ReleaseVersion));
         });
 
     Step Test => _ => _
         .DependsOn(Compile)
         .Executes(async () =>
         {
-            await DotNet.Test().Solution(Solution).Configuration(Configuration).NoBuild().RunAsync();
+            await DotNet.TestAsync(s => s.Solution(Solution).Configuration(Configuration).NoBuild());
         });
 
     Step Pack => _ => _
         .DependsOn(ValidateChangelog, Clean, Compile, Test)
         .Executes(async () =>
         {
-            await DotNet.Pack(Solution)
+            await DotNet.PackAsync(s => s
+                .Solution(Solution)
                 .Configuration(Configuration)
                 .Output(ArtifactsDirectory)
                 .NoBuild()
-                .WithReleaseProperties(ReleaseVersion)
-                .RunAsync();
+                .ReleaseProperties(ReleaseVersion));
         });
 
     Step PushPackages => _ => _
@@ -99,11 +99,10 @@ partial class Build
 
             foreach (AbsolutePath package in packages)
             {
-                await DotNet.NuGetPush(package)
+                await DotNet.NuGetPushAsync(package, s => s
                     .ApiKey(apiKey)
                     .Source("https://api.nuget.org/v3/index.json")
-                    .SkipDuplicate()
-                    .RunAsync();
+                    .SkipDuplicate());
             }
         });
 
@@ -133,7 +132,7 @@ partial class Build
     Step GenerateApiDocs => _ => _
         .Executes(async () =>
         {
-            await DotNet.Run(RootDirectory / "tools" / "Baun.ApiDocs").Configuration(Configuration).ApplicationArguments(RootDirectory / "docs").RunAsync();
+            await DotNet.RunAsync(s => s.Project(RootDirectory / "tools" / "Baun.ApiDocs").Configuration(Configuration).ApplicationArguments(RootDirectory / "docs"));
         });
 
     Step ValidateApiDocs => _ => _
@@ -143,7 +142,7 @@ partial class Build
             AbsolutePath apiDocsDirectory = RootDirectory / "docs" / "src" / "content" / "docs" / "api";
             AbsolutePath apiSidebarFile = RootDirectory / "docs" / "src" / "api-sidebar.json";
 
-            ToolResult status = await Git.Command("status", "--porcelain", "--", apiDocsDirectory, apiSidebarFile).RunAsync();
+            ToolResult status = await Git.CommandAsync(s => s.WithArguments("status", "--porcelain", "--", apiDocsDirectory, apiSidebarFile));
             Assert.Empty(status.StandardOutput, $"The API reference in the docs is out of date. Run 'baun {nameof(GenerateApiDocs)}' and commit the changes.");
 
             Log.Information("The API reference in the docs is up to date");

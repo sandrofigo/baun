@@ -9,12 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `DotNet.Run` returns a typed `dotnet run` command, with `ApplicationArguments` for the arguments of the app.
+- `DotNet.Run` runs `dotnet run` with typed settings, with `ApplicationArguments` for the arguments of the app.
+- `DotNet.ToolInstall`, `ToolUninstall`, `ToolUpdate`, `ToolList`, `ToolRun`, `ToolRestore`, `ToolSearch` and `ToolExecute` run the `dotnet tool` commands with typed settings.
 - `AbsolutePath.NameWithoutExtension` returns the name of a file without its extension.
+
+### Changed
+
+- Tools run with typed settings, configured in a lambda or passed as an object, instead of commands: `DotNet.Pack(Solution).NoBuild().Run()` is now `DotNet.Pack(s => s.Solution(Solution).NoBuild())`, and each command has an async counterpart, such as `DotNet.PackAsync`. `DotNet.NuGetPush` takes the package and the lambda. The project or solution of Build, Pack, Publish, Restore and Clean is set with `Project` or `Solution`, and the project of Run with `Project`.
+- Methods of the settings that start with `With` are baun's, so all other names are free for options of the tool: `Arguments`, `Secret`, `WorkingDirectory`, `EnvironmentVariable`, `SecretEnvironmentVariable`, `Logger` and `AllowFailure` are now `WithArguments`, `WithSecret` and so on, and the arguments are added in the order of the calls.
+- `ToolCommand` and `ToolCommand<TSelf>` are now `ToolSettings` and `ToolSettings<TSelf>`, and the typed commands, such as `DotNetPackCommand`, are now settings, such as `DotNetPackSettings`. Typed settings of other tools run with `Tool.Run(settings)`.
+- `Tool.Run(fileName, arguments)` is now `Tool.Run(fileName, s => s.WithArguments(arguments))`, which replaces `Tool.Command(fileName)` too, and `DotNet.Command` and `Git.Command` take a lambda, such as `DotNet.Command(s => s.WithArguments("format"))`.
+- The tool's logger, such as `DotNet.Logger`, is read when the command runs, not when its settings are created.
 
 ### Removed
 
-- `DotNet.Run`, `DotNet.RunAsync`, `Git.Run` and `Git.RunAsync` with raw arguments, since `DotNet.Run` now means `dotnet run`. Run other commands with `DotNet.Command(...)` and `Git.Command(...)`, such as `DotNet.Command("format").Run()`.
+- `DotNet.Run`, `DotNet.RunAsync`, `Git.Run` and `Git.RunAsync` with raw arguments, since `DotNet.Run` now means `dotnet run`. Run other commands with `DotNet.Command` and `Git.Command`, such as `DotNet.Command(s => s.WithArguments("format"))`.
+- The project or solution argument of `DotNet.Test`. Use `Project` or `Solution` with Microsoft.Testing.Platform, or `WithArguments` with VSTest.
 
 ## [0.13.0] - 2026-12-08
 

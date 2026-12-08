@@ -1,37 +1,37 @@
 ---
-title: "DotNetMSBuildCommand<TSelf>"
-description: "The base class of dotnet commands that run MSBuild, such as dotnet build."
+title: "DotNetMSBuildSettings<TSelf>"
+description: "The base class of the settings of dotnet commands that run MSBuild, such as dotnet build."
 editUrl: false
 ---
 
-Namespace: `Baun.Tools.DotNet` · Inherits from [`ToolCommand<TSelf>`](../../baun/toolcommand-1/)
+Namespace: `Baun.Tools.DotNet` · Inherits from [`ToolSettings<TSelf>`](../../baun/toolsettings-1/)
 
 ```csharp
-public abstract class DotNetMSBuildCommand<TSelf> : ToolCommand<TSelf>
-    where TSelf : DotNetMSBuildCommand<TSelf>
+public abstract class DotNetMSBuildSettings<TSelf> : ToolSettings<TSelf>
+    where TSelf : DotNetMSBuildSettings<TSelf>
 ```
 
-The base class of `dotnet` commands that run MSBuild, such as `dotnet build`. It has the options these commands share.
+The base class of the settings of `dotnet` commands that run MSBuild, such as `dotnet build`. It has the options these commands share.
 
 It only has options that every `dotnet` command running MSBuild accepts, including `dotnet restore` and `dotnet clean`. Options that only some commands have, such as `--configuration`, belong on those commands.
 
 Type parameters:
 
-- `TSelf`: The derived command, which the methods return.
+- `TSelf`: The derived settings, which the methods return.
 
 ## Constructors
 
-### DotNetMSBuildCommand(ToolCommand)
+### DotNetMSBuildSettings(string\[\])
 
 ```csharp
-protected DotNetMSBuildCommand(ToolCommand command)
+protected DotNetMSBuildSettings(params string[] arguments)
 ```
 
-Creates a command that runs `command`.
+Creates settings that run `dotnet` with `arguments`.
 
 Parameters:
 
-- `command`: The command with the arguments so far.
+- `arguments`: The command, such as `build`.
 
 ## Methods
 

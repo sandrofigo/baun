@@ -1,23 +1,23 @@
 namespace Baun.Tools.DotNet;
 
 /// <summary>
-/// The base class of <c>dotnet</c> commands that run MSBuild, such as <c>dotnet build</c>. It has the options these
+/// The base class of the settings of <c>dotnet</c> commands that run MSBuild, such as <c>dotnet build</c>. It has the options these
 /// commands share.
 /// </summary>
 /// <remarks>
 /// It only has options that every <c>dotnet</c> command running MSBuild accepts, including <c>dotnet restore</c> and <c>dotnet clean</c>.
 /// Options that only some commands have, such as <c>--configuration</c>, belong on those commands.
 /// </remarks>
-/// <typeparam name="TSelf">The derived command, which the methods return.</typeparam>
-public abstract class DotNetMSBuildCommand<TSelf> : ToolCommand<TSelf>
-    where TSelf : DotNetMSBuildCommand<TSelf>
+/// <typeparam name="TSelf">The derived settings, which the methods return.</typeparam>
+public abstract class DotNetMSBuildSettings<TSelf> : ToolSettings<TSelf>
+    where TSelf : DotNetMSBuildSettings<TSelf>
 {
     /// <summary>
-    /// Creates a command that runs <paramref name="command"/>.
+    /// Creates settings that run <c>dotnet</c> with <paramref name="arguments"/>.
     /// </summary>
-    /// <param name="command">The command with the arguments so far.</param>
-    protected DotNetMSBuildCommand(ToolCommand command)
-        : base(command)
+    /// <param name="arguments">The command, such as <c>build</c>.</param>
+    protected DotNetMSBuildSettings(params string[] arguments)
+        : base(DotNet.FileName, arguments)
     {
     }
 
@@ -25,7 +25,7 @@ public abstract class DotNetMSBuildCommand<TSelf> : ToolCommand<TSelf>
     /// Adds <c>--runtime</c>, such as <c>linux-x64</c>.
     /// </summary>
     /// <param name="runtime">The runtime identifier.</param>
-    public TSelf Runtime(string runtime) => Arguments("--runtime", runtime);
+    public TSelf Runtime(string runtime) => WithArguments("--runtime", runtime);
 
     /// <summary>
     /// Sets the MSBuild property <paramref name="name"/> with <c>-p:name=value</c>.
@@ -37,7 +37,7 @@ public abstract class DotNetMSBuildCommand<TSelf> : ToolCommand<TSelf>
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(value);
 
-        return Arguments($"-p:{name}={value}");
+        return WithArguments($"-p:{name}={value}");
     }
 
     /// <summary>
@@ -88,13 +88,5 @@ public abstract class DotNetMSBuildCommand<TSelf> : ToolCommand<TSelf>
     /// Adds <c>--verbosity</c>, which sets how much MSBuild writes.
     /// </summary>
     /// <param name="verbosity">The verbosity.</param>
-    public TSelf Verbosity(DotNetVerbosity verbosity) => Arguments("--verbosity", verbosity switch
-    {
-        DotNetVerbosity.Quiet => "quiet",
-        DotNetVerbosity.Minimal => "minimal",
-        DotNetVerbosity.Normal => "normal",
-        DotNetVerbosity.Detailed => "detailed",
-        DotNetVerbosity.Diagnostic => "diagnostic",
-        _ => throw new ArgumentOutOfRangeException(nameof(verbosity), verbosity, null),
-    });
+    public TSelf Verbosity(DotNetVerbosity verbosity) => WithArguments("--verbosity", verbosity.ToArgument());
 }

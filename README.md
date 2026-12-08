@@ -36,14 +36,14 @@ partial class Build
     Step Compile => _ => _
         .Executes(() =>
         {
-            DotNet.Build().Configuration(Configuration).Run();
+            DotNet.Build(s => s.Configuration(Configuration));
         });
 
     Step Test => _ => _
         .DependsOn(Compile)
         .Executes(() =>
         {
-            DotNet.Test().Configuration(Configuration).Run();
+            DotNet.Test(s => s.Configuration(Configuration));
         });
 }
 ```

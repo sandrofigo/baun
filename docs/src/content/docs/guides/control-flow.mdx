@@ -50,11 +50,11 @@ baun checks the [requirements](../../guides/parameters/#step-requirements) of a 
 
 ```csharp
 Step Clean => _ => _
-    .Executes(() => DotNet.Clean().Run());
+    .Executes(() => DotNet.Clean());
 
 Step Restore => _ => _
     .After(Clean)
-    .Executes(() => DotNet.Restore().Run());
+    .Executes(() => DotNet.Restore());
 ```
 
 <Ordering class="flow-diagram" />
@@ -88,7 +88,7 @@ With `ProceedAfterFailure`, the build goes on when the step fails. Steps that de
 ```csharp
 Step Lint => _ => _
     .ProceedAfterFailure()
-    .Executes(() => DotNet.Command("format", "--verify-no-changes").Run());
+    .Executes(() => DotNet.Command(s => s.WithArguments("format", "--verify-no-changes")));
 ```
 
 <ProceedAfterFailure class="flow-diagram" />

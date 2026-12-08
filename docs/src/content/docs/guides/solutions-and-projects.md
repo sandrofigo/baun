@@ -14,7 +14,7 @@ Step Test => _ => _
     {
         foreach (Project project in Solution.GlobProjects("*.Tests", "!*.Integration.Tests"))
         {
-            DotNet.Test().Project(project).Run();
+            DotNet.Test(s => s.Project(project));
         }
     });
 ```

@@ -17,11 +17,11 @@ public partial class DotNetSteps
     public string Configuration = "Release";
 
     public Step Compile => _ => _
-        .Executes(() => DotNet.Build().Configuration(Configuration).Run());
+        .Executes(() => DotNet.Build(s => s.Configuration(Configuration)));
 
     public Step Test => _ => _
         .DependsOn(Compile)
-        .Executes(() => DotNet.Test().Configuration(Configuration).Run());
+        .Executes(() => DotNet.Test(s => s.Configuration(Configuration)));
 }
 ```
 

@@ -33,13 +33,13 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 - [`Step`](baun/step/): Defines a step of a build.
 - [`StepBuilder`](baun/stepbuilder/): Configures a Step.
 - [`StringExtensions`](baun/stringextensions/): Checks text inline.
-- [`Tool`](baun/tool/): Runs command-line tools, such as dotnet or git, and writes their output to the log.
-- [`ToolCommand`](baun/toolcommand/): A command-line tool with its arguments.
-- [`ToolCommand<TSelf>`](baun/toolcommand-1/): The base class of a tool's typed commands, such as DotNet.Pack(...).
+- [`Tool`](baun/tool/): Runs command-line tools, such as gh, and writes their output to the log.
 - [`ToolException`](baun/toolexception/): The exception that Tool throws when a tool exits with a code other than 0.
 - [`ToolLogger`](baun/toollogger/): Writes the output of a tool to the log, line by line, and picks the level of each line.
 - [`ToolOutputLine`](baun/tooloutputline/): A line that a tool wrote.
 - [`ToolResult`](baun/toolresult/): The exit code and output of a tool that Tool ran.
+- [`ToolSettings`](baun/toolsettings/): The settings of a tool without typed settings, run by Tool.Run.
+- [`ToolSettings<TSelf>`](baun/toolsettings-1/): The base class of the settings of a tool's commands, such as DotNetPackSettings.
 - [`ToolStream`](baun/toolstream/): The output stream of a tool that a line came from.
 - [`UsesAttribute<TModule>`](baun/usesattribute-1/): Plugs the module TModule into a build class or another module, so its steps and parameters become part of the build.
 
@@ -87,17 +87,26 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 
 ## Baun.Tools.DotNet
 
-- [`DotNet`](baun-tools-dotnet/dotnet/): Runs dotnet through typed commands such as Build, Test and Pack.
-- [`DotNetBuildCommand`](baun-tools-dotnet/dotnetbuildcommand/): A dotnet build command, created by DotNet.Build.
-- [`DotNetCleanCommand`](baun-tools-dotnet/dotnetcleancommand/): A dotnet clean command, created by DotNet.Clean.
+- [`DotNet`](baun-tools-dotnet/dotnet/): Runs dotnet commands with typed settings, such as Build, Test and Pack.
+- [`DotNetBuildSettings`](baun-tools-dotnet/dotnetbuildsettings/): The settings of dotnet build, run by DotNet.Build.
+- [`DotNetCleanSettings`](baun-tools-dotnet/dotnetcleansettings/): The settings of dotnet clean, run by DotNet.Clean.
 - [`DotNetLogger`](baun-tools-dotnet/dotnetlogger/): Writes the output of dotnet to the log, and logs MSBuild and NuGet errors and warnings as LogLevel.Error and LogLevel.Warning.
-- [`DotNetMSBuildCommand<TSelf>`](baun-tools-dotnet/dotnetmsbuildcommand-1/): The base class of dotnet commands that run MSBuild, such as dotnet build.
-- [`DotNetNuGetPushCommand`](baun-tools-dotnet/dotnetnugetpushcommand/): A dotnet nuget push command, created by DotNet.NuGetPush.
-- [`DotNetPackCommand`](baun-tools-dotnet/dotnetpackcommand/): A dotnet pack command, created by DotNet.Pack.
-- [`DotNetPublishCommand`](baun-tools-dotnet/dotnetpublishcommand/): A dotnet publish command, created by DotNet.Publish.
-- [`DotNetRestoreCommand`](baun-tools-dotnet/dotnetrestorecommand/): A dotnet restore command, created by DotNet.Restore.
-- [`DotNetRunCommand`](baun-tools-dotnet/dotnetruncommand/): A dotnet run command, created by DotNet.Run.
-- [`DotNetTestCommand`](baun-tools-dotnet/dotnettestcommand/): A dotnet test command, created by DotNet.Test.
+- [`DotNetMSBuildSettings<TSelf>`](baun-tools-dotnet/dotnetmsbuildsettings-1/): The base class of the settings of dotnet commands that run MSBuild, such as dotnet build.
+- [`DotNetNuGetPushSettings`](baun-tools-dotnet/dotnetnugetpushsettings/): The settings of dotnet nuget push, run by DotNet.NuGetPush.
+- [`DotNetPackSettings`](baun-tools-dotnet/dotnetpacksettings/): The settings of dotnet pack, run by DotNet.Pack.
+- [`DotNetPublishSettings`](baun-tools-dotnet/dotnetpublishsettings/): The settings of dotnet publish, run by DotNet.Publish.
+- [`DotNetRestoreSettings`](baun-tools-dotnet/dotnetrestoresettings/): The settings of dotnet restore, run by DotNet.Restore.
+- [`DotNetRunSettings`](baun-tools-dotnet/dotnetrunsettings/): The settings of dotnet run, run by DotNet.Run.
+- [`DotNetTestSettings`](baun-tools-dotnet/dotnettestsettings/): The settings of dotnet test, run by DotNet.Test.
+- [`DotNetToolExecuteSettings`](baun-tools-dotnet/dotnettoolexecutesettings/): The settings of dotnet tool execute, run by DotNet.ToolExecute.
+- [`DotNetToolInstallSettings`](baun-tools-dotnet/dotnettoolinstallsettings/): The settings of dotnet tool install, run by DotNet.ToolInstall.
+- [`DotNetToolListFormat`](baun-tools-dotnet/dotnettoollistformat/): The output format of dotnet tool list, set with DotNetToolListSettings.Format.
+- [`DotNetToolListSettings`](baun-tools-dotnet/dotnettoollistsettings/): The settings of dotnet tool list, run by DotNet.ToolList.
+- [`DotNetToolRestoreSettings`](baun-tools-dotnet/dotnettoolrestoresettings/): The settings of dotnet tool restore, run by DotNet.ToolRestore.
+- [`DotNetToolRunSettings`](baun-tools-dotnet/dotnettoolrunsettings/): The settings of dotnet tool run, run by DotNet.ToolRun.
+- [`DotNetToolSearchSettings`](baun-tools-dotnet/dotnettoolsearchsettings/): The settings of dotnet tool search, run by DotNet.ToolSearch.
+- [`DotNetToolUninstallSettings`](baun-tools-dotnet/dotnettooluninstallsettings/): The settings of dotnet tool uninstall, run by DotNet.ToolUninstall.
+- [`DotNetToolUpdateSettings`](baun-tools-dotnet/dotnettoolupdatesettings/): The settings of dotnet tool update, run by DotNet.ToolUpdate.
 - [`DotNetVerbosity`](baun-tools-dotnet/dotnetverbosity/): The verbosity of MSBuild, set with the --verbosity option of commands such as dotnet build.
 - [`Project`](baun-tools-dotnet/project/): A .NET project file, such as src/App/App.csproj.
 - [`Solution`](baun-tools-dotnet/solution/): A .NET solution file in the .sln or .slnx format, with its projects.

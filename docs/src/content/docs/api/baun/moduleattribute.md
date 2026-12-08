@@ -22,7 +22,7 @@ public partial class DotNetSteps
     public string Configuration = "Release";
 
     public Step Compile => _ => _
-        .Executes(() => DotNet.Build().Configuration(Configuration).Run());
+        .Executes(() => DotNet.Build(s => s.Configuration(Configuration)));
 }
 ```
 

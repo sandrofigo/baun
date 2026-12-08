@@ -12,7 +12,7 @@ public class GitLogger : ToolLogger
 
 Writes the output of `git` to the log, and logs git's errors and warnings as [`LogLevel.Error`](../../baun-logging/loglevel/) and [`LogLevel.Warning`](../../baun-logging/loglevel/).
 
-git also writes progress and hints to its standard error, so a line there is only an error when it starts with `fatal:` or `error:`, and only a warning when it starts with `warning:`. Other lines are logged as [`LogLevel.Debug`](../../baun-logging/loglevel/). To change this, override [`GetStandardErrorLevel`](#getstandarderrorlevel) for lines on the standard error, or [`GetLevel`](#getlevel) for any line. Then use your logger with [`Git.Logger`](../../baun-tools-git/git/#logger) or [`ToolCommand.Logger`](../../baun/toolcommand/#logger).
+git also writes progress and hints to its standard error, so a line there is only an error when it starts with `fatal:` or `error:`, and only a warning when it starts with `warning:`. Other lines are logged as [`LogLevel.Debug`](../../baun-logging/loglevel/). To change this, override [`GetStandardErrorLevel`](#getstandarderrorlevel) for lines on the standard error, or [`GetLevel`](#getlevel) for any line. Then use your logger with [`Git.Logger`](../../baun-tools-git/git/#logger) or [`ToolSettings<TSelf>.WithLogger`](../../baun/toolsettings-1/#withlogger).
 
 ## Constructors
 

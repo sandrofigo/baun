@@ -4,16 +4,16 @@ static class DotNetExtensions
     /// Sets the properties that Compile and Pack share, so the packages hold exactly the assemblies that were built and tested:
     /// a deterministic build, with source paths normalized for Source Link on CI, the copyright, and the version of a release.
     /// </summary>
-    /// <param name="command">The command to set the properties on.</param>
+    /// <param name="settings">The settings to set the properties on.</param>
     /// <param name="version">The version of the release, or <see langword="null"/> to keep the version of the projects.</param>
-    public static T WithReleaseProperties<T>(this T command, string? version)
-        where T : DotNetMSBuildCommand<T>
+    public static T ReleaseProperties<T>(this T settings, string? version)
+        where T : DotNetMSBuildSettings<T>
     {
-        command = command
+        settings = settings
             .Deterministic()
             .ContinuousIntegrationBuild(CIProvider.IsRunning)
             .Copyright($"Copyright (c) {DateTime.UtcNow.Year} Sandro Figo");
 
-        return version is null ? command : command.Version(version);
+        return version is null ? settings : settings.Version(version);
     }
 }

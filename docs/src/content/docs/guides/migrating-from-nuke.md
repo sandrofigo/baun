@@ -72,10 +72,10 @@ partial class Build
 | `class Configuration : Enumeration` | `sealed class Configuration(string value) : Enumeration<Configuration, string>(value)`, see [Enumerations](../../guides/enumerations/) |
 | `IsServerBuild` | `IsCIBuild` |
 | `Serilog.Log.Information(...)` | `Log.Information(...)`, with the same message templates |
-| `DotNetBuild(s => s.SetProjectFile(x).SetConfiguration(c).EnableNoRestore())` | `DotNet.Build(x).Configuration(c).NoRestore().Run()`, see [dotnet](../../tools/dotnet/) |
+| `DotNetBuild(s => s.SetProjectFile(x).SetConfiguration(c).EnableNoRestore())` | `DotNet.Build(s => s.Project(x).Configuration(c).NoRestore())`, see [dotnet](../../tools/dotnet/) |
 | `.EnableDeterministic()`, `.SetVersion(v)` | `.Deterministic()`, `.Version(v)` |
-| `DotNetRun(s => s.SetProjectFile(x).SetApplicationArguments(a))` | `DotNet.Run(x).ApplicationArguments(a).Run()` |
-| Other `dotnet` commands | `DotNet.Command("format", "--verify-no-changes").Run()` |
+| `DotNetRun(s => s.SetProjectFile(x).SetApplicationArguments(a))` | `DotNet.Run(s => s.Project(x).ApplicationArguments(a))` |
+| Other `dotnet` commands | `DotNet.Command(s => s.WithArguments("format", "--verify-no-changes"))` |
 | `GitHubActions.Instance.Token` | `GitHubActions.Token` |
 | Octokit releases and asset uploads | `GitHubReleases.CreateOrUpdate(...)`, see [GitHub Releases](../../guides/ci/#github-releases) |
 | Keep a Changelog parsing | `Changelog.Read().GetReleaseNotes(version)`, see [Changelog](../../guides/ci/#changelog) |

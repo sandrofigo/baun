@@ -3,84 +3,88 @@ title: Running Tools
 description: Run command-line tools such as dotnet and git from steps.
 ---
 
-`Tool.Run` runs a command-line tool, such as dotnet or git, writes it and its output to the log, and fails the step if the tool fails:
+`Tool.Run` runs a command-line tool, writes it and its output to the log, and fails the step if the tool fails. A lambda configures its settings:
 
 ```csharp
-Step Test => _ => _
-    .DependsOn(Compile)
+Step Release => _ => _
+    .DependsOn(Pack)
     .Executes(() =>
     {
-        Tool.Run("dotnet", "test", "--no-build", "--configuration", Configuration);
+        Tool.Run("gh", s => s.WithArguments("release", "create", Tag, "--generate-notes"));
     });
 ```
 
-Every `Run` on this page has an async counterpart, such as `Tool.RunAsync`, for async code.
+Every method on this page has an async counterpart, such as `Tool.RunAsync`, for async code.
 
-For [dotnet](../../tools/dotnet/) and [git](../../tools/git/), baun has typed commands with a method for each option.
+For [dotnet](../../tools/dotnet/) and [git](../../tools/git/), baun has typed settings with a method for each option.
+
+## Settings
+
+Methods that start with `With` are baun's. Every other method of typed settings adds an argument of the tool, so their names never clash:
+
+| Method | Purpose |
+| --- | --- |
+| `WithArguments` | Adds arguments, in place |
+| `WithSecret` | Adds an argument that is logged as `***` (see [Secrets](#secrets)) |
+| `WithWorkingDirectory` | The directory to run the tool in |
+| `WithEnvironmentVariable`, `WithSecretEnvironmentVariable` | See [Environment Variables](#environment-variables) |
+| `WithAllowFailure` | See [Exit Codes](#exit-codes) |
+| `WithLogger` | See [Tool Loggers](#tool-loggers) |
+
+The arguments are added in the order of the calls. Settings are immutable: each method returns a copy, so instead of a lambda, you can pass a settings object, and use one as the base of others:
+
+```csharp
+ToolSettings gh = new ToolSettings("gh").WithWorkingDirectory(RootDirectory);
+
+Tool.Run(gh.WithArguments("release", "view", tag));
+Tool.Run(gh.WithArguments("release", "upload", tag, package));
+```
+
+`ToString` returns the command as it's logged.
 
 ## Output
 
 baun writes the command as an Information message, followed by the output of the tool: each line of its standard output as a Debug message, and each line of its standard error as a warning, because many tools write progress there:
 
 ```text
-14:03:52 INF › dotnet test --no-build --configuration Release
+14:03:52 INF › gh release view v1.2.3
 ```
 
 To change the level of the lines, use a [tool logger](#tool-loggers).
 
 ## Arguments and Results
 
-Each argument is passed as it is, so an argument with spaces, such as a path, doesn't need quotes. You can also pass a list of arguments, a working directory and a cancellation token:
-
-```csharp
-Tool.Run("dotnet", arguments, RootDirectory / "src", cancellationToken);
-```
-
-Canceling stops the tool, along with the processes it started.
+Each argument is passed as it is, so an argument with spaces, such as a path, doesn't need quotes. Each method also takes a cancellation token, which stops the tool along with the processes it started.
 
 The result has the exit code and the lines of the standard output and standard error, so you can use what a tool writes:
 
 ```csharp
-ToolResult result = Tool.Run("git", "rev-parse", "HEAD");
+ToolResult result = Git.Command(s => s.WithArguments("rev-parse", "HEAD"));
 string commit = result.StandardOutput[0];
-```
-
-## Building Commands
-
-`Tool.Command` builds a command step by step instead: `Arguments` adds arguments, `WorkingDirectory` sets the directory to run in, and `Run` runs it. Each method returns a new command, so a command can be the base of others:
-
-```csharp
-ToolCommand gh = Tool.Command("gh").WorkingDirectory(RootDirectory);
-
-gh.Arguments("release", "view", tag).Run();
-gh.Arguments("release", "upload", tag, package).Run();
 ```
 
 ## Secrets
 
-`Secret` adds an argument, such as an API key, that is passed to the tool as it is, but written to the log as `***`, both in the command and in the output of the tool:
+`WithSecret` adds an argument, such as an API key, that is passed to the tool as it is, but written to the log as `***`, both in the command and in the output of the tool:
 
 ```csharp
-Tool.Command("dotnet")
-    .Arguments("nuget", "push", package)
-    .Arguments("--api-key").Secret(NuGetApiKey)
-    .Arguments("--source", "https://api.nuget.org/v3/index.json")
-    .Run();
-// 14:03:52 INF › dotnet nuget push App.1.0.0.nupkg --api-key *** --source https://api.nuget.org/v3/index.json
+Tool.Run("dotnet", s => s
+    .WithArguments("nuget", "push", package, "--api-key")
+    .WithSecret(NuGetApiKey));
+// 14:03:52 INF › dotnet nuget push App.1.0.0.nupkg --api-key ***
 ```
 
-The result still has the output as the tool wrote it, including secrets. For a secret in an environment variable, use [`SecretEnvironmentVariable`](#environment-variables).
+The result still has the output as the tool wrote it, including secrets. For a secret in an environment variable, use [`WithSecretEnvironmentVariable`](#environment-variables).
 
 ## Environment Variables
 
-`EnvironmentVariable` sets an environment variable for the tool, on top of the variables it inherits from the build. Setting the same variable again replaces its value, and `null` removes a variable the tool would inherit. `SecretEnvironmentVariable` sets a secret, such as a token, that is written to the log as `***` in the output of the tool:
+`WithEnvironmentVariable` sets an environment variable for the tool, on top of the variables it inherits from the build. Setting the same variable again replaces its value, and `null` removes a variable the tool would inherit. `WithSecretEnvironmentVariable` sets a secret, such as a token, that is written to the log as `***` in the output of the tool:
 
 ```csharp
-Tool.Command("gh")
-    .Arguments("release", "create", tag)
-    .EnvironmentVariable("GH_PROMPT_DISABLED", "1")
-    .SecretEnvironmentVariable("GH_TOKEN", GitHubToken)
-    .Run();
+Tool.Run("gh", s => s
+    .WithArguments("release", "create", tag)
+    .WithEnvironmentVariable("GH_PROMPT_DISABLED", "1")
+    .WithSecretEnvironmentVariable("GH_TOKEN", GitHubToken));
 ```
 
 Environment variables aren't written to the log with the command.
@@ -89,16 +93,16 @@ Environment variables aren't written to the log with the command.
 
 If the tool exits with a code other than 0, it throws a `ToolException`, which fails the step. Its message names the tool and the exit code, such as "dotnet failed with exit code 1.", and its `Result` has what the tool wrote.
 
-Some tools answer with their exit code. For example, `git diff --quiet` exits with 1 when there are unstaged changes. `AllowFailure` returns the result for any exit code instead of throwing:
+Some tools answer with their exit code. For example, `git diff --quiet` exits with 1 when there are unstaged changes. `WithAllowFailure` returns the result for any exit code instead of throwing:
 
 ```csharp
-ToolResult diff = Tool.Command("git").Arguments("diff", "--quiet").AllowFailure().Run();
+ToolResult diff = Git.Command(s => s.WithArguments("diff", "--quiet").WithAllowFailure());
 bool hasUnstagedChanges = diff.ExitCode != 0;
 ```
 
 ## Tools That Can't Start
 
-A tool that can't be started, such as one that isn't in the PATH, throws an `InvalidOperationException` that says why, also with `AllowFailure`.
+A tool that can't be started, such as one that isn't in the PATH, throws an `InvalidOperationException` that says why, also with `WithAllowFailure`.
 
 ## Tool Loggers
 
@@ -114,39 +118,37 @@ class TestLogger : DotNetLogger
 }
 ```
 
-Use it for one command with `Logger`, or for every command a tool creates from then on with the tool's `Logger` property, such as `DotNet.Logger`, `Git.Logger` or `Tool.Logger`:
+Use it for one command with `WithLogger`, or for every command of a tool with its `Logger` property, such as `DotNet.Logger`, `Git.Logger` or `Tool.Logger`:
 
 ```csharp
-DotNet.Test().Solution(Solution).Logger(new TestLogger()).Run();
+DotNet.Test(s => s.Solution(Solution).WithLogger(new TestLogger()));
 
 DotNet.Logger = new TestLogger();
 ```
 
 Each line has the stream it comes from, standard output or standard error, and its text, with secrets as `***`. The two streams are read at the same time, so a logger can be called from two threads at once: keep it without state, or make it thread-safe.
 
-## Typed Commands for Other Tools
+## Typed Settings for Other Tools
 
-To give another tool typed commands like [`DotNet`](../../tools/dotnet/), derive from `ToolCommand<TSelf>`, with your command as the type argument. Implement `With`, which wraps a changed command in a new instance of your type, and add methods that call `Arguments`:
+To give another tool typed settings like [`DotNet`](../../tools/dotnet/), derive from `ToolSettings<TSelf>`, with your settings as the type argument. Pass the tool and its command to the base constructor, add methods that call `WithArguments`, and run the settings with `Tool.Run`:
 
 ```csharp
-class GhReleaseCreateCommand(ToolCommand command) : ToolCommand<GhReleaseCreateCommand>(command)
+class GhReleaseCreateSettings(string tag) : ToolSettings<GhReleaseCreateSettings>("gh", "release", "create", tag)
 {
-    public GhReleaseCreateCommand Title(string title) => Arguments("--title", title);
+    public GhReleaseCreateSettings Title(string title) => WithArguments("--title", title);
 
-    public GhReleaseCreateCommand Draft() => Arguments("--draft");
-
-    protected override GhReleaseCreateCommand With(ToolCommand command) => new(command);
+    public GhReleaseCreateSettings Draft() => WithArguments("--draft");
 }
 
 static class Gh
 {
-    public static GhReleaseCreateCommand ReleaseCreate(string tag) =>
-        new(Tool.Command("gh").Arguments("release", "create", tag));
+    public static ToolResult ReleaseCreate(string tag, Func<GhReleaseCreateSettings, GhReleaseCreateSettings> configure) =>
+        Tool.Run(configure(new GhReleaseCreateSettings(tag)));
 }
 ```
 
 ```csharp
-Gh.ReleaseCreate("v1.2.3").Title("1.2.3").Draft().Run();
+Gh.ReleaseCreate("v1.2.3", s => s.Title("1.2.3").Draft());
 ```
 
-Your command gets the general methods, such as `Arguments`, `Secret`, `Run` and `RunAsync`, from the base class, and its `Command` property returns the plain command it wraps.
+Your settings get the `With` methods from the base class. These are the only names it takes, so your methods can be named after any command or option of the tool, such as `Run` or `Logger`.

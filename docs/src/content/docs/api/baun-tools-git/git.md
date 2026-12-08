@@ -20,21 +20,47 @@ Runs `git` and reads information about the repository, such as [`GetCurrentTagAs
 public static ToolLogger Logger { get; set; }
 ```
 
-Gets or sets the logger that commands created afterwards use. Defaults to a [`GitLogger`](../../baun-tools-git/gitlogger/). Set it to a class derived from [`GitLogger`](../../baun-tools-git/gitlogger/) to change how the output of all `git` commands is logged, or use [`ToolCommand.Logger`](../../baun/toolcommand/#logger) to change it for one command only.
+Gets or sets the logger that writes the output of `git`, unless the settings of a command set one with [`ToolSettings<TSelf>.WithLogger`](../../baun/toolsettings-1/#withlogger). Defaults to a [`GitLogger`](../../baun-tools-git/gitlogger/). Set it to a class derived from [`GitLogger`](../../baun-tools-git/gitlogger/) to change how the output of all `git` commands is logged.
 
 ## Methods
 
 ### Command
 
 ```csharp
-public static ToolCommand Command(params string[] arguments)
+public static ToolResult Command(Func<ToolSettings, ToolSettings> configure, CancellationToken cancellationToken = default)
 ```
 
-Returns a command that runs `git` with `arguments`. Add more arguments with [`ToolCommand.Arguments`](../../baun/toolcommand/#argumentsstring) if needed, then run it with [`ToolCommand.RunAsync`](../../baun/toolcommand/#runasync).
+Runs `git` with the arguments that `configure` adds, such as `s => s.WithArguments("fetch", "--tags")`. Like [`CommandAsync`](#commandasync), but waits for `git` to exit.
 
 Parameters:
 
-- `arguments`: The arguments. An argument with spaces doesn't need quotes.
+- `configure`: Configures the settings.
+- `cancellationToken`: Stops `git` and the processes it started when canceled.
+
+Returns: The exit code and output of `git`. The output isn't masked, so it includes secrets.
+
+Exceptions:
+
+- [`ToolException`](../../baun/toolexception/): `git` exited with a code other than 0, and failure isn't allowed.
+
+### CommandAsync
+
+```csharp
+public static Task<ToolResult> CommandAsync(Func<ToolSettings, ToolSettings> configure, CancellationToken cancellationToken = default)
+```
+
+Runs `git` with the arguments that `configure` adds, such as `s => s.WithArguments("fetch", "--tags")`.
+
+Parameters:
+
+- `configure`: Configures the settings.
+- `cancellationToken`: Stops `git` and the processes it started when canceled.
+
+Returns: The exit code and output of `git`. The output isn't masked, so it includes secrets.
+
+Exceptions:
+
+- [`ToolException`](../../baun/toolexception/): `git` exited with a code other than 0, and failure isn't allowed.
 
 ### GetBranches
 

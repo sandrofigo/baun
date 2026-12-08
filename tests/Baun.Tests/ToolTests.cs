@@ -60,26 +60,26 @@ public class ToolTests
     [Fact]
     public void Writes_the_command_with_quotes_around_arguments_with_spaces_and_secrets_as_asterisks()
     {
-        ToolCommand command = Tool.Command("dotnet")
-            .Arguments("pack", "C:/My Projects/App.slnx", "")
-            .Arguments("--api-key").Secret("key with spaces");
+        ToolSettings settings = new ToolSettings("dotnet")
+            .WithArguments("pack", "C:/My Projects/App.slnx", "")
+            .WithArguments("--api-key").WithSecret("key with spaces");
 
-        Assert.Equal("""dotnet pack "C:/My Projects/App.slnx" "" --api-key ***""", command.ToString());
+        Assert.Equal("""dotnet pack "C:/My Projects/App.slnx" "" --api-key ***""", settings.ToString());
     }
 
     [Fact]
-    public void Leaves_the_command_it_adds_to_unchanged()
+    public void Leaves_the_settings_it_adds_to_unchanged()
     {
-        ToolCommand command = Tool.Command("git").Arguments("status");
+        ToolSettings settings = new ToolSettings("git").WithArguments("status");
 
-        ToolCommand other = command.Arguments("--short").Secret("token");
+        ToolSettings other = settings.WithArguments("--short").WithSecret("token");
 
-        Assert.Equal("git status", command.ToString());
+        Assert.Equal("git status", settings.ToString());
         Assert.Equal("git status --short ***", other.ToString());
     }
 
     [Fact]
-    public async Task Writes_the_output_with_the_logger_of_the_command()
+    public async Task Writes_the_output_with_the_logger_of_the_settings()
     {
         var result = await RunAsync(new ToolBuild(), "CustomLogger");
 
@@ -90,14 +90,14 @@ public class ToolTests
     [Fact]
     public void Rejects_a_null_logger()
     {
-        Assert.Throws<ArgumentNullException>(() => Tool.Command("dotnet").Logger(null!));
+        Assert.Throws<ArgumentNullException>(() => new ToolSettings("dotnet").WithLogger(null!));
         Assert.Throws<ArgumentNullException>(() => Tool.Logger = null!);
     }
 
     [Fact]
     public void Rejects_an_empty_secret()
     {
-        Assert.Throws<ArgumentException>(() => Tool.Command("dotnet").Secret(""));
+        Assert.Throws<ArgumentException>(() => new ToolSettings("dotnet").WithSecret(""));
     }
 
     [Fact]
@@ -139,14 +139,14 @@ public class ToolTests
     }
 
     [Fact]
-    public void Leaves_the_command_it_allows_to_fail_unchanged()
+    public void Leaves_the_settings_it_allows_to_fail_unchanged()
     {
-        ToolCommand command = Tool.Command("git").Arguments("diff", "--quiet");
+        ToolSettings settings = new("dotnet");
 
-        ToolCommand other = command.AllowFailure();
+        ToolSettings other = settings.WithAllowFailure();
 
-        Assert.NotSame(command, other);
-        Assert.Equal(command.ToString(), other.ToString());
+        Assert.False(settings.Invocation.AllowFailure);
+        Assert.True(other.Invocation.AllowFailure);
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public class ToolTests
         AbsolutePath directory = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => Tool.Command("dotnet").Arguments("--version").WorkingDirectory(directory).RunAsync(TestContext.Current.CancellationToken));
+            () => Tool.RunAsync("dotnet", s => s.WithArguments("--version").WithWorkingDirectory(directory), TestContext.Current.CancellationToken));
 
         Assert.Equal($"Couldn't start dotnet, because the working directory {directory} doesn't exist.", exception.Message);
     }
@@ -175,7 +175,7 @@ public class ToolTests
     {
         using var log = new TestLog();
 
-        ToolResult result = Tool.Run("dotnet", ["--version"], cancellationToken: TestContext.Current.CancellationToken);
+        ToolResult result = Tool.Run("dotnet", s => s.WithArguments("--version"), TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result.ExitCode);
         Assert.Matches(@"^\d+\.\d+\.\d+", result.StandardOutput[0]);
@@ -186,7 +186,7 @@ public class ToolTests
     {
         using var log = new TestLog();
 
-        Assert.Throws<ToolException>(() => Tool.Run("dotnet", ["no-such-command-for-baun"], cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ToolException>(() => Tool.Run("dotnet", s => s.WithArguments("no-such-command-for-baun"), TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -194,9 +194,36 @@ public class ToolTests
     {
         using var log = new TestLog();
 
-        ToolResult result = Tool.Command("dotnet").Arguments("no-such-command-for-baun").AllowFailure().Run(TestContext.Current.CancellationToken);
+        ToolResult result = Tool.Run("dotnet", s => s.WithArguments("no-such-command-for-baun").WithAllowFailure(), TestContext.Current.CancellationToken);
 
         Assert.NotEqual(0, result.ExitCode);
+    }
+
+    [Fact]
+    public void Runs_a_tool_with_a_settings_object()
+    {
+        using var log = new TestLog();
+
+        ToolSettings settings = new ToolSettings("dotnet").WithArguments("no-such-command-for-baun").WithAllowFailure();
+
+        ToolResult result = Tool.Run(settings, TestContext.Current.CancellationToken);
+
+        Assert.NotEqual(0, result.ExitCode);
+    }
+
+    [Fact]
+    public void Runs_typed_settings_of_another_tool()
+    {
+        using var log = new TestLog();
+
+        ToolResult result = Tool.Run(new VersionSettings().Version(), TestContext.Current.CancellationToken);
+
+        Assert.Matches(@"^\d+\.\d+\.\d+", result.StandardOutput[0]);
+    }
+
+    private sealed class VersionSettings() : ToolSettings<VersionSettings>("dotnet")
+    {
+        public VersionSettings Version() => WithArguments("--version");
     }
 
     [Fact]
@@ -207,7 +234,7 @@ public class ToolTests
         AbsolutePath directory = (AbsolutePath)Path.GetTempPath() / Path.GetRandomFileName();
 
         Assert.Throws<InvalidOperationException>(
-            () => Tool.Command("dotnet").Arguments("--version").WorkingDirectory(directory).Run(TestContext.Current.CancellationToken));
+            () => Tool.Run("dotnet", s => s.WithArguments("--version").WithWorkingDirectory(directory), TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -250,7 +277,7 @@ public class ToolTests
         using var log = new TestLog();
 
         return await Assert.ThrowsAsync<InvalidOperationException>(
-            () => Tool.Command(fileName).RunAsync(TestContext.Current.CancellationToken));
+            () => Tool.RunAsync(fileName, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -265,8 +292,7 @@ public class ToolTests
         {
             ToolResult result = await Tool.RunAsync(
                 "dotnet",
-                ["new", "globaljson", "--sdk-version", "10.0.100"],
-                directory,
+                s => s.WithArguments("new", "globaljson", "--sdk-version", "10.0.100").WithWorkingDirectory(directory),
                 TestContext.Current.CancellationToken);
 
             Assert.Equal(0, result.ExitCode);
@@ -288,10 +314,9 @@ public class ToolTests
 
         try
         {
-            ToolResult result = await ToolBuild.Echo(project)
-                .EnvironmentVariable(Name, "first")
-                .EnvironmentVariable(Name, "second value")
-                .RunAsync(TestContext.Current.CancellationToken);
+            ToolResult result = await Tool.RunAsync(
+                ToolBuild.Echo(project).WithEnvironmentVariable(Name, "first").WithEnvironmentVariable(Name, "second value"),
+                TestContext.Current.CancellationToken);
 
             Assert.Contains(result.StandardOutput, line => line.Contains("[second value]"));
         }
@@ -313,10 +338,8 @@ public class ToolTests
 
         try
         {
-            ToolResult inherited = await ToolBuild.Echo(project).RunAsync(TestContext.Current.CancellationToken);
-            ToolResult removed = await ToolBuild.Echo(project)
-                .EnvironmentVariable(Name, null)
-                .RunAsync(TestContext.Current.CancellationToken);
+            ToolResult inherited = await Tool.RunAsync(ToolBuild.Echo(project), TestContext.Current.CancellationToken);
+            ToolResult removed = await Tool.RunAsync(ToolBuild.Echo(project).WithEnvironmentVariable(Name, null), TestContext.Current.CancellationToken);
 
             Assert.Contains(inherited.StandardOutput, line => line.Contains("[inherited]"));
             Assert.Contains(removed.StandardOutput, line => line.Contains("[]"));
@@ -342,25 +365,25 @@ public class ToolTests
     }
 
     [Fact]
-    public void Leaves_environment_variables_out_of_the_command_and_the_command_it_adds_to_unchanged()
+    public void Leaves_the_settings_it_adds_environment_variables_to_unchanged()
     {
-        ToolCommand command = Tool.Command("git").Arguments("status");
+        ToolSettings settings = new ToolSettings("git").WithEnvironmentVariable("GIT_PAGER", "cat");
 
-        ToolCommand other = command.EnvironmentVariable("GIT_PAGER", "cat").SecretEnvironmentVariable("GH_TOKEN", "token");
+        ToolSettings other = settings.WithSecretEnvironmentVariable("GH_TOKEN", "token");
 
-        Assert.NotSame(command, other);
-        Assert.Equal("git status", other.ToString());
+        Assert.Single(settings.Invocation.Environment);
+        Assert.Equal(2, other.Invocation.Environment.Count);
     }
 
     [Fact]
     public void Rejects_invalid_environment_variables()
     {
-        ToolCommand command = Tool.Command("dotnet");
+        ToolSettings settings = new("dotnet");
 
-        Assert.Throws<ArgumentException>(() => command.EnvironmentVariable("", "value"));
-        Assert.Throws<ArgumentException>(() => command.EnvironmentVariable("A=B", "value"));
-        Assert.Throws<ArgumentException>(() => command.SecretEnvironmentVariable("NAME", ""));
-        Assert.Throws<ArgumentException>(() => command.SecretEnvironmentVariable("=NAME", "value"));
+        Assert.Throws<ArgumentException>(() => settings.WithEnvironmentVariable("", "value"));
+        Assert.Throws<ArgumentException>(() => settings.WithEnvironmentVariable("A=B", "value"));
+        Assert.Throws<ArgumentException>(() => settings.WithSecretEnvironmentVariable("NAME", ""));
+        Assert.Throws<ArgumentException>(() => settings.WithSecretEnvironmentVariable("=NAME", "value"));
     }
 
     private static async Task<(int ExitCode, string Output)> RunAsync(IBaunBuild build, params string[] arguments)
@@ -379,7 +402,7 @@ internal sealed partial class ToolBuild
     public ToolResult? Result { get; private set; }
 
     public Step Version => _ => _
-        .Executes(async () => Result = await Tool.RunAsync("dotnet", "--version"));
+        .Executes(async () => Result = await Tool.RunAsync("dotnet", s => s.WithArguments("--version")));
 
     public const string SecretValue = "baun-test-secret-4f2a";
 
@@ -389,7 +412,7 @@ internal sealed partial class ToolBuild
         {
             try
             {
-                await Tool.Command("dotnet").Secret(SecretValue).RunAsync();
+                await Tool.RunAsync("dotnet", s => s.WithSecret(SecretValue));
             }
             catch (ToolException exception)
             {
@@ -406,7 +429,7 @@ internal sealed partial class ToolBuild
 
             try
             {
-                Result = await Echo(project).SecretEnvironmentVariable(Name, SecretValue).RunAsync();
+                Result = await Tool.RunAsync(Echo(project).WithSecretEnvironmentVariable(Name, SecretValue));
             }
             finally
             {
@@ -424,14 +447,14 @@ internal sealed partial class ToolBuild
         return project;
     }
 
-    public static ToolCommand Echo(AbsolutePath project) =>
-        Tool.Command("dotnet").Arguments("msbuild", project, "-nologo", "-t:Echo");
+    public static ToolSettings Echo(AbsolutePath project) =>
+        new ToolSettings("dotnet").WithArguments("msbuild", project, "-nologo", "-t:Echo");
 
     public Step Unknown => _ => _
-        .Executes(async () => Result = await Tool.RunAsync("dotnet", "no-such-command-for-baun"));
+        .Executes(async () => Result = await Tool.RunAsync("dotnet", s => s.WithArguments("no-such-command-for-baun")));
 
     public Step AllowedFailure => _ => _
-        .Executes(async () => Result = await Tool.Command("dotnet").Arguments("no-such-command-for-baun").AllowFailure().RunAsync());
+        .Executes(async () => Result = await Tool.RunAsync("dotnet", s => s.WithArguments("no-such-command-for-baun").WithAllowFailure()));
 
     public const string MissingToolName = "baun-no-such-tool-4f2a";
 
@@ -439,7 +462,7 @@ internal sealed partial class ToolBuild
         .Executes(async () => Result = await Tool.RunAsync(MissingToolName));
 
     public Step CustomLogger => _ => _
-        .Executes(async () => Result = await Tool.Command("dotnet").Arguments("--version").Logger(new PrefixLogger()).RunAsync());
+        .Executes(async () => Result = await Tool.RunAsync("dotnet", s => s.WithArguments("--version").WithLogger(new PrefixLogger())));
 
     // Writes each line as an error with a "v" in front, to show that a logger picks the level and can change the line.
     private sealed class PrefixLogger : ToolLogger

@@ -14,7 +14,7 @@ namespace Baun;
 ///     public string Configuration = "Release";
 ///
 ///     public Step Compile => _ => _
-///         .Executes(() => DotNet.Build().Configuration(Configuration).Run());
+///         .Executes(() => DotNet.Build(s => s.Configuration(Configuration)));
 /// }
 /// </code>
 /// Its steps and parameters are named with its prefix, such as <c>baun DotNet.Compile --dotnet.configuration Debug</c>.

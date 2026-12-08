@@ -1,23 +1,33 @@
 ---
-title: "DotNetRunCommand"
-description: "A dotnet run command, created by DotNet.Run."
+title: "DotNetRunSettings"
+description: "The settings of dotnet run, run by DotNet.Run."
 editUrl: false
 ---
 
-Namespace: `Baun.Tools.DotNet` · Inherits from [`DotNetMSBuildCommand<DotNetRunCommand>`](../../baun-tools-dotnet/dotnetmsbuildcommand-1/)
+Namespace: `Baun.Tools.DotNet` · Inherits from [`DotNetMSBuildSettings<DotNetRunSettings>`](../../baun-tools-dotnet/dotnetmsbuildsettings-1/)
 
 ```csharp
-public sealed class DotNetRunCommand : DotNetMSBuildCommand<DotNetRunCommand>
+public sealed class DotNetRunSettings : DotNetMSBuildSettings<DotNetRunSettings>
 ```
 
-A `dotnet run` command, created by [`DotNet.Run`](../../baun-tools-dotnet/dotnet/#run).
+The settings of `dotnet run`, run by [`DotNet.Run`](../../baun-tools-dotnet/dotnet/#rundotnetrunsettings-cancellationtoken).
+
+## Constructors
+
+### DotNetRunSettings()
+
+```csharp
+public DotNetRunSettings()
+```
+
+Creates settings of `dotnet run`.
 
 ## Methods
 
 ### ApplicationArguments
 
 ```csharp
-public DotNetRunCommand ApplicationArguments(params string[] arguments)
+public DotNetRunSettings ApplicationArguments(params string[] arguments)
 ```
 
 Adds `--` and `arguments`, which are passed to the app. Call it last, since every argument after it goes to the app.
@@ -29,7 +39,7 @@ Parameters:
 ### Arch
 
 ```csharp
-public DotNetRunCommand Arch(string architecture)
+public DotNetRunSettings Arch(string architecture)
 ```
 
 Adds `--arch`, the target architecture, such as `x64`.
@@ -41,7 +51,7 @@ Parameters:
 ### ArtifactsPath
 
 ```csharp
-public DotNetRunCommand ArtifactsPath(string directory)
+public DotNetRunSettings ArtifactsPath(string directory)
 ```
 
 Adds `--artifacts-path`, the directory to put all output of the project in.
@@ -53,7 +63,7 @@ Parameters:
 ### Configuration
 
 ```csharp
-public DotNetRunCommand Configuration(string configuration)
+public DotNetRunSettings Configuration(string configuration)
 ```
 
 Adds `--configuration`, such as `Release`.
@@ -65,7 +75,7 @@ Parameters:
 ### Device
 
 ```csharp
-public DotNetRunCommand Device(string device)
+public DotNetRunSettings Device(string device)
 ```
 
 Adds `--device`, the device to run the app on.
@@ -77,7 +87,7 @@ Parameters:
 ### DisableBuildServers
 
 ```csharp
-public DotNetRunCommand DisableBuildServers()
+public DotNetRunSettings DisableBuildServers()
 ```
 
 Adds `--disable-build-servers`, so the build doesn't use persistent build servers.
@@ -85,7 +95,7 @@ Adds `--disable-build-servers`, so the build doesn't use persistent build server
 ### Environment
 
 ```csharp
-public DotNetRunCommand Environment(string name, string value)
+public DotNetRunSettings Environment(string name, string value)
 ```
 
 Adds `--environment name=value`, which sets an environment variable of the app.
@@ -98,7 +108,7 @@ Parameters:
 ### File
 
 ```csharp
-public DotNetRunCommand File(string file)
+public DotNetRunSettings File(string file)
 ```
 
 Adds `--file`, the file-based app to run, such as `app.cs`.
@@ -110,7 +120,7 @@ Parameters:
 ### Framework
 
 ```csharp
-public DotNetRunCommand Framework(string framework)
+public DotNetRunSettings Framework(string framework)
 ```
 
 Adds `--framework`, such as `net10.0`.
@@ -122,7 +132,7 @@ Parameters:
 ### Interactive
 
 ```csharp
-public DotNetRunCommand Interactive()
+public DotNetRunSettings Interactive()
 ```
 
 Adds `--interactive`, so the command can wait for user input, such as to authenticate.
@@ -130,7 +140,7 @@ Adds `--interactive`, so the command can wait for user input, such as to authent
 ### LaunchProfile
 
 ```csharp
-public DotNetRunCommand LaunchProfile(string launchProfile)
+public DotNetRunSettings LaunchProfile(string launchProfile)
 ```
 
 Adds `--launch-profile`, the launch profile to run with.
@@ -142,7 +152,7 @@ Parameters:
 ### ListDevices
 
 ```csharp
-public DotNetRunCommand ListDevices()
+public DotNetRunSettings ListDevices()
 ```
 
 Adds `--list-devices`, so the command lists the devices the app can run on instead of running it.
@@ -150,7 +160,7 @@ Adds `--list-devices`, so the command lists the devices the app can run on inste
 ### NoBuild
 
 ```csharp
-public DotNetRunCommand NoBuild()
+public DotNetRunSettings NoBuild()
 ```
 
 Adds `--no-build`, so the app runs without building first.
@@ -158,7 +168,7 @@ Adds `--no-build`, so the app runs without building first.
 ### NoCache
 
 ```csharp
-public DotNetRunCommand NoCache()
+public DotNetRunSettings NoCache()
 ```
 
 Adds `--no-cache`, so the app is always built before it runs, even when it's up to date.
@@ -166,7 +176,7 @@ Adds `--no-cache`, so the app is always built before it runs, even when it's up 
 ### NoLaunchProfile
 
 ```csharp
-public DotNetRunCommand NoLaunchProfile()
+public DotNetRunSettings NoLaunchProfile()
 ```
 
 Adds `--no-launch-profile`, so the app runs without a launch profile.
@@ -174,7 +184,7 @@ Adds `--no-launch-profile`, so the app runs without a launch profile.
 ### NoRestore
 
 ```csharp
-public DotNetRunCommand NoRestore()
+public DotNetRunSettings NoRestore()
 ```
 
 Adds `--no-restore`, so the command doesn't restore packages first.
@@ -182,7 +192,7 @@ Adds `--no-restore`, so the command doesn't restore packages first.
 ### Os
 
 ```csharp
-public DotNetRunCommand Os(string os)
+public DotNetRunSettings Os(string os)
 ```
 
 Adds `--os`, the target operating system, such as `linux`.
@@ -194,7 +204,7 @@ Parameters:
 ### Project
 
 ```csharp
-public DotNetRunCommand Project(string project)
+public DotNetRunSettings Project(string project)
 ```
 
 Adds `--project`, the project to run, or the directory that contains it.
@@ -206,7 +216,7 @@ Parameters:
 ### SelfContained
 
 ```csharp
-public DotNetRunCommand SelfContained(bool selfContained = true)
+public DotNetRunSettings SelfContained(bool selfContained = true)
 ```
 
 Adds `--self-contained` or `--no-self-contained`: whether to include the .NET runtime with the app.

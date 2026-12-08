@@ -1,6 +1,6 @@
 ---
 title: "Tool"
-description: "Runs command-line tools, such as dotnet or git, and writes their output to the log."
+description: "Runs command-line tools, such as gh, and writes their output to the log."
 editUrl: false
 ---
 
@@ -10,9 +10,9 @@ Namespace: `Baun`
 public static class Tool
 ```
 
-Runs command-line tools, such as `dotnet` or `git`, and writes their output to the log.
+Runs command-line tools, such as `gh`, and writes their output to the log. Tools with typed settings, such as `DotNet` and `Git`, have their own class.
 
-Each run first logs the command as [`LogLevel.Information`](../../baun-logging/loglevel/), such as `› dotnet test`. Arguments added with [`ToolCommand.Secret`](../../baun/toolcommand/#secret) are logged as `***`, including in the tool's output.
+Each run first logs the command as [`LogLevel.Information`](../../baun-logging/loglevel/), such as `› gh release view`. Arguments added with [`ToolSettings<TSelf>.WithSecret`](../../baun/toolsettings-1/#withsecret) are logged as `***`, including in the tool's output.
 
 Each line the tool writes goes to a [`ToolLogger`](../../baun/toollogger/), which picks its level. The default one, [`Logger`](#logger), logs each line of the standard output as [`LogLevel.Debug`](../../baun-logging/loglevel/), and each line of the standard error as [`LogLevel.Warning`](../../baun-logging/loglevel/), since many tools write progress there. The lines are logged as they are, so braces in them don't count as message template properties.
 
@@ -24,98 +24,96 @@ Each line the tool writes goes to a [`ToolLogger`](../../baun/toollogger/), whic
 public static ToolLogger Logger { get; set; }
 ```
 
-Gets or sets the logger that commands created afterwards with [`Command`](#command) use. Defaults to [`ToolLogger.Default`](../../baun/toollogger/#default).
+Gets or sets the logger that writes the output of the tools that [`Run`](#runstring-functoolsettings-toolsettings-cancellationtoken) runs, unless their settings set one with [`ToolSettings<TSelf>.WithLogger`](../../baun/toolsettings-1/#withlogger). Defaults to [`ToolLogger.Default`](../../baun/toollogger/#default).
 
 ## Methods
 
-### Command
+### Run(string, Func\<ToolSettings, ToolSettings>?, CancellationToken)
 
 ```csharp
-public static ToolCommand Command(string fileName)
+public static ToolResult Run(string fileName, Func<ToolSettings, ToolSettings>? configure = null, CancellationToken cancellationToken = default)
 ```
 
-Returns a command that runs `fileName`. Add arguments with [`ToolCommand.Arguments`](../../baun/toolcommand/#argumentsstring), then run it with [`ToolCommand.RunAsync`](../../baun/toolcommand/#runasync).
+Runs `fileName` with the settings that `configure` returns, and throws if it fails. Like [`RunAsync`](#runasyncstring-functoolsettings-toolsettings-cancellationtoken), but waits for the tool to exit.
 
 Parameters:
 
-- `fileName`: The tool to run, such as `dotnet`. It's searched in the `PATH`.
-
-### Run(string, IEnumerable\<string>, AbsolutePath?, CancellationToken)
-
-```csharp
-public static ToolResult Run(string fileName, IEnumerable<string> arguments, AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
-```
-
-Runs `fileName` with `arguments`, and throws if it fails. Like [`RunAsync`](#runasyncstring-ienumerablestring-absolutepath-cancellationtoken), but waits for the tool to exit.
-
-Parameters:
-
-- `fileName`: The tool to run, such as `dotnet`. It's searched in the `PATH`.
-- `arguments`: The arguments. An argument with spaces doesn't need quotes.
-- `workingDirectory`: The directory to run the tool in, or `null` for the current one.
+- `fileName`: The tool to run, such as `gh`. It's searched in the `PATH`.
+- `configure`: Configures the settings, such as `s => s.WithArguments("release", "view")`, or `null` to run the tool without arguments.
 - `cancellationToken`: Stops the tool and the processes it started when canceled.
 
-Returns: What the tool wrote.
+Returns: The exit code and output of the tool. The output isn't masked, so it includes secrets.
 
 Exceptions:
 
-- [`ToolException`](../../baun/toolexception/): The tool exited with a code other than 0.
+- [`ToolException`](../../baun/toolexception/): The tool exited with a code other than 0, and failure isn't allowed.
 
-### Run(string, string\[\])
+### Run\<TSettings>(TSettings, CancellationToken)
 
 ```csharp
-public static ToolResult Run(string fileName, params string[] arguments)
+public static ToolResult Run<TSettings>(TSettings settings, CancellationToken cancellationToken = default)
+    where TSettings : ToolSettings<TSettings>
 ```
 
-Runs `fileName` with `arguments` in the current directory, and throws if it fails. Like [`RunAsync`](#runasyncstring-string), but waits for the tool to exit.
+Runs the tool of `settings`, and throws if it fails. Like [`RunAsync`](#runasynctsettingstsettings-cancellationtoken), but waits for the tool to exit.
+
+Type parameters:
+
+- `TSettings`: The type of the settings, such as [`ToolSettings`](../../baun/toolsettings/).
 
 Parameters:
 
-- `fileName`: The tool to run, such as `dotnet`. It's searched in the `PATH`.
-- `arguments`: The arguments. An argument with spaces doesn't need quotes.
-
-Returns: What the tool wrote.
-
-Exceptions:
-
-- [`ToolException`](../../baun/toolexception/): The tool exited with a code other than 0.
-
-### RunAsync(string, IEnumerable\<string>, AbsolutePath?, CancellationToken)
-
-```csharp
-public static Task<ToolResult> RunAsync(string fileName, IEnumerable<string> arguments, AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
-```
-
-Runs `fileName` with `arguments`, and throws if it fails.
-
-Parameters:
-
-- `fileName`: The tool to run, such as `dotnet`. It's searched in the `PATH`.
-- `arguments`: The arguments. An argument with spaces doesn't need quotes.
-- `workingDirectory`: The directory to run the tool in, or `null` for the current one.
+- `settings`: The tool, its arguments and how to run it.
 - `cancellationToken`: Stops the tool and the processes it started when canceled.
 
-Returns: What the tool wrote.
+Returns: The exit code and output of the tool. The output isn't masked, so it includes secrets.
 
 Exceptions:
 
-- [`ToolException`](../../baun/toolexception/): The tool exited with a code other than 0.
+- [`ToolException`](../../baun/toolexception/): The tool exited with a code other than 0, and failure isn't allowed.
 
-### RunAsync(string, string\[\])
+### RunAsync(string, Func\<ToolSettings, ToolSettings>?, CancellationToken)
 
 ```csharp
-public static Task<ToolResult> RunAsync(string fileName, params string[] arguments)
+public static Task<ToolResult> RunAsync(string fileName, Func<ToolSettings, ToolSettings>? configure = null, CancellationToken cancellationToken = default)
 ```
 
-Runs `fileName` with `arguments` in the current directory, and throws if it fails.
+Runs `fileName` with the settings that `configure` returns, and throws if it fails, unless they allow it with [`ToolSettings<TSelf>.WithAllowFailure`](../../baun/toolsettings-1/#withallowfailure).
 
 Parameters:
 
-- `fileName`: The tool to run, such as `dotnet`. It's searched in the `PATH`.
-- `arguments`: The arguments. An argument with spaces doesn't need quotes.
+- `fileName`: The tool to run, such as `gh`. It's searched in the `PATH`.
+- `configure`: Configures the settings, such as `s => s.WithArguments("release", "view")`, or `null` to run the tool without arguments.
+- `cancellationToken`: Stops the tool and the processes it started when canceled.
 
-Returns: What the tool wrote.
+Returns: The exit code and output of the tool. The output isn't masked, so it includes secrets.
 
 Exceptions:
 
-- [`ToolException`](../../baun/toolexception/): The tool exited with a code other than 0.
+- [`ToolException`](../../baun/toolexception/): The tool exited with a code other than 0, and failure isn't allowed.
+- `InvalidOperationException`: The tool couldn't be started, for example because it isn't installed or the working directory doesn't exist.
+
+### RunAsync\<TSettings>(TSettings, CancellationToken)
+
+```csharp
+public static Task<ToolResult> RunAsync<TSettings>(TSettings settings, CancellationToken cancellationToken = default)
+    where TSettings : ToolSettings<TSettings>
+```
+
+Runs the tool of `settings`, and throws if it fails, unless they allow it with [`ToolSettings<TSelf>.WithAllowFailure`](../../baun/toolsettings-1/#withallowfailure). It also runs the typed settings of other tools, which derive from [`ToolSettings<TSelf>`](../../baun/toolsettings-1/).
+
+Type parameters:
+
+- `TSettings`: The type of the settings, such as [`ToolSettings`](../../baun/toolsettings/).
+
+Parameters:
+
+- `settings`: The tool, its arguments and how to run it.
+- `cancellationToken`: Stops the tool and the processes it started when canceled.
+
+Returns: The exit code and output of the tool. The output isn't masked, so it includes secrets.
+
+Exceptions:
+
+- [`ToolException`](../../baun/toolexception/): The tool exited with a code other than 0, and failure isn't allowed.
+- `InvalidOperationException`: The tool couldn't be started, for example because it isn't installed or the working directory doesn't exist.

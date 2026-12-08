@@ -147,7 +147,7 @@ public sealed class GitTests : IDisposable
     {
         await InitAsync();
 
-        ToolResult result = Git.Command("branch", "--show-current").WorkingDirectory(repository).Run(TestContext.Current.CancellationToken);
+        ToolResult result = Git.Command(s => s.WithArguments("branch", "--show-current").WithWorkingDirectory(repository), TestContext.Current.CancellationToken);
 
         Assert.Equal(["release"], result.StandardOutput);
     }
@@ -156,7 +156,7 @@ public sealed class GitTests : IDisposable
     public void Throws_outside_a_repository_synchronously()
     {
         Assert.Throws<ToolException>(() => Git.GetCurrentTag(repository, TestContext.Current.CancellationToken));
-        Assert.Throws<ToolException>(() => Git.Command("status").WorkingDirectory(repository).Run(TestContext.Current.CancellationToken));
+        Assert.Throws<ToolException>(() => Git.Command(s => s.WithArguments("status").WithWorkingDirectory(repository), TestContext.Current.CancellationToken));
     }
 
     [Theory]
@@ -183,8 +183,8 @@ public sealed class GitTests : IDisposable
         GitAsync("-c", "user.name=baun", "-c", "user.email=baun@example.com", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--message", "Commit");
 
     private Task GitAsync(params string[] arguments) =>
-        Git.Command(arguments).WorkingDirectory(repository).RunAsync(TestContext.Current.CancellationToken);
+        Git.CommandAsync(s => s.WithArguments(arguments).WithWorkingDirectory(repository), TestContext.Current.CancellationToken);
 
     private Task CloneGitAsync(params string[] arguments) =>
-        Git.Command(arguments).WorkingDirectory(clone).RunAsync(TestContext.Current.CancellationToken);
+        Git.CommandAsync(s => s.WithArguments(arguments).WithWorkingDirectory(clone), TestContext.Current.CancellationToken);
 }

@@ -128,5 +128,5 @@ public sealed class GitRepositoryTests : IDisposable
     }
 
     private Task GitAsync(params string[] arguments) =>
-        Git.Command(arguments).WorkingDirectory(repository).RunAsync(TestContext.Current.CancellationToken);
+        Git.CommandAsync(s => s.WithArguments(arguments).WithWorkingDirectory(repository), TestContext.Current.CancellationToken);
 }

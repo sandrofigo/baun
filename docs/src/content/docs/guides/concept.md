@@ -19,14 +19,14 @@ partial class Build
         .DependsOn(Clean)
         .Executes(() =>
         {
-            DotNet.Build().Run();
+            DotNet.Build();
         });
 
     Step Test => _ => _
         .DependsOn(Compile)
         .Executes(() =>
         {
-            DotNet.Test().Run();
+            DotNet.Test();
         });
 }
 ```
@@ -94,7 +94,7 @@ Step Pack => _ => _
     .DependsOn(SetVersion)
     .Executes(() =>
     {
-        DotNet.Pack().Version(Version).Run();
+        DotNet.Pack(s => s.Version(Version));
     });
 ```
 

@@ -23,9 +23,9 @@ public static class Git
     private static ToolLogger logger = new GitLogger();
 
     /// <summary>
-    /// Gets or sets the logger that commands created afterwards use. Defaults to a <see cref="GitLogger"/>. Set it to a
-    /// class derived from <see cref="GitLogger"/> to change how the output of all <c>git</c> commands is logged, or use
-    /// <see cref="ToolCommand.Logger"/> to change it for one command only.
+    /// Gets or sets the logger that writes the output of <c>git</c>, unless the settings of a command set one with
+    /// <see cref="ToolSettings{TSelf}.WithLogger"/>. Defaults to a <see cref="GitLogger"/>. Set it to a class derived from
+    /// <see cref="GitLogger"/> to change how the output of all <c>git</c> commands is logged.
     /// </summary>
     public static ToolLogger Logger
     {
@@ -34,12 +34,23 @@ public static class Git
     }
 
     /// <summary>
-    /// Returns a command that runs <c>git</c> with <paramref name="arguments"/>. Add more arguments with
-    /// <see cref="ToolCommand.Arguments(string[])"/> if needed, then run it with <see cref="ToolCommand.RunAsync"/>.
+    /// Runs <c>git</c> with the arguments that <paramref name="configure"/> adds, such as
+    /// <c>s => s.WithArguments("fetch", "--tags")</c>. Like <see cref="CommandAsync"/>, but waits for <c>git</c> to exit.
     /// </summary>
-    /// <param name="arguments">The arguments. An argument with spaces doesn't need quotes.</param>
-    public static ToolCommand Command(params string[] arguments) =>
-        Tool.Command(FileName).Logger(Logger).Arguments(arguments);
+    /// <inheritdoc cref="CommandAsync"/>
+    public static ToolResult Command(Func<ToolSettings, ToolSettings> configure, CancellationToken cancellationToken = default) =>
+        Configure(configure).Invocation.Run(Logger, cancellationToken);
+
+    /// <summary>
+    /// Runs <c>git</c> with the arguments that <paramref name="configure"/> adds, such as
+    /// <c>s => s.WithArguments("fetch", "--tags")</c>.
+    /// </summary>
+    /// <param name="configure">Configures the settings.</param>
+    /// <param name="cancellationToken">Stops <c>git</c> and the processes it started when canceled.</param>
+    /// <returns>The exit code and output of <c>git</c>. The output isn't masked, so it includes secrets.</returns>
+    /// <exception cref="ToolException"><c>git</c> exited with a code other than 0, and failure isn't allowed.</exception>
+    public static Task<ToolResult> CommandAsync(Func<ToolSettings, ToolSettings> configure, CancellationToken cancellationToken = default) =>
+        Configure(configure).Invocation.RunAsync(Logger, cancellationToken);
 
     /// <summary>
     /// Returns the tag of the commit that is checked out, such as <c>v1.2.3</c>, or <see langword="null"/> if it has no
@@ -60,7 +71,7 @@ public static class Git
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<IReadOnlyList<string>> GetCurrentTagsAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
-        ToolResult result = await Command("tag", "--points-at", "HEAD", "--sort=-version:refname").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
+        ToolResult result = await RunAsync(workingDirectory, cancellationToken, "tag", "--points-at", "HEAD", "--sort=-version:refname").ConfigureAwait(false);
 
         return [.. Lines(result)];
     }
@@ -74,7 +85,7 @@ public static class Git
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<string?> GetCurrentBranchAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
-        ToolResult result = await Command("branch", "--show-current").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
+        ToolResult result = await RunAsync(workingDirectory, cancellationToken, "branch", "--show-current").ConfigureAwait(false);
 
         return FirstLine(result);
     }
@@ -88,7 +99,7 @@ public static class Git
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<IReadOnlyList<string>> GetBranchesAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
-        ToolResult result = await Command("for-each-ref", "--format=%(refname:short)", "refs/heads").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
+        ToolResult result = await RunAsync(workingDirectory, cancellationToken, "for-each-ref", "--format=%(refname:short)", "refs/heads").ConfigureAwait(false);
 
         return [.. Lines(result)];
     }
@@ -110,7 +121,7 @@ public static class Git
         string prefix = $"refs/remotes/{remote}/";
 
         // The full ref name, since the short name of refs/remotes/origin/HEAD is just "origin" in newer versions of git.
-        ToolResult result = await Command("for-each-ref", "--format=%(refname)", prefix).WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
+        ToolResult result = await RunAsync(workingDirectory, cancellationToken, "for-each-ref", "--format=%(refname)", prefix).ConfigureAwait(false);
 
         return [.. Lines(result)
             .Where(reference => reference.StartsWith(prefix, StringComparison.Ordinal))
@@ -135,10 +146,8 @@ public static class Git
         ArgumentException.ThrowIfNullOrWhiteSpace(remote);
 
         // --quiet makes git exit with 1 and write nothing when the ref is missing, instead of an error.
-        ToolResult local = await Command("symbolic-ref", "--quiet", "--short", $"refs/remotes/{remote}/HEAD")
-            .WorkingDirectory(workingDirectory)
-            .AllowFailure()
-            .RunAsync(cancellationToken)
+        ToolResult local = await Configure(s => s.WithArguments("symbolic-ref", "--quiet", "--short", $"refs/remotes/{remote}/HEAD").WithWorkingDirectory(workingDirectory).WithAllowFailure())
+            .Invocation.RunAsync(Logger, cancellationToken)
             .ConfigureAwait(false);
 
         if (local.ExitCode == 0 && FirstLine(local) is { } reference)
@@ -153,14 +162,14 @@ public static class Git
             throw new ToolException(FileName, local);
         }
 
-        ToolResult remotes = await Command("remote").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
+        ToolResult remotes = await RunAsync(workingDirectory, cancellationToken, "remote").ConfigureAwait(false);
 
         if (!Lines(remotes).Contains(remote, StringComparer.Ordinal))
         {
             return null;
         }
 
-        ToolResult symbolicRefs = await Command("ls-remote", "--symref", remote, "HEAD").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
+        ToolResult symbolicRefs = await RunAsync(workingDirectory, cancellationToken, "ls-remote", "--symref", remote, "HEAD").ConfigureAwait(false);
 
         foreach (string line in Lines(symbolicRefs))
         {
@@ -237,6 +246,16 @@ public static class Git
     public static string? GetDefaultBranch(
         AbsolutePath? workingDirectory = null, string remote = DefaultRemote, CancellationToken cancellationToken = default) =>
         GetDefaultBranchAsync(workingDirectory, remote, cancellationToken).GetAwaiter().GetResult();
+
+    private static ToolSettings Configure(Func<ToolSettings, ToolSettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        return Tool.Configure(new ToolSettings(FileName), configure);
+    }
+
+    private static Task<ToolResult> RunAsync(AbsolutePath? workingDirectory, CancellationToken cancellationToken, params string[] arguments) =>
+        Configure(s => s.WithArguments(arguments).WithWorkingDirectory(workingDirectory)).Invocation.RunAsync(Logger, cancellationToken);
 
     private static string? FirstLine(ToolResult result) => Lines(result).FirstOrDefault();
 

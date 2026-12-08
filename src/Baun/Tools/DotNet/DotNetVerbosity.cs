@@ -30,3 +30,16 @@ public enum DotNetVerbosity
     /// </summary>
     Diagnostic,
 }
+
+internal static class DotNetVerbosityExtensions
+{
+    public static string ToArgument(this DotNetVerbosity verbosity) => verbosity switch
+    {
+        DotNetVerbosity.Quiet => "quiet",
+        DotNetVerbosity.Minimal => "minimal",
+        DotNetVerbosity.Normal => "normal",
+        DotNetVerbosity.Detailed => "detailed",
+        DotNetVerbosity.Diagnostic => "diagnostic",
+        _ => throw new ArgumentOutOfRangeException(nameof(verbosity), verbosity, null),
+    };
+}

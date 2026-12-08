@@ -13,7 +13,7 @@ namespace Baun.Tools.DotNet;
 /// <c>error:</c>, <c>warning:</c> or <c>warn :</c>, as NuGet writes them. Other lines are logged the same way as
 /// <see cref="ToolLogger.Default"/> logs them. To change this, override <see cref="GetDiagnosticLevel"/> to detect
 /// other diagnostics, or <see cref="GetLevel"/> to pick the level of any line. Then use your logger with
-/// <see cref="DotNet.Logger"/> or <see cref="ToolCommand.Logger"/>.
+/// <see cref="DotNet.Logger"/> or <see cref="ToolSettings{TSelf}.WithLogger"/>.
 /// </remarks>
 public partial class DotNetLogger : ToolLogger
 {
