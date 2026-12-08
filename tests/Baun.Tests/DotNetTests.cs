@@ -47,6 +47,42 @@ public class DotNetTests
             "dotnet clean --configuration Release --framework net10.0 --output out --runtime linux-x64",
             DotNet.Clean().Configuration("Release").Framework("net10.0").Output("out").Runtime("linux-x64").ToString());
         Assert.Equal("dotnet restore --runtime linux-x64 --verbosity quiet", DotNet.Restore().Runtime("linux-x64").Verbosity(DotNetVerbosity.Quiet).ToString());
+
+        Assert.Equal("dotnet run", DotNet.Run().ToString());
+        Assert.Equal("dotnet run --configuration Release --project App.csproj", DotNet.Run().Configuration("Release").Project("App.csproj").ToString());
+        Assert.Equal(
+            "dotnet run --project App.csproj --configuration Release --framework net10.0 --no-build --environment \"GREETING=Hello World\" -- --name Baun",
+            DotNet.Run("App.csproj")
+                .Configuration("Release")
+                .Framework("net10.0")
+                .NoBuild()
+                .Environment("GREETING", "Hello World")
+                .ApplicationArguments("--name", "Baun")
+                .ToString());
+        Assert.Equal(
+            "dotnet run --file app.cs --launch-profile Dev --no-launch-profile --device emulator --list-devices --interactive --no-restore --no-cache",
+            DotNet.Run()
+                .File("app.cs")
+                .LaunchProfile("Dev")
+                .NoLaunchProfile()
+                .Device("emulator")
+                .ListDevices()
+                .Interactive()
+                .NoRestore()
+                .NoCache()
+                .ToString());
+        Assert.Equal(
+            "dotnet run --no-self-contained --arch x64 --os linux --runtime linux-x64 --disable-build-servers --artifacts-path artifacts --verbosity minimal -p:Version=1.2.3",
+            DotNet.Run()
+                .SelfContained(false)
+                .Arch("x64")
+                .Os("linux")
+                .Runtime("linux-x64")
+                .DisableBuildServers()
+                .ArtifactsPath("artifacts")
+                .Verbosity(DotNetVerbosity.Minimal)
+                .Version("1.2.3")
+                .ToString());
     }
 
     [Fact]
@@ -136,7 +172,7 @@ public class DotNetTests
     {
         using var log = new TestLog();
 
-        ToolResult result = DotNet.Run(["--version"], cancellationToken: TestContext.Current.CancellationToken);
+        ToolResult result = DotNet.Command("--version").Run(TestContext.Current.CancellationToken);
 
         Assert.Matches(@"^\d+\.\d+\.\d+", result.StandardOutput[0]);
     }

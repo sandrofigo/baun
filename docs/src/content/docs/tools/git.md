@@ -3,10 +3,10 @@ title: git
 description: Run git from steps and read information about the repository, such as its tags and branches.
 ---
 
-`Git` runs git, with `Git.Command` and `Git.Run` like their counterparts on `Tool` (see [Running Tools](../../guides/tools/)):
+`Git` runs git, with `Git.Command` like `Tool.Command` (see [Running Tools](../../guides/tools/)):
 
 ```csharp
-Git.Run("fetch", "--tags");
+Git.Command("fetch", "--tags").Run();
 ```
 
 ## Repository Information
@@ -19,7 +19,7 @@ Git.Run("fetch", "--tags");
 - `Git.GetBranches()` returns the local branches, sorted by name, or an empty list before the first commit.
 - `Git.GetRemoteBranches()` returns the branches of the remote origin, or of `remote`, without its name, from the remote-tracking branches.
 
-They take an optional directory in the repository and a cancellation token, and throw a `ToolException` outside a repository. Each, like `Git.Run`, has an async counterpart, such as `Git.GetCurrentTagAsync()`, for async code. Since they run git, use them in a step rather than as a parameter's initial value. For example, to release the tag of the current commit unless `--tag` is passed:
+They take an optional directory in the repository and a cancellation token, and throw a `ToolException` outside a repository. Each has an async counterpart, such as `Git.GetCurrentTagAsync()`, for async code. Since they run git, use them in a step rather than as a parameter's initial value. For example, to release the tag of the current commit unless `--tag` is passed:
 
 ```csharp
 [Parameter("Tag to release. Defaults to the tag of the current commit")]

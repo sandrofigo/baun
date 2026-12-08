@@ -96,6 +96,7 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 - [`DotNetPackCommand`](baun-tools-dotnet/dotnetpackcommand/): A dotnet pack command, which DotNet.Pack creates.
 - [`DotNetPublishCommand`](baun-tools-dotnet/dotnetpublishcommand/): A dotnet publish command, which DotNet.Publish creates.
 - [`DotNetRestoreCommand`](baun-tools-dotnet/dotnetrestorecommand/): A dotnet restore command, which DotNet.Restore creates.
+- [`DotNetRunCommand`](baun-tools-dotnet/dotnetruncommand/): A dotnet run command, which DotNet.Run creates.
 - [`DotNetTestCommand`](baun-tools-dotnet/dotnettestcommand/): A dotnet test command, which DotNet.Test creates.
 - [`DotNetVerbosity`](baun-tools-dotnet/dotnetverbosity/): The verbosity of MSBuild, which --verbosity of commands such as dotnet build sets.
 - [`Project`](baun-tools-dotnet/project/): A .NET project file, such as src/App/App.csproj.

@@ -88,7 +88,7 @@ With `ProceedAfterFailure`, the build goes on when the step fails. Steps that de
 ```csharp
 Step Lint => _ => _
     .ProceedAfterFailure()
-    .Executes(() => DotNet.Run("format", "--verify-no-changes"));
+    .Executes(() => DotNet.Command("format", "--verify-no-changes").Run());
 ```
 
 <ProceedAfterFailure class="flow-diagram" />

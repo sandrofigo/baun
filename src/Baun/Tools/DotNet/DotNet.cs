@@ -11,7 +11,7 @@ namespace Baun.Tools.DotNet;
 /// <code>
 /// await DotNet.Pack(Solution).Configuration("Release").Output(ArtifactsDirectory).Version("1.2.3").RunAsync();
 /// </code>
-/// For other commands, use <see cref="Command"/>, <see cref="RunAsync(string[])"/> or <see cref="Run(string[])"/>.
+/// For other commands, use <see cref="Command"/>.
 /// </remarks>
 public static class DotNet
 {
@@ -40,52 +40,6 @@ public static class DotNet
     /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
     public static ToolCommand Command(params string[] arguments) =>
         Tool.Command(FileName).Logger(Logger).Arguments(arguments);
-
-    /// <summary>
-    /// Runs <c>dotnet</c> with <paramref name="arguments"/> in the current directory, and throws if it fails.
-    /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
-    /// <returns>What <c>dotnet</c> wrote.</returns>
-    /// <exception cref="ToolException"><c>dotnet</c> exited with a code other than 0.</exception>
-    public static Task<ToolResult> RunAsync(params string[] arguments) => Command(arguments).RunAsync();
-
-    /// <summary>
-    /// Runs <c>dotnet</c> with <paramref name="arguments"/>, and throws if it fails.
-    /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
-    /// <param name="workingDirectory">The directory to run in, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops <c>dotnet</c>, with the processes it started, when it's canceled.</param>
-    /// <returns>What <c>dotnet</c> wrote.</returns>
-    /// <exception cref="ToolException"><c>dotnet</c> exited with a code other than 0.</exception>
-    public static Task<ToolResult> RunAsync(
-        IEnumerable<string> arguments,
-        AbsolutePath? workingDirectory = null,
-        CancellationToken cancellationToken = default) =>
-        Command().Arguments(arguments).WorkingDirectory(workingDirectory).RunAsync(cancellationToken);
-
-    /// <summary>
-    /// Runs <c>dotnet</c> with <paramref name="arguments"/> in the current directory, and throws if it fails. Like
-    /// <see cref="RunAsync(string[])"/>, but waits for <c>dotnet</c> to exit.
-    /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
-    /// <returns>What <c>dotnet</c> wrote.</returns>
-    /// <exception cref="ToolException"><c>dotnet</c> exited with a code other than 0.</exception>
-    public static ToolResult Run(params string[] arguments) => Command(arguments).Run();
-
-    /// <summary>
-    /// Runs <c>dotnet</c> with <paramref name="arguments"/>, and throws if it fails. Like
-    /// <see cref="RunAsync(IEnumerable{string}, AbsolutePath?, CancellationToken)"/>, but waits for <c>dotnet</c> to exit.
-    /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
-    /// <param name="workingDirectory">The directory to run in, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops <c>dotnet</c>, with the processes it started, when it's canceled.</param>
-    /// <returns>What <c>dotnet</c> wrote.</returns>
-    /// <exception cref="ToolException"><c>dotnet</c> exited with a code other than 0.</exception>
-    public static ToolResult Run(
-        IEnumerable<string> arguments,
-        AbsolutePath? workingDirectory = null,
-        CancellationToken cancellationToken = default) =>
-        Command().Arguments(arguments).WorkingDirectory(workingDirectory).Run(cancellationToken);
 
     /// <summary>
     /// Returns a <c>dotnet build</c> command.
@@ -126,6 +80,13 @@ public static class DotNet
     /// </summary>
     /// <param name="target">The project or solution to clean, or <see langword="null"/> for the one in the working directory.</param>
     public static DotNetCleanCommand Clean(string? target = null) => new(Verb("clean", target));
+
+    /// <summary>
+    /// Returns a <c>dotnet run</c> command. Pass arguments to the app with <see cref="DotNetRunCommand.ApplicationArguments"/>.
+    /// </summary>
+    /// <param name="project">The project to run, or <see langword="null"/> for the one in the working directory.</param>
+    public static DotNetRunCommand Run(string? project = null) =>
+        new(project is null ? Command("run") : Command("run", "--project", project));
 
     /// <summary>
     /// Returns a <c>dotnet nuget push</c> command.

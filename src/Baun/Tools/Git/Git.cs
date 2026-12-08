@@ -41,25 +41,6 @@ public static class Git
         Tool.Command(FileName).Logger(Logger).Arguments(arguments);
 
     /// <summary>
-    /// Runs <c>git</c> with <paramref name="arguments"/> in the current directory, and throws if it fails.
-    /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
-    /// <returns>What git wrote.</returns>
-    /// <exception cref="ToolException">git exited with a code other than 0.</exception>
-    public static Task<ToolResult> RunAsync(params string[] arguments) => Command(arguments).RunAsync();
-
-    /// <summary>
-    /// Runs <c>git</c> with <paramref name="arguments"/>, and throws if it fails.
-    /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
-    /// <param name="workingDirectory">The directory to run in, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
-    /// <returns>What git wrote.</returns>
-    /// <exception cref="ToolException">git exited with a code other than 0.</exception>
-    public static Task<ToolResult> RunAsync(IEnumerable<string> arguments, AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
-        Command().Arguments(arguments).WorkingDirectory(workingDirectory).RunAsync(cancellationToken);
-
-    /// <summary>
     /// Returns the tag of the commit that is checked out, such as <c>v1.2.3</c>, or <see langword="null"/> if it has no
     /// tag. If it has several, it returns the one with the highest version.
     /// </summary>
@@ -78,7 +59,7 @@ public static class Git
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<IReadOnlyList<string>> GetCurrentTagsAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
-        ToolResult result = await RunAsync(["tag", "--points-at", "HEAD", "--sort=-version:refname"], workingDirectory, cancellationToken).ConfigureAwait(false);
+        ToolResult result = await Command("tag", "--points-at", "HEAD", "--sort=-version:refname").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
 
         return [.. Lines(result)];
     }
@@ -92,7 +73,7 @@ public static class Git
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<string?> GetCurrentBranchAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
-        ToolResult result = await RunAsync(["branch", "--show-current"], workingDirectory, cancellationToken).ConfigureAwait(false);
+        ToolResult result = await Command("branch", "--show-current").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
 
         return FirstLine(result);
     }
@@ -106,7 +87,7 @@ public static class Git
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<IReadOnlyList<string>> GetBranchesAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
-        ToolResult result = await RunAsync(["for-each-ref", "--format=%(refname:short)", "refs/heads"], workingDirectory, cancellationToken).ConfigureAwait(false);
+        ToolResult result = await Command("for-each-ref", "--format=%(refname:short)", "refs/heads").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
 
         return [.. Lines(result)];
     }
@@ -128,7 +109,7 @@ public static class Git
         string prefix = $"refs/remotes/{remote}/";
 
         // The full ref name, since the short name of refs/remotes/origin/HEAD is just "origin" in newer versions of git.
-        ToolResult result = await RunAsync(["for-each-ref", "--format=%(refname)", prefix], workingDirectory, cancellationToken).ConfigureAwait(false);
+        ToolResult result = await Command("for-each-ref", "--format=%(refname)", prefix).WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
 
         return [.. Lines(result)
             .Where(reference => reference.StartsWith(prefix, StringComparison.Ordinal))
@@ -171,14 +152,14 @@ public static class Git
             throw new ToolException(FileName, local);
         }
 
-        ToolResult remotes = await RunAsync(["remote"], workingDirectory, cancellationToken).ConfigureAwait(false);
+        ToolResult remotes = await Command("remote").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
 
         if (!Lines(remotes).Contains(remote, StringComparer.Ordinal))
         {
             return null;
         }
 
-        ToolResult symbolicRefs = await RunAsync(["ls-remote", "--symref", remote, "HEAD"], workingDirectory, cancellationToken).ConfigureAwait(false);
+        ToolResult symbolicRefs = await Command("ls-remote", "--symref", remote, "HEAD").WorkingDirectory(workingDirectory).RunAsync(cancellationToken).ConfigureAwait(false);
 
         foreach (string line in Lines(symbolicRefs))
         {
@@ -193,27 +174,6 @@ public static class Git
 
         return null;
     }
-
-    /// <summary>
-    /// Runs <c>git</c> with <paramref name="arguments"/> in the current directory, and throws if it fails. Like
-    /// <see cref="RunAsync(string[])"/>, but waits for git to exit.
-    /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
-    /// <returns>What git wrote.</returns>
-    /// <exception cref="ToolException">git exited with a code other than 0.</exception>
-    public static ToolResult Run(params string[] arguments) => RunAsync(arguments).GetAwaiter().GetResult();
-
-    /// <summary>
-    /// Runs <c>git</c> with <paramref name="arguments"/>, and throws if it fails. Like
-    /// <see cref="RunAsync(IEnumerable{string}, AbsolutePath?, CancellationToken)"/>, but waits for git to exit.
-    /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
-    /// <param name="workingDirectory">The directory to run in, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
-    /// <returns>What git wrote.</returns>
-    /// <exception cref="ToolException">git exited with a code other than 0.</exception>
-    public static ToolResult Run(IEnumerable<string> arguments, AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
-        RunAsync(arguments, workingDirectory, cancellationToken).GetAwaiter().GetResult();
 
     /// <summary>
     /// Returns the tag of the commit that is checked out, like <see cref="GetCurrentTagAsync"/>, but waits for git to exit.

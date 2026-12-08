@@ -74,7 +74,7 @@ partial class Build
 | `Serilog.Log.Information(...)` | `Log.Information(...)`, with the same message templates |
 | `DotNetBuild(s => s.SetProjectFile(x).SetConfiguration(c).EnableNoRestore())` | `DotNet.Build(x).Configuration(c).NoRestore().Run()`, see [dotnet](../../tools/dotnet/) |
 | `.EnableDeterministic()`, `.SetVersion(v)` | `.Deterministic()`, `.Version(v)` |
-| Other `dotnet` commands | `DotNet.Run("format", "--verify-no-changes")` |
+| Other `dotnet` commands | `DotNet.Command("format", "--verify-no-changes").Run()` |
 | `GitHubActions.Instance.Token` | `GitHubActions.Token` |
 | Octokit releases and asset uploads | `GitHubReleases.CreateOrUpdate(...)`, see [GitHub Releases](../../guides/ci/#github-releases) |
 | Keep a Changelog parsing | `Changelog.Read().GetReleaseNotes(version)`, see [Changelog](../../guides/ci/#changelog) |

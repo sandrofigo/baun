@@ -18,7 +18,7 @@ Each typed command adds options with methods of its own, such as `Configuration(
 await DotNet.Pack(Solution).Configuration("Release").Output(ArtifactsDirectory).Version("1.2.3").RunAsync();
 ```
 
-For other commands, use [`Command`](#command), [`RunAsync`](#runasyncstring) or [`Run`](#runstring).
+For other commands, use [`Command`](#command).
 
 ## Properties
 
@@ -116,81 +116,17 @@ Parameters:
 
 - `target`: The project or solution to restore, or `null` for the one in the working directory.
 
-### Run(IEnumerable\<string>, AbsolutePath?, CancellationToken)
+### Run
 
 ```csharp
-public static ToolResult Run(IEnumerable<string> arguments, AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
+public static DotNetRunCommand Run(string? project = null)
 ```
 
-Runs `dotnet` with `arguments`, and throws if it fails. Like [`RunAsync`](#runasyncienumerablestring-absolutepath-cancellationtoken), but waits for `dotnet` to exit.
+Returns a `dotnet run` command. Pass arguments to the app with [`DotNetRunCommand.ApplicationArguments`](../../baun-tools-dotnet/dotnetruncommand/#applicationarguments).
 
 Parameters:
 
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
-- `workingDirectory`: The directory to run in, or `null` for the current one.
-- `cancellationToken`: Stops `dotnet`, with the processes it started, when it's canceled.
-
-Returns: What `dotnet` wrote.
-
-Exceptions:
-
-- [`ToolException`](../../baun/toolexception/): `dotnet` exited with a code other than 0.
-
-### Run(string\[\])
-
-```csharp
-public static ToolResult Run(params string[] arguments)
-```
-
-Runs `dotnet` with `arguments` in the current directory, and throws if it fails. Like [`RunAsync`](#runasyncstring), but waits for `dotnet` to exit.
-
-Parameters:
-
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
-
-Returns: What `dotnet` wrote.
-
-Exceptions:
-
-- [`ToolException`](../../baun/toolexception/): `dotnet` exited with a code other than 0.
-
-### RunAsync(IEnumerable\<string>, AbsolutePath?, CancellationToken)
-
-```csharp
-public static Task<ToolResult> RunAsync(IEnumerable<string> arguments, AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
-```
-
-Runs `dotnet` with `arguments`, and throws if it fails.
-
-Parameters:
-
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
-- `workingDirectory`: The directory to run in, or `null` for the current one.
-- `cancellationToken`: Stops `dotnet`, with the processes it started, when it's canceled.
-
-Returns: What `dotnet` wrote.
-
-Exceptions:
-
-- [`ToolException`](../../baun/toolexception/): `dotnet` exited with a code other than 0.
-
-### RunAsync(string\[\])
-
-```csharp
-public static Task<ToolResult> RunAsync(params string[] arguments)
-```
-
-Runs `dotnet` with `arguments` in the current directory, and throws if it fails.
-
-Parameters:
-
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
-
-Returns: What `dotnet` wrote.
-
-Exceptions:
-
-- [`ToolException`](../../baun/toolexception/): `dotnet` exited with a code other than 0.
+- `project`: The project to run, or `null` for the one in the working directory.
 
 ### Test
 

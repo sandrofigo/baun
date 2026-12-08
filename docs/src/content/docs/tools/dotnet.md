@@ -3,7 +3,7 @@ title: dotnet
 description: Run the .NET CLI from steps with typed commands.
 ---
 
-`DotNet` runs the .NET CLI with typed commands: Build, Test, Pack, Publish, Restore, Clean and NuGetPush. Each takes the project or solution, which is optional except for the package to push, and has methods for its options:
+`DotNet` runs the .NET CLI with typed commands: Build, Test, Pack, Publish, Restore, Clean, Run and NuGetPush. Each takes the project or solution, which is optional except for the package to push, and has methods for its options:
 
 ```csharp
 DotNet.Pack(Solution)
@@ -29,12 +29,13 @@ DotNet.NuGetPush(package)
 | --- | --- |
 | All except `NuGetPush` | `Runtime`, `Property` (`-p:Name=Value`), `Version` (`-p:Version=...`), `FileVersion`, `AssemblyVersion`, `InformationalVersion`, `Copyright`, `Deterministic`, `ContinuousIntegrationBuild`, `Verbosity` |
 | All except `Restore` and `NuGetPush` | `Configuration` |
-| `Build`, `Test`, `Publish`, `Clean` | `Framework` |
-| `Build`, `Test`, `Pack`, `Publish` | `NoRestore` |
+| `Build`, `Test`, `Publish`, `Clean`, `Run` | `Framework` |
+| `Build`, `Test`, `Pack`, `Publish`, `Run` | `NoRestore` |
 | `Build`, `Pack`, `Publish`, `Clean` | `Output` |
-| `Test`, `Pack`, `Publish` | `NoBuild` |
+| `Test`, `Pack`, `Publish`, `Run` | `NoBuild` |
 | `Test` | `Solution`, `Project` (with Microsoft.Testing.Platform) |
-| `Build`, `Publish` | `SelfContained` (`--self-contained` or, with `false`, `--no-self-contained`) |
+| `Build`, `Publish`, `Run` | `SelfContained` (`--self-contained` or, with `false`, `--no-self-contained`) |
+| `Run` | `Project`, `File`, `LaunchProfile`, `NoLaunchProfile`, `Device`, `ListDevices`, `Interactive`, `NoCache`, `Arch`, `Os`, `DisableBuildServers`, `ArtifactsPath`, `Environment` (`--environment Name=Value`), `ApplicationArguments` (`--` and the arguments of the app) |
 | `NuGetPush` | `ApiKey`, `Source`, `SkipDuplicate` |
 
 `Verbosity` takes a `DotNetVerbosity`: Quiet, Minimal, Normal, Detailed or Diagnostic. The version methods, `Copyright`, `Deterministic` and `ContinuousIntegrationBuild` set the MSBuild property of the same name; use the last two for deterministic release builds. `ApiKey` adds the key as a [secret](../../guides/tools/#secrets).
@@ -77,10 +78,10 @@ Like with `Tool.Command`, each method returns a new command. The general methods
 
 ## Other Commands
 
-For other commands, `DotNet.Command` returns a plain command and `DotNet.Run` runs one, like their counterparts on `Tool`:
+For other commands, `DotNet.Command` returns a plain command, like `Tool.Command`:
 
 ```csharp
-DotNet.Run("format", "--verify-no-changes");
+DotNet.Command("format", "--verify-no-changes").Run();
 ```
 
 ## Output

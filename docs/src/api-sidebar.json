@@ -116,6 +116,7 @@
 			"api/baun-tools-dotnet/dotnetpackcommand",
 			"api/baun-tools-dotnet/dotnetpublishcommand",
 			"api/baun-tools-dotnet/dotnetrestorecommand",
+			"api/baun-tools-dotnet/dotnetruncommand",
 			"api/baun-tools-dotnet/dotnettestcommand",
 			"api/baun-tools-dotnet/dotnetverbosity",
 			"api/baun-tools-dotnet/project",

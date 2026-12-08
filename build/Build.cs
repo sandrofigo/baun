@@ -133,7 +133,7 @@ partial class Build
     Step GenerateApiDocs => _ => _
         .Executes(async () =>
         {
-            await DotNet.RunAsync("run", "--project", RootDirectory / "tools" / "Baun.ApiDocs", "--configuration", Configuration, "--", RootDirectory / "docs");
+            await DotNet.Run(RootDirectory / "tools" / "Baun.ApiDocs").Configuration(Configuration).ApplicationArguments(RootDirectory / "docs").RunAsync();
         });
 
     Step ValidateApiDocs => _ => _
@@ -143,7 +143,7 @@ partial class Build
             AbsolutePath apiDocsDirectory = RootDirectory / "docs" / "src" / "content" / "docs" / "api";
             AbsolutePath apiSidebarFile = RootDirectory / "docs" / "src" / "api-sidebar.json";
 
-            ToolResult status = await Git.RunAsync("status", "--porcelain", "--", apiDocsDirectory, apiSidebarFile);
+            ToolResult status = await Git.Command("status", "--porcelain", "--", apiDocsDirectory, apiSidebarFile).RunAsync();
             Assert.Empty(status.StandardOutput, $"The API reference in the docs is out of date. Run 'baun {nameof(GenerateApiDocs)}' and commit the changes.");
 
             Log.Information("The API reference in the docs is up to date");

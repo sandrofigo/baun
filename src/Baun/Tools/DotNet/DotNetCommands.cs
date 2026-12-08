@@ -224,6 +224,136 @@ public sealed class DotNetCleanCommand : DotNetMSBuildCommand<DotNetCleanCommand
 }
 
 /// <summary>
+/// A <c>dotnet run</c> command, which <see cref="DotNet.Run"/> creates.
+/// </summary>
+public sealed class DotNetRunCommand : DotNetMSBuildCommand<DotNetRunCommand>
+{
+    internal DotNetRunCommand(ToolCommand command)
+        : base(command)
+    {
+    }
+
+    /// <summary>
+    /// Adds <c>--configuration</c>, such as <c>Release</c>.
+    /// </summary>
+    /// <param name="configuration">The build configuration.</param>
+    public DotNetRunCommand Configuration(string configuration) => Arguments("--configuration", configuration);
+
+    /// <summary>
+    /// Adds <c>--project</c>, the project to run, or the directory that contains it.
+    /// </summary>
+    /// <param name="project">The path of the project or its directory.</param>
+    public DotNetRunCommand Project(string project) => Arguments("--project", project);
+
+    /// <summary>
+    /// Adds <c>--framework</c>, such as <c>net10.0</c>.
+    /// </summary>
+    /// <param name="framework">The target framework.</param>
+    public DotNetRunCommand Framework(string framework) => Arguments("--framework", framework);
+
+    /// <summary>
+    /// Adds <c>--file</c>, the file-based app to run, such as <c>app.cs</c>.
+    /// </summary>
+    /// <param name="file">The path of the file.</param>
+    public DotNetRunCommand File(string file) => Arguments("--file", file);
+
+    /// <summary>
+    /// Adds <c>--launch-profile</c>, the launch profile to run with.
+    /// </summary>
+    /// <param name="launchProfile">The name of the launch profile.</param>
+    public DotNetRunCommand LaunchProfile(string launchProfile) => Arguments("--launch-profile", launchProfile);
+
+    /// <summary>
+    /// Adds <c>--no-launch-profile</c>, so the app runs without a launch profile.
+    /// </summary>
+    public DotNetRunCommand NoLaunchProfile() => Arguments("--no-launch-profile");
+
+    /// <summary>
+    /// Adds <c>--device</c>, the device to run the app on.
+    /// </summary>
+    /// <param name="device">The identifier of the device.</param>
+    public DotNetRunCommand Device(string device) => Arguments("--device", device);
+
+    /// <summary>
+    /// Adds <c>--list-devices</c>, so the command lists the devices the app can run on instead of running it.
+    /// </summary>
+    public DotNetRunCommand ListDevices() => Arguments("--list-devices");
+
+    /// <summary>
+    /// Adds <c>--no-build</c>, so the app runs without building first.
+    /// </summary>
+    public DotNetRunCommand NoBuild() => Arguments("--no-build");
+
+    /// <summary>
+    /// Adds <c>--interactive</c>, so the command can wait for user input, such as to authenticate.
+    /// </summary>
+    public DotNetRunCommand Interactive() => Arguments("--interactive");
+
+    /// <summary>
+    /// Adds <c>--no-restore</c>, so the command doesn't restore packages first.
+    /// </summary>
+    public DotNetRunCommand NoRestore() => Arguments("--no-restore");
+
+    /// <summary>
+    /// Adds <c>--no-cache</c>, so the app is always built before it runs, even when it's up to date.
+    /// </summary>
+    public DotNetRunCommand NoCache() => Arguments("--no-cache");
+
+    /// <summary>
+    /// Adds <c>--self-contained</c> or <c>--no-self-contained</c>, whether to include the .NET runtime with the app.
+    /// </summary>
+    /// <param name="selfContained">Whether the app is self-contained.</param>
+    public DotNetRunCommand SelfContained(bool selfContained = true) =>
+        Arguments(selfContained ? "--self-contained" : "--no-self-contained");
+
+    /// <summary>
+    /// Adds <c>--arch</c>, the target architecture, such as <c>x64</c>.
+    /// </summary>
+    /// <param name="architecture">The target architecture.</param>
+    public DotNetRunCommand Arch(string architecture) => Arguments("--arch", architecture);
+
+    /// <summary>
+    /// Adds <c>--os</c>, the target operating system, such as <c>linux</c>.
+    /// </summary>
+    /// <param name="os">The target operating system.</param>
+    public DotNetRunCommand Os(string os) => Arguments("--os", os);
+
+    /// <summary>
+    /// Adds <c>--disable-build-servers</c>, so the build doesn't use persistent build servers.
+    /// </summary>
+    public DotNetRunCommand DisableBuildServers() => Arguments("--disable-build-servers");
+
+    /// <summary>
+    /// Adds <c>--artifacts-path</c>, the directory to put all output of the project in.
+    /// </summary>
+    /// <param name="directory">The artifacts directory.</param>
+    public DotNetRunCommand ArtifactsPath(string directory) => Arguments("--artifacts-path", directory);
+
+    /// <summary>
+    /// Adds <c>--environment name=value</c>, which sets an environment variable of the app.
+    /// </summary>
+    /// <param name="name">The name of the environment variable.</param>
+    /// <param name="value">The value of the environment variable.</param>
+    public DotNetRunCommand Environment(string name, string value)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(value);
+
+        return Arguments("--environment", $"{name}={value}");
+    }
+
+    /// <summary>
+    /// Adds <c>--</c> and <paramref name="arguments"/>, which are passed to the app. Call it last, since every argument
+    /// after it goes to the app.
+    /// </summary>
+    /// <param name="arguments">The arguments of the app.</param>
+    public DotNetRunCommand ApplicationArguments(params string[] arguments) => Arguments("--").Arguments(arguments);
+
+    /// <inheritdoc/>
+    protected override DotNetRunCommand With(ToolCommand command) => new(command);
+}
+
+/// <summary>
 /// A <c>dotnet nuget push</c> command, which <see cref="DotNet.NuGetPush"/> creates.
 /// </summary>
 public sealed class DotNetNuGetPushCommand : ToolCommand<DotNetNuGetPushCommand>

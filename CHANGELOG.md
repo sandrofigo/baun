@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `DotNet.Run` returns a typed `dotnet run` command, with `ApplicationArguments` for the arguments of the app.
+
+### Removed
+
+- `DotNet.Run`, `DotNet.RunAsync`, `Git.Run` and `Git.RunAsync` with raw arguments, since `DotNet.Run` now means `dotnet run`. Run other commands with `DotNet.Command(...)` and `Git.Command(...)`, such as `DotNet.Command("format").Run()`.
+
 ## [0.13.0] - 2026-12-08
 
 ### Added
