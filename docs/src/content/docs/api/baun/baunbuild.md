@@ -37,7 +37,7 @@ It's found once, the first time it's used, so changing the current directory lat
 public static AbsolutePath TempDirectory { get; }
 ```
 
-Gets the temp directory of baun: `.baun/temp` in the [`RootDirectory`](#rootdirectory), which `baun init` adds to `.baun/.gitignore`. Without a `.baun` folder, it's the folder `baun` in the temp directory of the system. It's created if it doesn't exist.
+Gets baun's temp directory: `.baun/temp` in the [`RootDirectory`](#rootdirectory), which `baun init` adds to `.baun/.gitignore`. Without a `.baun` folder, it's a `baun` folder in the system's temp directory. The directory is created if it doesn't exist.
 
 Use it for files a build only needs while it runs, such as downloads or generated settings. baun doesn't delete what's in it, so the files stay available to look at after a run. Build classes also get a `TempDirectory` property from the baun source generator that returns this value.
 

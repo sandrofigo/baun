@@ -61,7 +61,7 @@ Whether the release is marked as `[YANKED]`.
 public string? Link { get; init; }
 ```
 
-Gets the URL of the release's link at the end of the changelog, such as `https://github.com/octocat/Hello-World/compare/v1.0.0...v1.1.0` from `[1.1.0]: https://github.com/octocat/Hello-World/compare/v1.0.0...v1.1.0`, or `null` if the changelog has no link for the release.
+Gets the URL of the release's link at the end of the changelog, or `null` if the changelog has no link for the release. For example, the link `[1.1.0]: https://github.com/octocat/Hello-World/compare/v1.0.0...v1.1.0` gives `https://github.com/octocat/Hello-World/compare/v1.0.0...v1.1.0`.
 
 ### Notes
 
@@ -69,7 +69,7 @@ Gets the URL of the release's link at the end of the changelog, such as `https:/
 public string Notes { get; }
 ```
 
-Gets the categories and entries of the release as Markdown, without its `## [version] - date` heading, for example as the notes of a GitHub release, which shows its title instead. Categories without entries are left out, and lines end with `\n`.
+Gets the categories and entries of the release as Markdown, without its `## [version] - date` heading. Use them, for example, as the notes of a GitHub release, which shows its own title instead. Categories without entries are left out, and lines end with `\n`.
 
 ### Version
 

@@ -10,14 +10,14 @@ Namespace: `Baun`
 public static class CollectionExtensions
 ```
 
-Checks collections inline. The `Is` methods return whether a check holds, the `Not` methods return the checked collection and fail the step like [`Assert`](../../baun/assert/) when the check doesn't hold:
+Checks collections inline. The `Is` methods return whether a check holds. The `Not` methods return the checked collection, and fail the step like [`Assert`](../../baun/assert/) when the check doesn't hold:
 
 ```csharp
 var packages = OutputDirectory.GlobFiles("*.nupkg").NotEmpty();
 if (Projects.IsNullOrEmpty()) { ... }
 ```
 
-The checks without `Null` in their name are for collections that can't be `null`. The checks look at the first item only, so they don't go through a lazy collection.
+The checks without `Null` in their name are for collections that can't be `null`. The checks only look at the first item, so they don't enumerate a whole lazy collection.
 
 ## Methods
 
@@ -60,7 +60,7 @@ public static TCollection NotEmpty<TCollection>(this TCollection value, string? 
     where TCollection : IEnumerable
 ```
 
-Fails the step if `value` has no items. Use [`Assert.NotNullOrEmpty`](../../baun/assert/#notnulloremptytcollectiontcollection-string-string) for a collection that can be `null`; here `null` fails the step too.
+Fails the step if `value` has no items, or is `null` despite its type. For a collection that can be `null`, use [`Assert.NotNullOrEmpty`](../../baun/assert/#notnulloremptytcollectiontcollection-string-string).
 
 Type parameters:
 

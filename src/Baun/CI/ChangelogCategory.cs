@@ -6,7 +6,7 @@ namespace Baun.CI;
 /// <param name="Name">
 /// The name of the category: <c>Added</c>, <c>Changed</c>, <c>Deprecated</c>, <c>Removed</c>, <c>Fixed</c> or <c>Security</c>.
 /// </param>
-/// <param name="Entries">The entries of the category, without their leading <c>- </c>. An entry can span several lines, which end with <c>\n</c>.</param>
+/// <param name="Entries">The entries of the category, without their leading <c>- </c>. An entry can span several lines, separated by <c>\n</c>.</param>
 public sealed record ChangelogCategory(string Name, IReadOnlyList<string> Entries)
 {
     /// <summary>

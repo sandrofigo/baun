@@ -10,9 +10,9 @@ Namespace: `Baun.CI.GitHub`
 public sealed class GitHubRelease
 ```
 
-A release of a GitHub repository. Get an existing one with [`GitHubReleases.GetAsync`](../../baun-ci-github/githubreleases/#getasync), or create a new one such as `new GitHubRelease { Tag = "v1.2.3" }`, change it, then save it with [`GitHubReleases.CreateOrUpdateAsync`](../../baun-ci-github/githubreleases/#createorupdateasync).
+A release of a GitHub repository. Get an existing release with [`GitHubReleases.GetAsync`](../../baun-ci-github/githubreleases/#getasync) or create a new one, such as `new GitHubRelease { Tag = "v1.2.3" }`. Then change it and save it with [`GitHubReleases.CreateOrUpdateAsync`](../../baun-ci-github/githubreleases/#createorupdateasync).
 
-Changing a release doesn't call GitHub. The changes, also the added and removed assets, are sent when the release is saved.
+Changing a release doesn't call GitHub. All changes, including added and removed assets, are sent when the release is saved.
 
 ## Constructors
 
@@ -40,7 +40,7 @@ Gets the files that are uploaded when the release is saved.
 public IReadOnlyList<GitHubReleaseAsset> Assets { get; }
 ```
 
-Gets the files attached to the release on GitHub, without the changes that aren't saved yet.
+Gets the files attached to the release on GitHub, not including unsaved changes.
 
 ### Draft
 
@@ -104,7 +104,7 @@ Gets or sets the repository of the release. If it's `null`, the release is saved
 public required string Tag { get; set; }
 ```
 
-Gets or sets the tag of the release, such as `v1.2.3`. GitHub creates the tag, if it doesn't exist, when the release is published.
+Gets or sets the tag of the release, such as `v1.2.3`. If the tag doesn't exist, GitHub creates it when the release is published.
 
 ### Url
 
@@ -122,7 +122,7 @@ Gets the URL of the release page on GitHub, or `null` if it isn't saved yet.
 public GitHubRelease AddAsset(AbsolutePath file)
 ```
 
-Adds a file to upload when the release is saved, named after the file. It replaces an attached asset with the same name.
+Adds a file to upload as an asset when the release is saved. The asset is named after the file and replaces an attached asset with the same name.
 
 Parameters:
 
@@ -140,7 +140,7 @@ Exceptions:
 public GitHubRelease AddAssets(IEnumerable<AbsolutePath> files)
 ```
 
-Adds files to upload when the release is saved, each named after its file. They replace attached assets with the same names.
+Adds files to upload as assets when the release is saved. Each asset is named after its file and replaces an attached asset with the same name.
 
 Parameters:
 
@@ -158,7 +158,7 @@ Exceptions:
 public bool RemoveAsset(string name)
 ```
 
-Removes the asset named `name`: an added file isn't uploaded, and an attached asset is deleted when the release is saved.
+Removes the asset named `name`. An added file won't be uploaded, and an attached asset is deleted when the release is saved.
 
 Parameters:
 

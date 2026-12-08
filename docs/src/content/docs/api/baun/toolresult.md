@@ -1,6 +1,6 @@
 ---
 title: "ToolResult"
-description: "What a tool that Tool ran wrote."
+description: "The exit code and output of a tool that Tool ran."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun`
 public sealed record ToolResult
 ```
 
-What a tool that [`Tool`](../../baun/tool/) ran wrote.
+The exit code and output of a tool that [`Tool`](../../baun/tool/) ran.
 
 ## Constructors
 
@@ -20,7 +20,7 @@ What a tool that [`Tool`](../../baun/tool/) ran wrote.
 public ToolResult(int ExitCode, IReadOnlyList<string> StandardOutput, IReadOnlyList<string> StandardError)
 ```
 
-What a tool that [`Tool`](../../baun/tool/) ran wrote.
+The exit code and output of a tool that [`Tool`](../../baun/tool/) ran.
 
 Parameters:
 

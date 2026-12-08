@@ -29,16 +29,16 @@ public static class BaunBuild
     public static AbsolutePath RootDirectory => rootDirectory.Value;
 
     /// <summary>
-    /// Returns the root directory of the repository <paramref name="directory"/> is in, as <see cref="RootDirectory"/> does
-    /// for the current directory.
+    /// Returns the root directory of the repository that contains <paramref name="directory"/>. Works like
+    /// <see cref="RootDirectory"/>, but starts from <paramref name="directory"/> instead of the current directory.
     /// </summary>
     internal static AbsolutePath FindRootDirectory(AbsolutePath directory) =>
         RepositoryRoot.TryFind(directory) ?? directory;
 
     /// <summary>
-    /// Gets the temp directory of baun: <c>.baun/temp</c> in the <see cref="RootDirectory"/>, which <c>baun init</c> adds
-    /// to <c>.baun/.gitignore</c>. Without a <c>.baun</c> folder, it's the folder <c>baun</c> in the temp directory of the
-    /// system. It's created if it doesn't exist.
+    /// Gets baun's temp directory: <c>.baun/temp</c> in the <see cref="RootDirectory"/>, which <c>baun init</c> adds to
+    /// <c>.baun/.gitignore</c>. Without a <c>.baun</c> folder, it's a <c>baun</c> folder in the system's temp
+    /// directory. The directory is created if it doesn't exist.
     /// </summary>
     /// <remarks>
     /// Use it for files a build only needs while it runs, such as downloads or generated settings. baun doesn't delete
@@ -48,8 +48,8 @@ public static class BaunBuild
     public static AbsolutePath TempDirectory => tempDirectory.Value.CreateDirectory();
 
     /// <summary>
-    /// Returns the temp directory of baun for <paramref name="directory"/>, as <see cref="TempDirectory"/> does for the
-    /// current directory, without creating it.
+    /// Returns baun's temp directory for <paramref name="directory"/> without creating it. Works like
+    /// <see cref="TempDirectory"/>, but starts from <paramref name="directory"/> instead of the current directory.
     /// </summary>
     internal static AbsolutePath FindTempDirectory(AbsolutePath directory) =>
         RepositoryRoot.TryFind(directory) is { } root

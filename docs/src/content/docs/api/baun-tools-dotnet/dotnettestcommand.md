@@ -1,6 +1,6 @@
 ---
 title: "DotNetTestCommand"
-description: "A dotnet test command, which DotNet.Test creates."
+description: "A dotnet test command, created by DotNet.Test."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.DotNet` · Inherits from [`DotNetMSBuildCommand<DotNetTes
 public sealed class DotNetTestCommand : DotNetMSBuildCommand<DotNetTestCommand>
 ```
 
-A `dotnet test` command, which [`DotNet.Test`](../../baun-tools-dotnet/dotnet/#test) creates.
+A `dotnet test` command, created by [`DotNet.Test`](../../baun-tools-dotnet/dotnet/#test).
 
 ## Methods
 

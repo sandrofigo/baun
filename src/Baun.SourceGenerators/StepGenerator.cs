@@ -10,10 +10,11 @@ using Microsoft.CodeAnalysis.Text;
 namespace Baun.SourceGenerators;
 
 /// <summary>
-/// Completes every build class, that is every class with properties of type <c>Step</c> or that uses modules, by implementing
-/// <c>IBaunBuild</c> and registering each step under its property name. The step named by the class's <c>[Entry]</c>
-/// attribute, a step of the class or of a module it uses, becomes the build's entry step. A module, a class marked with
-/// <c>[Module]</c>, gets <c>IBaunModule</c>, and a class with <c>[Uses&lt;T&gt;]</c> gets a property for each module it uses.
+/// Completes every build class, meaning every class with properties of type <c>Step</c> or that uses modules. It
+/// implements <c>IBaunBuild</c> and registers each step under its property name. The step named by the class's
+/// <c>[Entry]</c> attribute becomes the build's entry step; it can be a step of the class or of a module the class
+/// uses. A module (a class marked with <c>[Module]</c>) gets <c>IBaunModule</c>, and a class with
+/// <c>[Uses&lt;T&gt;]</c> gets a property for each module it uses.
 /// <para>
 /// In an executable without top-level statements or a <c>Main</c> method, it also adds an entry point that runs
 /// the build class, so a build doesn't need to write one.
@@ -474,8 +475,8 @@ public sealed class StepGenerator : IIncrementalGenerator
             || declaration.Members.Any(member => member is PropertyDeclarationSyntax property && GetSimpleName(property.Type) == "Step"));
 
     /// <summary>
-    /// Returns the build class or module that <paramref name="context"/> declares, that is a class with steps, marked with
-    /// <c>[Module]</c> or with <c>[Uses&lt;T&gt;]</c>, with what its <c>[Uses]</c>, <c>[Entry]</c> and <c>[Link]</c>
+    /// Returns the build class or module that <paramref name="context"/> declares (a class with steps, or marked with
+    /// <c>[Module]</c> or <c>[Uses&lt;T&gt;]</c>), along with what its <c>[Uses]</c>, <c>[Entry]</c> and <c>[Link]</c>
     /// attributes refer to.
     /// </summary>
     private static OwnerInfo? GetOwner(GeneratorSyntaxContext context, System.Threading.CancellationToken cancellationToken)
@@ -1281,8 +1282,8 @@ public sealed class StepGenerator : IIncrementalGenerator
         if (!type.HasTempDirectory)
         {
             source.AppendLine("    /// <summary>");
-            source.AppendLine("    /// Gets the temp directory of baun: <c>.baun/temp</c> in the root directory, or the folder <c>baun</c> in the temp");
-            source.AppendLine("    /// directory of the system without a <c>.baun</c> folder. It's created if it doesn't exist.");
+            source.AppendLine("    /// Gets baun's temp directory: <c>.baun/temp</c> in the root directory or, without a <c>.baun</c> folder,");
+            source.AppendLine("    /// a <c>baun</c> folder in the system's temp directory. It's created if it doesn't exist.");
             source.AppendLine("    /// </summary>");
             source.AppendLine($"    private static global::Baun.AbsolutePath {TempDirectoryName} => global::Baun.BaunBuild.TempDirectory;");
             source.AppendLine();

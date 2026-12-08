@@ -52,8 +52,9 @@ public sealed class StepBuilder
     /// <remarks>
     /// baun checks the requirements of every step it is going to run, including dependencies, after it sets the
     /// parameters and before the first step starts. If a value is <see langword="null"/>, <see langword="false"/>, an
-    /// empty string or an empty array, the build fails without running any step, so it never stops halfway. Because of that, a requirement can't
-    /// be met by an earlier step of the same run: check values that a step computes in the step that uses them.
+    /// empty string or an empty array, the build fails without running any step, so it never stops halfway. This also
+    /// means an earlier step of the same run can't meet a requirement. Check values that a step computes in the step
+    /// that uses them instead.
     /// <code>
     /// Step Publish => _ => _
     ///     .DependsOn(Pack)
@@ -110,7 +111,7 @@ public sealed class StepBuilder
     ///     .Executes(() => ...);
     /// </code>
     /// Chain the call to add several conditions, which must all be true. If a condition throws, the step fails. The
-    /// requirements of a step with a condition are checked when its conditions are true, right before it starts.
+    /// requirements of a step with conditions are checked right before it starts, and only if its conditions are true.
     /// </remarks>
     /// <param name="condition">Returns whether the step runs, for example <c>() => GitHubActions.IsRunning</c>.</param>
     /// <param name="expression">The expression of <paramref name="condition"/>, filled in by the compiler.</param>
@@ -125,7 +126,7 @@ public sealed class StepBuilder
     }
 
     /// <summary>
-    /// Declares steps that run before this step when they run too, without making this step depend on them.
+    /// Declares steps that, if they run, run before this step. This step doesn't depend on them.
     /// </summary>
     /// <remarks>
     /// Unlike <see cref="DependsOn"/>, the steps only run when they're named on the command line or another step needs
@@ -142,7 +143,7 @@ public sealed class StepBuilder
     }
 
     /// <summary>
-    /// Declares steps that run after this step when they run too, without making them depend on this step.
+    /// Declares steps that, if they run, run after this step. They don't depend on this step.
     /// </summary>
     /// <remarks>
     /// This is the reverse of <see cref="After"/>: <c>Clean</c> with <c>Before(Restore)</c> orders the steps the same way
@@ -174,7 +175,7 @@ public sealed class StepBuilder
     }
 
     /// <summary>
-    /// Declares steps that make this step run after them whenever they run.
+    /// Declares steps that trigger this step: whenever one of them runs, this step runs after it.
     /// </summary>
     /// <remarks>
     /// This is the reverse of <see cref="Triggers"/>: <c>Notify</c> with <c>TriggeredBy(Publish)</c> is the same as
@@ -208,7 +209,7 @@ public sealed class StepBuilder
     /// Runs this step even when an earlier step failed, for example to clean up.
     /// </summary>
     /// <remarks>
-    /// The step still runs in its place in the order. Its dependencies that didn't run because of the failure aren't run
+    /// The step still runs in its place in the order. Dependencies that were skipped because of the failure aren't run
     /// for it. A condition from <see cref="OnlyWhen"/> still applies.
     /// </remarks>
     /// <returns>This builder, to chain further calls.</returns>

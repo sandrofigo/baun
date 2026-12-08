@@ -10,8 +10,9 @@ namespace Baun;
 /// [Link(nameof(DotNetSteps.Configuration), "NuGet.Configuration")]
 /// string Configuration = "Debug";
 /// </code>
-/// A module parameter gets the parameter's value, its initial value included, unless it has a value of its own,
-/// such as from <c>--dotnet.configuration</c>. baun reports a compiler error for a module parameter it can't find.
+/// A module parameter gets the parameter's value, including its initial value, unless the module parameter has a value
+/// of its own, such as from <c>--dotnet.configuration</c>. baun reports a compiler error for a module parameter it
+/// can't find.
 /// </remarks>
 /// <param name="parameters">The module parameters, such as <c>nameof(DotNetSteps.Configuration)</c> or <c>"DotNet.Configuration"</c>.</param>
 [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property, AllowMultiple = true, Inherited = false)]

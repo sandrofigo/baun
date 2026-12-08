@@ -1,6 +1,6 @@
 ---
 title: "DotNetLogger"
-description: "Writes the output of dotnet to the log, with errors and warnings of MSBuild and NuGet as LogLevel.Error and LogLevel.Warning."
+description: "Writes the output of dotnet to the log, and logs MSBuild and NuGet errors and warnings as LogLevel.Error and LogLevel.Warning."
 editUrl: false
 ---
 
@@ -10,9 +10,9 @@ Namespace: `Baun.Tools.DotNet` · Inherits from [`ToolLogger`](../../baun/toollo
 public class DotNetLogger : ToolLogger
 ```
 
-Writes the output of `dotnet` to the log, with errors and warnings of MSBuild and NuGet as [`LogLevel.Error`](../../baun-logging/loglevel/) and [`LogLevel.Warning`](../../baun-logging/loglevel/).
+Writes the output of `dotnet` to the log, and logs MSBuild and NuGet errors and warnings as [`LogLevel.Error`](../../baun-logging/loglevel/) and [`LogLevel.Warning`](../../baun-logging/loglevel/).
 
-A line is an error or a warning when it has an MSBuild diagnostic, such as `Program.cs(3,1): error CS1002: ; expected` or `warning NETSDK1138: ...`, or starts with `error:`, `warning:` or `warn :`, as NuGet writes them. Other lines are logged like [`ToolLogger.Default`](../../baun/toollogger/#default) does. Override [`GetDiagnosticLevel`](#getdiagnosticlevel) to detect other diagnostics, or [`GetLevel`](#getlevel) to pick the level of any line, and set it with [`DotNet.Logger`](../../baun-tools-dotnet/dotnet/#logger) or [`ToolCommand.Logger`](../../baun/toolcommand/#logger).
+A line is an error or a warning when it has an MSBuild diagnostic, such as `Program.cs(3,1): error CS1002: ; expected` or `warning NETSDK1138: ...`, or when it starts with `error:`, `warning:` or `warn :`, as NuGet writes them. Other lines are logged the same way as [`ToolLogger.Default`](../../baun/toollogger/#default) logs them. To change this, override [`GetDiagnosticLevel`](#getdiagnosticlevel) to detect other diagnostics, or [`GetLevel`](#getlevel) to pick the level of any line. Then use your logger with [`DotNet.Logger`](../../baun-tools-dotnet/dotnet/#logger) or [`ToolCommand.Logger`](../../baun/toolcommand/#logger).
 
 ## Constructors
 

@@ -1,6 +1,6 @@
 ---
 title: "DotNet"
-description: "Runs dotnet, with typed commands such as Build, Test and Pack, and writes its output with Logger, which logs errors and warnings of MSBuild as such."
+description: "Runs dotnet through typed commands such as Build, Test and Pack."
 editUrl: false
 ---
 
@@ -10,9 +10,9 @@ Namespace: `Baun.Tools.DotNet`
 public static class DotNet
 ```
 
-Runs `dotnet`, with typed commands such as [`Build`](#build), [`Test`](#test) and [`Pack`](#pack), and writes its output with [`Logger`](#logger), which logs errors and warnings of MSBuild as such.
+Runs `dotnet` through typed commands such as [`Build`](#build), [`Test`](#test) and [`Pack`](#pack). The output is written with [`Logger`](#logger), which logs MSBuild errors and warnings as errors and warnings.
 
-Each typed command adds options with methods of its own, such as `Configuration("Release")`, and still takes any argument with `Arguments` and `Secret`. Run it with `RunAsync`, or with `Run`, which waits for `dotnet` to exit:
+Each typed command has its own methods for options, such as `Configuration("Release")`, and still accepts any argument through `Arguments` and `Secret`. Run it with `RunAsync`, or with `Run` to wait for `dotnet` to exit:
 
 ```csharp
 await DotNet.Pack(Solution).Configuration("Release").Output(ArtifactsDirectory).Version("1.2.3").RunAsync();
@@ -28,7 +28,7 @@ For other commands, use [`Command`](#command).
 public static ToolLogger Logger { get; set; }
 ```
 
-Gets or sets the logger of the commands created from now on. Defaults to a [`DotNetLogger`](../../baun-tools-dotnet/dotnetlogger/). Set it to a class derived from [`DotNetLogger`](../../baun-tools-dotnet/dotnetlogger/) to change how the output of all `dotnet` commands is logged, or use `Logger(...)` of a command to change it for that command only.
+Gets or sets the logger that commands created afterwards use. Defaults to a [`DotNetLogger`](../../baun-tools-dotnet/dotnetlogger/). Set it to a class derived from [`DotNetLogger`](../../baun-tools-dotnet/dotnetlogger/) to change how the output of all `dotnet` commands is logged, or call `Logger(...)` on a command to change it for that command only.
 
 ## Methods
 
@@ -62,11 +62,11 @@ Parameters:
 public static ToolCommand Command(params string[] arguments)
 ```
 
-Returns a command that runs `dotnet` with `arguments`, to add more arguments to and run with [`ToolCommand.RunAsync`](../../baun/toolcommand/#runasync).
+Returns a command that runs `dotnet` with `arguments`. Add more arguments with [`ToolCommand.Arguments`](../../baun/toolcommand/#argumentsstring) if needed, then run it with [`ToolCommand.RunAsync`](../../baun/toolcommand/#runasync).
 
 Parameters:
 
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+- `arguments`: The arguments. An argument with spaces doesn't need quotes.
 
 ### NuGetPush
 

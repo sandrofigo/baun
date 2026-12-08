@@ -214,7 +214,7 @@ Gets the number of days the logs and artifacts of the run are kept, from `GITHUB
 public static long? RunAttempt { get; }
 ```
 
-Gets the attempt of the workflow run, starting at 1 and counting re-runs, from `GITHUB_RUN_ATTEMPT`.
+Gets the attempt number of the workflow run, which starts at 1 and goes up with each re-run, from `GITHUB_RUN_ATTEMPT`.
 
 ### RunId
 

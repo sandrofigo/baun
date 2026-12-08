@@ -216,7 +216,8 @@ public static class GitHubActions
     public static long? RunNumber => GetNumber("GITHUB_RUN_NUMBER");
 
     /// <summary>
-    /// Gets the attempt of the workflow run, starting at 1 and counting re-runs, from <c>GITHUB_RUN_ATTEMPT</c>.
+    /// Gets the attempt number of the workflow run, which starts at 1 and goes up with each re-run, from
+    /// <c>GITHUB_RUN_ATTEMPT</c>.
     /// </summary>
     public static long? RunAttempt => GetNumber("GITHUB_RUN_ATTEMPT");
 

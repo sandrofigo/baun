@@ -1,13 +1,13 @@
 namespace Baun.Tools.DotNet;
 
 /// <summary>
-/// Runs <c>dotnet</c>, with typed commands such as <see cref="Build"/>, <see cref="Test"/> and <see cref="Pack"/>, and
-/// writes its output with <see cref="Logger"/>, which logs errors and warnings of MSBuild as such.
+/// Runs <c>dotnet</c> through typed commands such as <see cref="Build"/>, <see cref="Test"/> and <see cref="Pack"/>.
+/// The output is written with <see cref="Logger"/>, which logs MSBuild errors and warnings as errors and warnings.
 /// </summary>
 /// <remarks>
-/// Each typed command adds options with methods of its own, such as <c>Configuration("Release")</c>, and still takes
-/// any argument with <c>Arguments</c> and <c>Secret</c>. Run it with <c>RunAsync</c>, or with <c>Run</c>, which
-/// waits for <c>dotnet</c> to exit:
+/// Each typed command has its own methods for options, such as <c>Configuration("Release")</c>, and still accepts any
+/// argument through <c>Arguments</c> and <c>Secret</c>. Run it with <c>RunAsync</c>, or with <c>Run</c> to wait for
+/// <c>dotnet</c> to exit:
 /// <code>
 /// await DotNet.Pack(Solution).Configuration("Release").Output(ArtifactsDirectory).Version("1.2.3").RunAsync();
 /// </code>
@@ -23,9 +23,9 @@ public static class DotNet
     private static ToolLogger logger = new DotNetLogger();
 
     /// <summary>
-    /// Gets or sets the logger of the commands created from now on. Defaults to a <see cref="DotNetLogger"/>. Set it to
-    /// a class derived from <see cref="DotNetLogger"/> to change how the output of all <c>dotnet</c> commands is
-    /// logged, or use <c>Logger(...)</c> of a command to change it for that command only.
+    /// Gets or sets the logger that commands created afterwards use. Defaults to a <see cref="DotNetLogger"/>. Set it
+    /// to a class derived from <see cref="DotNetLogger"/> to change how the output of all <c>dotnet</c> commands is
+    /// logged, or call <c>Logger(...)</c> on a command to change it for that command only.
     /// </summary>
     public static ToolLogger Logger
     {
@@ -34,10 +34,10 @@ public static class DotNet
     }
 
     /// <summary>
-    /// Returns a command that runs <c>dotnet</c> with <paramref name="arguments"/>, to add more arguments to and run with
-    /// <see cref="ToolCommand.RunAsync"/>.
+    /// Returns a command that runs <c>dotnet</c> with <paramref name="arguments"/>. Add more arguments with
+    /// <see cref="ToolCommand.Arguments(string[])"/> if needed, then run it with <see cref="ToolCommand.RunAsync"/>.
     /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
+    /// <param name="arguments">The arguments. An argument with spaces doesn't need quotes.</param>
     public static ToolCommand Command(params string[] arguments) =>
         Tool.Command(FileName).Logger(Logger).Arguments(arguments);
 

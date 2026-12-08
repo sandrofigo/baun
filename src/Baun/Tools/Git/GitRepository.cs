@@ -1,9 +1,9 @@
 namespace Baun.Tools.Git;
 
 /// <summary>
-/// A git repository, read through a directory in it: <see cref="GetCurrentTagAsync"/>, <see cref="GetCurrentTagsAsync"/>,
-/// <see cref="GetDefaultBranchAsync"/>, <see cref="GetCurrentBranchAsync"/>, <see cref="GetBranchesAsync"/> and
-/// <see cref="GetRemoteBranchesAsync"/> run git in <see cref="Directory"/>, like their counterparts on <see cref="Git"/>.
+/// A git repository, accessed through a directory in it. Its methods, such as <see cref="GetCurrentTagAsync"/> and
+/// <see cref="GetCurrentBranchAsync"/>, run git in <see cref="Directory"/> and work like their counterparts on
+/// <see cref="Git"/>.
 /// </summary>
 /// <remarks>
 /// Use <see cref="Current"/> for the repository of the build, or create one for another repository, such as
@@ -39,7 +39,7 @@ public sealed class GitRepository
     /// tag. If it has several, it returns the one with the highest version. It's the same as
     /// <see cref="Git.GetCurrentTagAsync"/>.
     /// </summary>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public Task<string?> GetCurrentTagAsync(CancellationToken cancellationToken = default) =>
         Git.GetCurrentTagAsync(Directory, cancellationToken);
@@ -48,7 +48,7 @@ public sealed class GitRepository
     /// Returns all tags of the commit that is checked out, such as <c>v1.2.3</c> and <c>latest</c>, sorted by version
     /// with the highest first, or an empty list if it has no tag. It's the same as <see cref="Git.GetCurrentTagsAsync"/>.
     /// </summary>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public Task<IReadOnlyList<string>> GetCurrentTagsAsync(CancellationToken cancellationToken = default) =>
         Git.GetCurrentTagsAsync(Directory, cancellationToken);
@@ -59,7 +59,7 @@ public sealed class GitRepository
     /// <see cref="Git.GetDefaultBranchAsync"/>.
     /// </summary>
     /// <param name="remote">The remote whose default branch to return. Defaults to <c>origin</c>.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">
     /// git failed, for example because <see cref="Directory"/> isn't in a repository or the remote couldn't be reached.
     /// </exception>
@@ -70,7 +70,7 @@ public sealed class GitRepository
     /// Returns the branch that is checked out, such as <c>main</c>, or <see langword="null"/> if no branch is checked out,
     /// such as when a CI server checks out a tag or a pull request. It's the same as <see cref="Git.GetCurrentBranchAsync"/>.
     /// </summary>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public Task<string?> GetCurrentBranchAsync(CancellationToken cancellationToken = default) =>
         Git.GetCurrentBranchAsync(Directory, cancellationToken);
@@ -79,7 +79,7 @@ public sealed class GitRepository
     /// Returns the local branches of the repository, such as <c>main</c> and <c>feature/login</c>, sorted by name, or an
     /// empty list if it has none, such as before the first commit. It's the same as <see cref="Git.GetBranchesAsync"/>.
     /// </summary>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public Task<IReadOnlyList<string>> GetBranchesAsync(CancellationToken cancellationToken = default) =>
         Git.GetBranchesAsync(Directory, cancellationToken);
@@ -91,7 +91,7 @@ public sealed class GitRepository
     /// <see cref="Git.GetRemoteBranchesAsync"/>.
     /// </summary>
     /// <param name="remote">The remote whose branches to return. Defaults to <c>origin</c>.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public Task<IReadOnlyList<string>> GetRemoteBranchesAsync(string remote = Git.DefaultRemote, CancellationToken cancellationToken = default) =>
         Git.GetRemoteBranchesAsync(Directory, remote, cancellationToken);
@@ -100,7 +100,7 @@ public sealed class GitRepository
     /// Returns the tag of the commit that is checked out, like <see cref="GetCurrentTagAsync"/>, but waits for git to exit.
     /// It's the same as <see cref="Git.GetCurrentTag"/>.
     /// </summary>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public string? GetCurrentTag(CancellationToken cancellationToken = default) =>
         Git.GetCurrentTag(Directory, cancellationToken);
@@ -109,7 +109,7 @@ public sealed class GitRepository
     /// Returns all tags of the commit that is checked out, like <see cref="GetCurrentTagsAsync"/>, but waits for git to
     /// exit. It's the same as <see cref="Git.GetCurrentTags"/>.
     /// </summary>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public IReadOnlyList<string> GetCurrentTags(CancellationToken cancellationToken = default) =>
         Git.GetCurrentTags(Directory, cancellationToken);
@@ -119,7 +119,7 @@ public sealed class GitRepository
     /// to exit. It's the same as <see cref="Git.GetDefaultBranch"/>.
     /// </summary>
     /// <param name="remote">The remote whose default branch to return. Defaults to <c>origin</c>.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">
     /// git failed, for example because <see cref="Directory"/> isn't in a repository or the remote couldn't be reached.
     /// </exception>
@@ -130,7 +130,7 @@ public sealed class GitRepository
     /// Returns the branch that is checked out, like <see cref="GetCurrentBranchAsync"/>, but waits for git to exit. It's the
     /// same as <see cref="Git.GetCurrentBranch"/>.
     /// </summary>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public string? GetCurrentBranch(CancellationToken cancellationToken = default) =>
         Git.GetCurrentBranch(Directory, cancellationToken);
@@ -139,7 +139,7 @@ public sealed class GitRepository
     /// Returns the local branches of the repository, like <see cref="GetBranchesAsync"/>, but waits for git to exit. It's the
     /// same as <see cref="Git.GetBranches"/>.
     /// </summary>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public IReadOnlyList<string> GetBranches(CancellationToken cancellationToken = default) =>
         Git.GetBranches(Directory, cancellationToken);
@@ -149,7 +149,7 @@ public sealed class GitRepository
     /// waits for git to exit. It's the same as <see cref="Git.GetRemoteBranches"/>.
     /// </summary>
     /// <param name="remote">The remote whose branches to return. Defaults to <c>origin</c>.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example because <see cref="Directory"/> isn't in a repository.</exception>
     public IReadOnlyList<string> GetRemoteBranches(string remote = Git.DefaultRemote, CancellationToken cancellationToken = default) =>
         Git.GetRemoteBranches(Directory, remote, cancellationToken);

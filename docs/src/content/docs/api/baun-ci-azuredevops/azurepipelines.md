@@ -1,6 +1,6 @@
 ---
 title: "AzurePipelines"
-description: "Information about the Azure Pipelines pipeline run the build runs in, read from the predefined variables that Azure Pipelines sets."
+description: "Information about the Azure Pipelines run that the build runs in, read from the predefined variables that Azure Pipelines sets."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.CI.AzureDevOps`
 public static class AzurePipelines
 ```
 
-Information about the Azure Pipelines pipeline run the build runs in, read from the [predefined variables](https://learn.microsoft.com/en-us/azure/devops/pipelines/build/variables) that Azure Pipelines sets.
+Information about the Azure Pipelines run that the build runs in, read from the [predefined variables](https://learn.microsoft.com/en-us/azure/devops/pipelines/build/variables) that Azure Pipelines sets.
 
 Each property reads its environment variable when it's used, so setting the variable yourself works too.
 

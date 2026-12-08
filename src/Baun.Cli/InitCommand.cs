@@ -22,7 +22,7 @@ internal enum BuildKind
 }
 
 /// <summary>
-/// Implements <c>baun init</c>, which creates a new build, and by default bootstrap scripts that run it on machines
+/// Implements <c>baun init</c>, which creates a new build and, by default, bootstrap scripts that run it on machines
 /// without the .NET SDK.
 /// </summary>
 internal sealed class InitCommand(IAnsiConsole console, CliContext context) : AsyncCommand<InitCommand.Settings>
@@ -53,8 +53,8 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
             : CreateBuildAsync(settings, cancellationToken);
 
     /// <summary>
-    /// Writes the bootstrap scripts of an existing build, and the IDE settings of a project build, overwriting
-    /// existing ones, and creates <c>.baun/parameters.json</c> if it's missing. The build itself is left alone.
+    /// Writes the bootstrap scripts of an existing build and, for a project build, its IDE settings, overwriting
+    /// existing ones. Also creates <c>.baun/parameters.json</c> if it's missing. The build itself is left alone.
     /// </summary>
     private async Task<int> UpdateBootstrapScriptsAsync(BuildLocation build, Settings settings, CancellationToken cancellationToken)
     {
@@ -90,11 +90,11 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
     }
 
     /// <summary>
-    /// Creates an empty <c>.baun/parameters.json</c> unless it already exists: in the nearest <c>.baun</c> folder of the
-    /// current folder or its parents, where the build reads it, or in a new <c>.baun</c> folder in the current folder.
-    /// It holds the user's parameter values, so it's never overwritten. Also ignores the temp folder of baun in
-    /// <c>.baun/.gitignore</c>, and with <paramref name="bootstrap"/> the SDK folder of the bootstrap scripts, which
-    /// install it into the same <c>.baun</c> folder.
+    /// Creates an empty <c>.baun/parameters.json</c> unless it already exists. It goes in the nearest <c>.baun</c>
+    /// folder of the current folder or its parents, where the build reads it, or else in a new <c>.baun</c> folder in
+    /// the current folder. The file holds the user's parameter values, so it's never overwritten. Also adds baun's temp
+    /// folder to <c>.baun/.gitignore</c>, and with <paramref name="bootstrap"/> the folder that the bootstrap scripts
+    /// install the SDK into, in the same <c>.baun</c> folder.
     /// </summary>
     private async Task CreateParametersFileAsync(bool bootstrap, CancellationToken cancellationToken)
     {
@@ -131,8 +131,8 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
     }
 
     /// <summary>
-    /// Creates a new build, <c>.baun/parameters.json</c> and by default its bootstrap scripts. Existing build files and
-    /// parameters are never overwritten, but existing bootstrap scripts and the IDE settings of a project
+    /// Creates a new build, <c>.baun/parameters.json</c> and, by default, its bootstrap scripts. Existing build files
+    /// and parameters are never overwritten, but existing bootstrap scripts and the IDE settings of a project
     /// build are.
     /// </summary>
     private async Task<int> CreateBuildAsync(Settings settings, CancellationToken cancellationToken)
@@ -262,9 +262,8 @@ internal sealed class InitCommand(IAnsiConsole console, CliContext context) : As
 
     /// <summary>
     /// Asks whether to add the new build project to a solution (<c>.sln</c> or <c>.slnx</c>) in the current folder or
-    /// its subfolders, and
-    /// adds it to the root of the solution with <c>dotnet sln add</c>, excluded from the solution's build. Doesn't ask,
-    /// and doesn't add it, when there is no solution or baun init can't ask.
+    /// its subfolders. If so, adds it to the root of the solution with <c>dotnet sln add</c> and excludes it from the
+    /// solution's build. Does nothing when there's no solution or baun init can't ask.
     /// </summary>
     private async Task AddToSolutionAsync(AbsolutePath projectFile, CancellationToken cancellationToken)
     {

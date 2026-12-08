@@ -5,8 +5,8 @@ using System.Runtime.CompilerServices;
 namespace Baun;
 
 /// <summary>
-/// Checks collections inline. The <c>Is</c> methods return whether a check holds, the <c>Not</c> methods return the
-/// checked collection and fail the step like <see cref="Assert"/> when the check doesn't hold:
+/// Checks collections inline. The <c>Is</c> methods return whether a check holds. The <c>Not</c> methods return the
+/// checked collection, and fail the step like <see cref="Assert"/> when the check doesn't hold:
 /// <code>
 /// var packages = OutputDirectory.GlobFiles("*.nupkg").NotEmpty();
 /// if (Projects.IsNullOrEmpty()) { ... }
@@ -14,7 +14,7 @@ namespace Baun;
 /// </summary>
 /// <remarks>
 /// The checks without <c>Null</c> in their name are for collections that can't be <see langword="null"/>. The checks
-/// look at the first item only, so they don't go through a lazy collection.
+/// only look at the first item, so they don't enumerate a whole lazy collection.
 /// </remarks>
 public static class CollectionExtensions
 {

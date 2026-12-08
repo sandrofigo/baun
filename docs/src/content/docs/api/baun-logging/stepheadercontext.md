@@ -1,6 +1,6 @@
 ---
 title: "StepHeaderContext"
-description: "The heading to write, which LoggingConfiguration.StepHeader gets."
+description: "The heading to write, passed to LoggingConfiguration.StepHeader."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Logging`
 public sealed class StepHeaderContext
 ```
 
-The heading to write, which [`LoggingConfiguration.StepHeader`](../../baun-logging/loggingconfiguration/#stepheader) gets.
+The heading to write, passed to [`LoggingConfiguration.StepHeader`](../../baun-logging/loggingconfiguration/#stepheader).
 
 ## Properties
 

@@ -1,6 +1,6 @@
 ---
 title: "DotNetNuGetPushCommand"
-description: "A dotnet nuget push command, which DotNet.NuGetPush creates."
+description: "A dotnet nuget push command, created by DotNet.NuGetPush."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.DotNet` · Inherits from [`ToolCommand<DotNetNuGetPushCom
 public sealed class DotNetNuGetPushCommand : ToolCommand<DotNetNuGetPushCommand>
 ```
 
-A `dotnet nuget push` command, which [`DotNet.NuGetPush`](../../baun-tools-dotnet/dotnet/#nugetpush) creates.
+A `dotnet nuget push` command, created by [`DotNet.NuGetPush`](../../baun-tools-dotnet/dotnet/#nugetpush).
 
 ## Methods
 

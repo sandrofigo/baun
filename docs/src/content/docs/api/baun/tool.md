@@ -12,7 +12,7 @@ public static class Tool
 
 Runs command-line tools, such as `dotnet` or `git`, and writes their output to the log.
 
-Each run first logs the command as [`LogLevel.Information`](../../baun-logging/loglevel/), such as `› dotnet test`. Arguments added with [`ToolCommand.Secret`](../../baun/toolcommand/#secret) are logged as `***`, also where the tool writes them.
+Each run first logs the command as [`LogLevel.Information`](../../baun-logging/loglevel/), such as `› dotnet test`. Arguments added with [`ToolCommand.Secret`](../../baun/toolcommand/#secret) are logged as `***`, including in the tool's output.
 
 Each line the tool writes goes to a [`ToolLogger`](../../baun/toollogger/), which picks its level. The default one, [`Logger`](#logger), logs each line of the standard output as [`LogLevel.Debug`](../../baun-logging/loglevel/), and each line of the standard error as [`LogLevel.Warning`](../../baun-logging/loglevel/), since many tools write progress there. The lines are logged as they are, so braces in them don't count as message template properties.
 
@@ -24,7 +24,7 @@ Each line the tool writes goes to a [`ToolLogger`](../../baun/toollogger/), whic
 public static ToolLogger Logger { get; set; }
 ```
 
-Gets or sets the logger of the commands [`Command`](#command) creates from now on. Defaults to [`ToolLogger.Default`](../../baun/toollogger/#default).
+Gets or sets the logger that commands created afterwards with [`Command`](#command) use. Defaults to [`ToolLogger.Default`](../../baun/toollogger/#default).
 
 ## Methods
 
@@ -34,7 +34,7 @@ Gets or sets the logger of the commands [`Command`](#command) creates from now o
 public static ToolCommand Command(string fileName)
 ```
 
-Returns a command that runs `fileName`, to add arguments to and run with [`ToolCommand.RunAsync`](../../baun/toolcommand/#runasync).
+Returns a command that runs `fileName`. Add arguments with [`ToolCommand.Arguments`](../../baun/toolcommand/#argumentsstring), then run it with [`ToolCommand.RunAsync`](../../baun/toolcommand/#runasync).
 
 Parameters:
 
@@ -51,9 +51,9 @@ Runs `fileName` with `arguments`, and throws if it fails. Like [`RunAsync`](#run
 Parameters:
 
 - `fileName`: The tool to run, such as `dotnet`. It's searched in the `PATH`.
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+- `arguments`: The arguments. An argument with spaces doesn't need quotes.
 - `workingDirectory`: The directory to run the tool in, or `null` for the current one.
-- `cancellationToken`: Stops the tool, with the processes it started, when it's canceled.
+- `cancellationToken`: Stops the tool and the processes it started when canceled.
 
 Returns: What the tool wrote.
 
@@ -72,7 +72,7 @@ Runs `fileName` with `arguments` in the current directory, and throws if it fail
 Parameters:
 
 - `fileName`: The tool to run, such as `dotnet`. It's searched in the `PATH`.
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+- `arguments`: The arguments. An argument with spaces doesn't need quotes.
 
 Returns: What the tool wrote.
 
@@ -91,9 +91,9 @@ Runs `fileName` with `arguments`, and throws if it fails.
 Parameters:
 
 - `fileName`: The tool to run, such as `dotnet`. It's searched in the `PATH`.
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+- `arguments`: The arguments. An argument with spaces doesn't need quotes.
 - `workingDirectory`: The directory to run the tool in, or `null` for the current one.
-- `cancellationToken`: Stops the tool, with the processes it started, when it's canceled.
+- `cancellationToken`: Stops the tool and the processes it started when canceled.
 
 Returns: What the tool wrote.
 
@@ -112,7 +112,7 @@ Runs `fileName` with `arguments` in the current directory, and throws if it fail
 Parameters:
 
 - `fileName`: The tool to run, such as `dotnet`. It's searched in the `PATH`.
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+- `arguments`: The arguments. An argument with spaces doesn't need quotes.
 
 Returns: What the tool wrote.
 

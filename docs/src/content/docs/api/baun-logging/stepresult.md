@@ -1,6 +1,6 @@
 ---
 title: "StepResult"
-description: "The result of a step of a run, which BuildSummaryContext lists."
+description: "The result of a step in a run, as listed by BuildSummaryContext."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Logging`
 public sealed record StepResult
 ```
 
-The result of a step of a run, which [`BuildSummaryContext`](../../baun-logging/buildsummarycontext/) lists.
+The result of a step in a run, as listed by [`BuildSummaryContext`](../../baun-logging/buildsummarycontext/).
 
 ## Constructors
 
@@ -20,7 +20,7 @@ The result of a step of a run, which [`BuildSummaryContext`](../../baun-logging/
 public StepResult(string Name, StepStatus Status, TimeSpan? Duration)
 ```
 
-The result of a step of a run, which [`BuildSummaryContext`](../../baun-logging/buildsummarycontext/) lists.
+The result of a step in a run, as listed by [`BuildSummaryContext`](../../baun-logging/buildsummarycontext/).
 
 Parameters:
 

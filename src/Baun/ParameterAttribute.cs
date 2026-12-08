@@ -25,8 +25,8 @@ namespace Baun;
 /// <c>const</c> field, a property without a setter or an unsupported type.
 /// <para>
 /// A parameter of a non-nullable reference type without an initial value, such as <c>Solution Solution;</c>, is
-/// required: baun fails before any step runs if it has no value, and it doesn't need <c>= null!</c>. When only some steps
-/// need a parameter, make it nullable and declare it on those steps with <see cref="StepBuilder.Requires"/>.
+/// required. If it has no value, baun fails before any step runs, so it doesn't need <c>= null!</c>. When only some
+/// steps need a parameter, make it nullable and declare it on those steps with <see cref="StepBuilder.Requires"/>.
 /// </para>
 /// </remarks>
 /// <param name="description">The description shown in the build's help.</param>

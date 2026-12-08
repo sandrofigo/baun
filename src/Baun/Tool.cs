@@ -8,7 +8,7 @@ namespace Baun;
 /// <remarks>
 /// <para>
 /// Each run first logs the command as <see cref="LogLevel.Information"/>, such as <c>› dotnet test</c>. Arguments
-/// added with <see cref="ToolCommand.Secret"/> are logged as <c>***</c>, also where the tool writes them.
+/// added with <see cref="ToolCommand.Secret"/> are logged as <c>***</c>, including in the tool's output.
 /// </para>
 /// <para>
 /// Each line the tool writes goes to a <see cref="ToolLogger"/>, which picks its level. The default one, <see cref="Logger"/>,
@@ -22,7 +22,7 @@ public static class Tool
     private static ToolLogger logger = ToolLogger.Default;
 
     /// <summary>
-    /// Gets or sets the logger of the commands <see cref="Command"/> creates from now on. Defaults to
+    /// Gets or sets the logger that commands created afterwards with <see cref="Command"/> use. Defaults to
     /// <see cref="ToolLogger.Default"/>.
     /// </summary>
     public static ToolLogger Logger
@@ -32,8 +32,8 @@ public static class Tool
     }
 
     /// <summary>
-    /// Returns a command that runs <paramref name="fileName"/>, to add arguments to and run with
-    /// <see cref="ToolCommand.RunAsync"/>.
+    /// Returns a command that runs <paramref name="fileName"/>. Add arguments with
+    /// <see cref="ToolCommand.Arguments(string[])"/>, then run it with <see cref="ToolCommand.RunAsync"/>.
     /// </summary>
     /// <param name="fileName">The tool to run, such as <c>dotnet</c>. It's searched in the <c>PATH</c>.</param>
     public static ToolCommand Command(string fileName) => new ToolCommand(fileName).Logger(Logger);
@@ -43,7 +43,7 @@ public static class Tool
     /// </summary>
     /// <param name="fileName">The tool to run, such as <c>dotnet</c>. It's searched in the <c>PATH</c>.</param>
     /// <param name="arguments">
-    /// The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+    /// The arguments. An argument with spaces doesn't need quotes.
     /// </param>
     /// <returns>What the tool wrote.</returns>
     /// <exception cref="ToolException">The tool exited with a code other than 0.</exception>
@@ -55,10 +55,10 @@ public static class Tool
     /// </summary>
     /// <param name="fileName">The tool to run, such as <c>dotnet</c>. It's searched in the <c>PATH</c>.</param>
     /// <param name="arguments">
-    /// The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+    /// The arguments. An argument with spaces doesn't need quotes.
     /// </param>
     /// <param name="workingDirectory">The directory to run the tool in, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops the tool, with the processes it started, when it's canceled.</param>
+    /// <param name="cancellationToken">Stops the tool and the processes it started when canceled.</param>
     /// <returns>What the tool wrote.</returns>
     /// <exception cref="ToolException">The tool exited with a code other than 0.</exception>
     public static Task<ToolResult> RunAsync(
@@ -74,7 +74,7 @@ public static class Tool
     /// </summary>
     /// <param name="fileName">The tool to run, such as <c>dotnet</c>. It's searched in the <c>PATH</c>.</param>
     /// <param name="arguments">
-    /// The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+    /// The arguments. An argument with spaces doesn't need quotes.
     /// </param>
     /// <returns>What the tool wrote.</returns>
     /// <exception cref="ToolException">The tool exited with a code other than 0.</exception>
@@ -87,10 +87,10 @@ public static class Tool
     /// </summary>
     /// <param name="fileName">The tool to run, such as <c>dotnet</c>. It's searched in the <c>PATH</c>.</param>
     /// <param name="arguments">
-    /// The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+    /// The arguments. An argument with spaces doesn't need quotes.
     /// </param>
     /// <param name="workingDirectory">The directory to run the tool in, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops the tool, with the processes it started, when it's canceled.</param>
+    /// <param name="cancellationToken">Stops the tool and the processes it started when canceled.</param>
     /// <returns>What the tool wrote.</returns>
     /// <exception cref="ToolException">The tool exited with a code other than 0.</exception>
     public static ToolResult Run(

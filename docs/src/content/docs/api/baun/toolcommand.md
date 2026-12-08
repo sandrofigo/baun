@@ -1,6 +1,6 @@
 ---
 title: "ToolCommand"
-description: "A command-line tool with its arguments, which Tool.Command creates."
+description: "A command-line tool with its arguments."
 editUrl: false
 ---
 
@@ -10,9 +10,9 @@ Namespace: `Baun`
 public sealed class ToolCommand
 ```
 
-A command-line tool with its arguments, which [`Tool.Command`](../../baun/tool/#command) creates.
+A command-line tool with its arguments. Create one with [`Tool.Command`](../../baun/tool/#command).
 
-A command doesn't change: each method returns a new command, so one can be the base of others. [`ToString`](#tostring) returns the command as it's logged, with secrets as `***`.
+A command is immutable: each method returns a new command, so one command can serve as the base of others. [`ToString`](#tostring) returns the command as it's logged, with secrets as `***`.
 
 ## Properties
 
@@ -44,7 +44,7 @@ Returns a command with `arguments` added.
 
 Parameters:
 
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+- `arguments`: The arguments. An argument with spaces doesn't need quotes.
 
 ### Arguments(string\[\])
 
@@ -56,7 +56,7 @@ Returns a command with `arguments` added.
 
 Parameters:
 
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+- `arguments`: The arguments. An argument with spaces doesn't need quotes.
 
 ### EnvironmentVariable
 
@@ -89,13 +89,13 @@ Parameters:
 public ToolResult Run(CancellationToken cancellationToken = default)
 ```
 
-Runs the tool, and throws if it fails, unless the command was created with [`AllowFailure`](#allowfailure). Like [`RunAsync`](#runasync), but waits for the tool to exit.
+Runs the tool and throws if it fails, unless the command was created with [`AllowFailure`](#allowfailure). Like [`RunAsync`](#runasync), but waits for the tool to exit.
 
 Parameters:
 
-- `cancellationToken`: Stops the tool, with the processes it started, when it's canceled.
+- `cancellationToken`: Stops the tool and the processes it started when canceled.
 
-Returns: What the tool wrote, as it wrote it, so including secrets, with its exit code.
+Returns: The exit code and output of the tool. The output isn't masked, so it includes secrets.
 
 Exceptions:
 
@@ -108,13 +108,13 @@ Exceptions:
 public Task<ToolResult> RunAsync(CancellationToken cancellationToken = default)
 ```
 
-Runs the tool, and throws if it fails, unless the command was created with [`AllowFailure`](#allowfailure).
+Runs the tool and throws if it fails, unless the command was created with [`AllowFailure`](#allowfailure).
 
 Parameters:
 
-- `cancellationToken`: Stops the tool, with the processes it started, when it's canceled.
+- `cancellationToken`: Stops the tool and the processes it started when canceled.
 
-Returns: What the tool wrote, as it wrote it, so including secrets, with its exit code.
+Returns: The exit code and output of the tool. The output isn't masked, so it includes secrets.
 
 Exceptions:
 
@@ -127,7 +127,7 @@ Exceptions:
 public ToolCommand Secret(string value)
 ```
 
-Returns a command with the secret `value`, such as an API key, added as an argument. It's passed as it is, but logged as `***`, also in the output of the tool.
+Returns a command with the secret `value`, such as an API key, added as an argument. The value is passed to the tool unchanged, but logged as `***`, including in the tool's output.
 
 Parameters:
 
@@ -139,7 +139,7 @@ Parameters:
 public ToolCommand SecretEnvironmentVariable(string name, string value)
 ```
 
-Returns a command that sets the environment variable `name` for the tool to the secret `value`, such as an API key. It's passed as it is, but logged as `***` in the output of the tool. Setting a variable again replaces its value.
+Returns a command that sets the environment variable `name` for the tool to the secret `value`, such as an API key. The value is passed to the tool unchanged, but logged as `***` in the tool's output. Setting a variable again replaces its value.
 
 Parameters:
 

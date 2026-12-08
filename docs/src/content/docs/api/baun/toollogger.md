@@ -54,7 +54,7 @@ Parameters:
 protected virtual void Write(ToolOutputLine line)
 ```
 
-Writes `line` to the log, with the level of [`GetLevel`](#getlevel).
+Writes `line` to the log, at the level that [`GetLevel`](#getlevel) returns.
 
 Parameters:
 

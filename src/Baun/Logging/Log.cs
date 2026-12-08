@@ -25,8 +25,8 @@ public static class Log
     internal const LogLevel DefaultLevel = LogLevel.Debug;
 
     /// <summary>
-    /// The backend of the build that runs in the current asynchronous flow, so builds that run in parallel, such as in
-    /// tests, each write to their own console.
+    /// The backend of the build that runs in the current asynchronous flow. It's tracked per flow so that builds
+    /// running in parallel, such as in tests, each write to their own console.
     /// </summary>
     private static readonly AsyncLocal<ILogBackend?> current = new();
 
@@ -38,7 +38,7 @@ public static class Log
     public static bool IsEnabled(LogLevel level) => Backend.IsEnabled(level);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Verbose"/>.
+    /// Writes a <see cref="LogLevel.Verbose"/> message.
     /// </summary>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
     /// <param name="propertyValues">The values of the names in the message, in order.</param>
@@ -47,7 +47,7 @@ public static class Log
         Write(LogLevel.Verbose, null, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Verbose"/> followed by an exception.
+    /// Writes a <see cref="LogLevel.Verbose"/> message followed by an exception.
     /// </summary>
     /// <param name="exception">The exception to write after the message.</param>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
@@ -57,7 +57,7 @@ public static class Log
         Write(LogLevel.Verbose, exception, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Debug"/>.
+    /// Writes a <see cref="LogLevel.Debug"/> message.
     /// </summary>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
     /// <param name="propertyValues">The values of the names in the message, in order.</param>
@@ -66,7 +66,7 @@ public static class Log
         Write(LogLevel.Debug, null, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Debug"/> followed by an exception.
+    /// Writes a <see cref="LogLevel.Debug"/> message followed by an exception.
     /// </summary>
     /// <param name="exception">The exception to write after the message.</param>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
@@ -76,7 +76,7 @@ public static class Log
         Write(LogLevel.Debug, exception, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Information"/>.
+    /// Writes a <see cref="LogLevel.Information"/> message.
     /// </summary>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
     /// <param name="propertyValues">The values of the names in the message, in order.</param>
@@ -85,7 +85,7 @@ public static class Log
         Write(LogLevel.Information, null, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Information"/> followed by an exception.
+    /// Writes a <see cref="LogLevel.Information"/> message followed by an exception.
     /// </summary>
     /// <param name="exception">The exception to write after the message.</param>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
@@ -95,7 +95,7 @@ public static class Log
         Write(LogLevel.Information, exception, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Warning"/>.
+    /// Writes a <see cref="LogLevel.Warning"/> message.
     /// </summary>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
     /// <param name="propertyValues">The values of the names in the message, in order.</param>
@@ -104,7 +104,7 @@ public static class Log
         Write(LogLevel.Warning, null, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Warning"/> followed by an exception.
+    /// Writes a <see cref="LogLevel.Warning"/> message followed by an exception.
     /// </summary>
     /// <param name="exception">The exception to write after the message.</param>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
@@ -114,7 +114,7 @@ public static class Log
         Write(LogLevel.Warning, exception, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Error"/>.
+    /// Writes a <see cref="LogLevel.Error"/> message.
     /// </summary>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
     /// <param name="propertyValues">The values of the names in the message, in order.</param>
@@ -123,7 +123,7 @@ public static class Log
         Write(LogLevel.Error, null, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Error"/> followed by an exception.
+    /// Writes a <see cref="LogLevel.Error"/> message followed by an exception.
     /// </summary>
     /// <param name="exception">The exception to write after the message.</param>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
@@ -133,7 +133,7 @@ public static class Log
         Write(LogLevel.Error, exception, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Fatal"/>.
+    /// Writes a <see cref="LogLevel.Fatal"/> message.
     /// </summary>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
     /// <param name="propertyValues">The values of the names in the message, in order.</param>
@@ -142,7 +142,7 @@ public static class Log
         Write(LogLevel.Fatal, null, messageTemplate, propertyValues);
 
     /// <summary>
-    /// Writes a message of <see cref="LogLevel.Fatal"/> followed by an exception.
+    /// Writes a <see cref="LogLevel.Fatal"/> message followed by an exception.
     /// </summary>
     /// <param name="exception">The exception to write after the message.</param>
     /// <param name="messageTemplate">The message, with the names of its values in braces.</param>
@@ -158,8 +158,8 @@ public static class Log
         Write(level, null, text.Replace("{", "{{").Replace("}", "}}"), []);
 
     /// <summary>
-    /// Writes <paramref name="commandLine"/>, a command that runs, as <see cref="LogLevel.Information"/>, such as
-    /// <c>› dotnet test</c>.
+    /// Writes <paramref name="commandLine"/>, a command being run, as an <see cref="LogLevel.Information"/> message,
+    /// such as <c>› dotnet test</c>.
     /// </summary>
     internal static void WriteCommand(string commandLine) =>
         Write(LogLevel.Information, null, "{Command}", [new CommandLine(commandLine)]);

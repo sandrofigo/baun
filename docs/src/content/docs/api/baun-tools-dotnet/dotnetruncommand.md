@@ -1,6 +1,6 @@
 ---
 title: "DotNetRunCommand"
-description: "A dotnet run command, which DotNet.Run creates."
+description: "A dotnet run command, created by DotNet.Run."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.DotNet` · Inherits from [`DotNetMSBuildCommand<DotNetRun
 public sealed class DotNetRunCommand : DotNetMSBuildCommand<DotNetRunCommand>
 ```
 
-A `dotnet run` command, which [`DotNet.Run`](../../baun-tools-dotnet/dotnet/#run) creates.
+A `dotnet run` command, created by [`DotNet.Run`](../../baun-tools-dotnet/dotnet/#run).
 
 ## Methods
 
@@ -209,7 +209,7 @@ Parameters:
 public DotNetRunCommand SelfContained(bool selfContained = true)
 ```
 
-Adds `--self-contained` or `--no-self-contained`, whether to include the .NET runtime with the app.
+Adds `--self-contained` or `--no-self-contained`: whether to include the .NET runtime with the app.
 
 Parameters:
 

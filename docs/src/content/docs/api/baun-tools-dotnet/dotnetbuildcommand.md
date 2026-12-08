@@ -1,6 +1,6 @@
 ---
 title: "DotNetBuildCommand"
-description: "A dotnet build command, which DotNet.Build creates."
+description: "A dotnet build command, created by DotNet.Build."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.DotNet` · Inherits from [`DotNetMSBuildCommand<DotNetBui
 public sealed class DotNetBuildCommand : DotNetMSBuildCommand<DotNetBuildCommand>
 ```
 
-A `dotnet build` command, which [`DotNet.Build`](../../baun-tools-dotnet/dotnet/#build) creates.
+A `dotnet build` command, created by [`DotNet.Build`](../../baun-tools-dotnet/dotnet/#build).
 
 ## Methods
 
@@ -64,7 +64,7 @@ Parameters:
 public DotNetBuildCommand SelfContained(bool selfContained = true)
 ```
 
-Adds `--self-contained` or `--no-self-contained`, whether to include the .NET runtime with the app.
+Adds `--self-contained` or `--no-self-contained`: whether to include the .NET runtime with the app.
 
 Parameters:
 

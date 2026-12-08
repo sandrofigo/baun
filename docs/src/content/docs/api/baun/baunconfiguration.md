@@ -12,7 +12,7 @@ public sealed class BaunConfiguration
 
 The configuration of a build, which [`IConfigureBuild.Configure`](../../baun/iconfigurebuild/#configure) changes.
 
-Each hook can be added more than once. Hooks run in the order they are added, after the hook interface of the same name when the build implements it, and fail the same way (see [`IOnStepStarted`](../../baun/ionstepstarted/) and the other hook interfaces).
+Each hook can be added more than once, and the added hooks run in the order they were added. If the build implements the hook interface of the same name, such as [`IOnStepStarted`](../../baun/ionstepstarted/), they run after it. They fail the same way as that interface.
 
 ## Constructors
 

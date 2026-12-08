@@ -1,6 +1,6 @@
 ---
 title: "ToolStream"
-description: "The stream of a tool that a line of its output comes from."
+description: "The output stream of a tool that a line came from."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun`
 public enum ToolStream
 ```
 
-The stream of a tool that a line of its output comes from.
+The output stream of a tool that a line came from.
 
 ## Values
 

@@ -31,8 +31,8 @@ partial class AbsolutePath
     }
 
     /// <summary>
-    /// Creates the directory at this path, or deletes everything in it if it already exists, such as for an output
-    /// directory at the start of a build.
+    /// Creates the directory at this path, or empties it if it already exists. Use it, for example, to start a build
+    /// with an empty output directory.
     /// </summary>
     /// <returns>This path.</returns>
     public AbsolutePath CreateOrCleanDirectory()
@@ -51,7 +51,8 @@ partial class AbsolutePath
     }
 
     /// <summary>
-    /// Deletes the file or the directory, with everything in it, at this path. Does nothing if neither exists.
+    /// Deletes the file or directory at this path, including everything in the directory. Does nothing if neither
+    /// exists.
     /// </summary>
     /// <remarks>Read-only files and directories, such as those in a <c>.git</c> folder, are deleted too.</remarks>
     public void Delete()
@@ -69,10 +70,14 @@ partial class AbsolutePath
     }
 
     /// <summary>
-    /// Copies the file or the directory, with everything in it, at this path to <paramref name="target"/>, creating
-    /// the parent directories of <paramref name="target"/>. A directory is merged into an existing one.
+    /// Copies the file or directory at this path, including everything in the directory, to <paramref name="target"/>.
+    /// Creates the parent directories of <paramref name="target"/> if needed. If the target directory already exists,
+    /// the copied files are merged into it.
     /// </summary>
-    /// <param name="target">The path of the copy, not the directory to copy into: use <c>directory / path.Name</c> for that.</param>
+    /// <param name="target">
+    /// The path of the copy, not the directory to copy into. To copy into a directory, pass
+    /// <c>directory / path.Name</c>.
+    /// </param>
     /// <param name="overwrite">Whether to overwrite existing files. Otherwise an existing file throws.</param>
     /// <returns><paramref name="target"/>.</returns>
     /// <exception cref="FileNotFoundException">Neither a file nor a directory exists at this path.</exception>
@@ -114,10 +119,12 @@ partial class AbsolutePath
     }
 
     /// <summary>
-    /// Moves the file or the directory at this path to <paramref name="target"/>, creating the parent directories of
-    /// <paramref name="target"/>.
+    /// Moves the file or directory at this path to <paramref name="target"/>. Creates the parent directories of
+    /// <paramref name="target"/> if needed.
     /// </summary>
-    /// <param name="target">The new path, not the directory to move into: use <c>directory / path.Name</c> for that.</param>
+    /// <param name="target">
+    /// The new path, not the directory to move into. To move into a directory, pass <c>directory / path.Name</c>.
+    /// </param>
     /// <param name="overwrite">
     /// Whether to replace an existing file or directory at <paramref name="target"/>. Otherwise an existing one throws.
     /// </param>
@@ -182,7 +189,7 @@ partial class AbsolutePath
 
     /// <summary>
     /// Returns whether <paramref name="exception"/> from <see cref="Directory.Move"/> means that <paramref name="target"/>
-    /// is on another volume. Unix paths all have the root <c>/</c>, so only the error tells there.
+    /// is on another volume. On Unix every path has the root <c>/</c>, so only the error can tell.
     /// </summary>
     private bool IsOtherVolume(AbsolutePath target, IOException exception)
     {
@@ -207,7 +214,7 @@ partial class AbsolutePath
 
     /// <summary>
     /// Returns the directories in this directory and its subdirectories that match <paramref name="patterns"/>, sorted
-    /// by path, such as <c>**/bin</c>.
+    /// by path.
     /// </summary>
     /// <remarks>The patterns work as in <see cref="GlobFiles"/>.</remarks>
     /// <param name="patterns">The patterns to match, such as <c>**/bin</c>.</param>

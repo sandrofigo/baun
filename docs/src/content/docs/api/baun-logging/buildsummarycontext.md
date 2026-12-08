@@ -1,6 +1,6 @@
 ---
 title: "BuildSummaryContext"
-description: "The result of a run, which LoggingConfiguration.Summary and LoggingConfiguration.ResultLine get."
+description: "The result of a run, passed to LoggingConfiguration.Summary and LoggingConfiguration.ResultLine."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Logging`
 public sealed class BuildSummaryContext
 ```
 
-The result of a run, which [`LoggingConfiguration.Summary`](../../baun-logging/loggingconfiguration/#summary) and [`LoggingConfiguration.ResultLine`](../../baun-logging/loggingconfiguration/#resultline) get.
+The result of a run, passed to [`LoggingConfiguration.Summary`](../../baun-logging/loggingconfiguration/#summary) and [`LoggingConfiguration.ResultLine`](../../baun-logging/loggingconfiguration/#resultline).
 
 ## Properties
 

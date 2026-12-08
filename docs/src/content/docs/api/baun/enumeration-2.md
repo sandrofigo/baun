@@ -1,6 +1,6 @@
 ---
 title: "Enumeration<TSelf, TValue>"
-description: "The base class of an enumeration whose items have a value of any type, such as a string, unlike a C# enum."
+description: "The base class of an enumeration whose items can have values of any type, such as strings, unlike a C# enum."
 editUrl: false
 ---
 
@@ -11,7 +11,7 @@ public abstract class Enumeration<TSelf, TValue> : IComparable<TSelf>, IEquatabl
     where TSelf : Enumeration<TSelf, TValue>
 ```
 
-The base class of an enumeration whose items have a value of any type, such as a string, unlike a C# enum.
+The base class of an enumeration whose items can have values of any type, such as strings, unlike a C# enum.
 
 Declare each item as a `public static readonly` field (or a get-only static property) of the derived type. The name of the field is the [`Name`](#name) of the item:
 

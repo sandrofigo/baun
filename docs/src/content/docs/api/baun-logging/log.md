@@ -24,7 +24,7 @@ Builds write messages of [`LogLevel.Debug`](../../baun-logging/loglevel/) and ab
 public static void Debug(Exception? exception, string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Debug`](../../baun-logging/loglevel/) followed by an exception.
+Writes a [`LogLevel.Debug`](../../baun-logging/loglevel/) message followed by an exception.
 
 Parameters:
 
@@ -38,7 +38,7 @@ Parameters:
 public static void Debug(string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Debug`](../../baun-logging/loglevel/).
+Writes a [`LogLevel.Debug`](../../baun-logging/loglevel/) message.
 
 Parameters:
 
@@ -51,7 +51,7 @@ Parameters:
 public static void Error(Exception? exception, string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Error`](../../baun-logging/loglevel/) followed by an exception.
+Writes a [`LogLevel.Error`](../../baun-logging/loglevel/) message followed by an exception.
 
 Parameters:
 
@@ -65,7 +65,7 @@ Parameters:
 public static void Error(string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Error`](../../baun-logging/loglevel/).
+Writes a [`LogLevel.Error`](../../baun-logging/loglevel/) message.
 
 Parameters:
 
@@ -78,7 +78,7 @@ Parameters:
 public static void Fatal(Exception? exception, string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Fatal`](../../baun-logging/loglevel/) followed by an exception.
+Writes a [`LogLevel.Fatal`](../../baun-logging/loglevel/) message followed by an exception.
 
 Parameters:
 
@@ -92,7 +92,7 @@ Parameters:
 public static void Fatal(string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Fatal`](../../baun-logging/loglevel/).
+Writes a [`LogLevel.Fatal`](../../baun-logging/loglevel/) message.
 
 Parameters:
 
@@ -105,7 +105,7 @@ Parameters:
 public static void Information(Exception? exception, string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Information`](../../baun-logging/loglevel/) followed by an exception.
+Writes a [`LogLevel.Information`](../../baun-logging/loglevel/) message followed by an exception.
 
 Parameters:
 
@@ -119,7 +119,7 @@ Parameters:
 public static void Information(string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Information`](../../baun-logging/loglevel/).
+Writes a [`LogLevel.Information`](../../baun-logging/loglevel/) message.
 
 Parameters:
 
@@ -140,7 +140,7 @@ Returns whether messages of `level` are written.
 public static void Verbose(Exception? exception, string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Verbose`](../../baun-logging/loglevel/) followed by an exception.
+Writes a [`LogLevel.Verbose`](../../baun-logging/loglevel/) message followed by an exception.
 
 Parameters:
 
@@ -154,7 +154,7 @@ Parameters:
 public static void Verbose(string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Verbose`](../../baun-logging/loglevel/).
+Writes a [`LogLevel.Verbose`](../../baun-logging/loglevel/) message.
 
 Parameters:
 
@@ -167,7 +167,7 @@ Parameters:
 public static void Warning(Exception? exception, string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Warning`](../../baun-logging/loglevel/) followed by an exception.
+Writes a [`LogLevel.Warning`](../../baun-logging/loglevel/) message followed by an exception.
 
 Parameters:
 
@@ -181,7 +181,7 @@ Parameters:
 public static void Warning(string messageTemplate, params object?[] propertyValues)
 ```
 
-Writes a message of [`LogLevel.Warning`](../../baun-logging/loglevel/).
+Writes a [`LogLevel.Warning`](../../baun-logging/loglevel/) message.
 
 Parameters:
 

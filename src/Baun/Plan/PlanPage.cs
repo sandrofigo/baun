@@ -12,7 +12,7 @@ namespace Baun.Plan;
 internal sealed record PlanStep(string Name, IReadOnlyList<string> Dependencies, int? Order)
 {
     /// <summary>
-    /// Gets the names of the steps it runs after when they run too, from <c>After</c> and <c>Before</c>.
+    /// Gets the names of the steps it runs after if they also run, from <c>After</c> and <c>Before</c>.
     /// </summary>
     public IReadOnlyList<string> After { get; init; } = [];
 

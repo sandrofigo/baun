@@ -6,13 +6,13 @@ using Serilog.Parsing;
 namespace Baun.Logging;
 
 /// <summary>
-/// How a build writes log messages and step headings, which <see cref="BaunConfiguration.Logging"/> changes.
+/// How a build writes log messages and step headings. Change it with <see cref="BaunConfiguration.Logging"/>.
 /// </summary>
 public sealed class LoggingConfiguration
 {
     /// <summary>
-    /// The template of each log line unless <see cref="OutputTemplate"/> sets another one, such as
-    /// <c>14:03:52 INF Building App</c>. Build on it to add to the line, such as
+    /// The default template of each log line, which writes lines such as <c>14:03:52 INF Building App</c>.
+    /// <see cref="OutputTemplate"/> replaces it. To add to the line, build on it, such as
     /// <c>"{MachineName} " + LoggingConfiguration.DefaultOutputTemplate</c>.
     /// </summary>
     public const string DefaultOutputTemplate = "{Timestamp:HH:mm:ss} {Level:u3} {Message}";
@@ -99,12 +99,13 @@ public sealed class LoggingConfiguration
     }
 
     /// <summary>
-    /// Sets what writes the heading of each step, and of the warnings and errors before the summary. Defaults to
+    /// Sets how the heading of each step, and of the warnings and errors before the summary, is written. Defaults to
     /// <see cref="StepHeaders.Box"/>.
     /// </summary>
     /// <remarks>
     /// The heading is written outside CI only. On CI, each step is in a log group named after it instead. baun writes
-    /// nothing around the heading, so it also writes the empty lines it wants before or after it.
+    /// nothing around the heading, so <paramref name="header"/> also writes any empty lines it wants before or after
+    /// it.
     /// </remarks>
     /// <param name="header">Writes the heading, such as <see cref="StepHeaders.Underline"/>.</param>
     /// <returns>This configuration, to chain further calls.</returns>
@@ -117,7 +118,7 @@ public sealed class LoggingConfiguration
     }
 
     /// <summary>
-    /// Sets what writes the summary of the steps at the end of a run. Defaults to <see cref="Summaries.Table"/>.
+    /// Sets how the summary of the steps at the end of a run is written. Defaults to <see cref="Summaries.Table"/>.
     /// </summary>
     /// <remarks>
     /// If it throws, the error is logged and <see cref="Summaries.Table"/> is written instead. The result of the build
@@ -134,7 +135,7 @@ public sealed class LoggingConfiguration
     }
 
     /// <summary>
-    /// Sets what writes the last line of a run, after the summary. Defaults to <see cref="Summaries.ResultLine"/>.
+    /// Sets how the last line of a run, after the summary, is written. Defaults to <see cref="Summaries.ResultLine"/>.
     /// </summary>
     /// <remarks>
     /// If it throws, the error is logged and <see cref="Summaries.ResultLine"/> is written instead. The result of the
@@ -154,7 +155,8 @@ public sealed class LoggingConfiguration
     /// Changes the Serilog logger that writes the messages, such as to add a sink that writes them to a file too.
     /// </summary>
     /// <remarks>
-    /// It runs after baun sets up its own console output and minimum level, and can be called more than once.
+    /// <paramref name="configure"/> runs after baun sets up its own console output and minimum level. This method can
+    /// be called more than once.
     /// </remarks>
     /// <param name="configure">Changes the logger configuration.</param>
     /// <returns>This configuration, to chain further calls.</returns>

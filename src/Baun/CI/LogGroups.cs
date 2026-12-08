@@ -9,8 +9,8 @@ namespace Baun.CI;
 internal static class LogGroups
 {
     /// <summary>
-    /// The number of groups open in the current asynchronous flow, so builds that run in parallel, such as in tests,
-    /// don't share it.
+    /// The number of groups open in the current asynchronous flow. It's tracked per flow so that builds running in
+    /// parallel, such as in tests, don't share it.
     /// </summary>
     private static readonly AsyncLocal<int> depth = new();
 
@@ -36,7 +36,7 @@ internal static class LogGroups
     /// <param name="provider">The CI provider to write the group for.</param>
     /// <param name="name">The name of the group.</param>
     /// <param name="writeFallback">
-    /// Writes what stands for the group outside CI or inside another group. If it throws, no group is opened.
+    /// Writes what stands in for the group outside CI or inside another group. If it throws, no group is opened.
     /// </param>
     /// <returns>A scope that ends the group when it's disposed.</returns>
     public static IDisposable Begin(IAnsiConsole console, CIProviderType provider, string name, Action writeFallback)

@@ -28,8 +28,8 @@ internal static class Theme
     public static string Chevron(this IAnsiConsole console) => console.SupportsUnicode() ? "›" : ">";
 
     /// <summary>
-    /// Returns <paramref name="text"/> in a faint box with rounded corners, as markup. The box is as wide as the text but
-    /// at least <paramref name="minLength"/> characters for the text.
+    /// Returns <paramref name="text"/> in a faint box with rounded corners, as markup. The box fits the text, but
+    /// leaves room for at least <paramref name="minLength"/> characters.
     /// </summary>
     public static string Box(this IAnsiConsole console, string text, int minLength = 0)
     {
@@ -56,8 +56,8 @@ internal static class Theme
     }
 
     /// <summary>
-    /// Returns <paramref name="text"/> in the primary color within a faint horizontal line, as markup. The line is as long
-    /// as for a text of at least <paramref name="minLength"/> characters.
+    /// Returns <paramref name="text"/> in the primary color within a faint horizontal line, as markup. For a text
+    /// shorter than <paramref name="minLength"/> characters, the line is extended as if the text had that length.
     /// </summary>
     public static string Rule(this IAnsiConsole console, string text, int minLength = 0)
     {

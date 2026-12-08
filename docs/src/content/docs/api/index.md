@@ -15,7 +15,7 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 - [`BaunConfiguration`](baun/baunconfiguration/): The configuration of a build, which IConfigureBuild.Configure changes.
 - [`CollectionExtensions`](baun/collectionextensions/): Checks collections inline.
 - [`EntryAttribute`](baun/entryattribute/): Names the step that runs when no step is named on the command line.
-- [`Enumeration<TSelf, TValue>`](baun/enumeration-2/): The base class of an enumeration whose items have a value of any type, such as a string, unlike a C# enum.
+- [`Enumeration<TSelf, TValue>`](baun/enumeration-2/): The base class of an enumeration whose items can have values of any type, such as strings, unlike a C# enum.
 - [`EnvironmentVariables`](baun/environmentvariables/): Reads environment variables.
 - [`IConfigureBuild`](baun/iconfigurebuild/): Configures a build, such as its logging and hooks.
 - [`IOnBuildCompleted`](baun/ionbuildcompleted/): Runs code when a build completes.
@@ -34,13 +34,13 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 - [`StepBuilder`](baun/stepbuilder/): Configures a Step.
 - [`StringExtensions`](baun/stringextensions/): Checks text inline.
 - [`Tool`](baun/tool/): Runs command-line tools, such as dotnet or git, and writes their output to the log.
-- [`ToolCommand`](baun/toolcommand/): A command-line tool with its arguments, which Tool.Command creates.
-- [`ToolCommand<TSelf>`](baun/toolcommand-1/): The base of typed commands of a tool, such as DotNet.Pack(...), which add options with methods of their own and still take any argument with Arguments and Secret.
+- [`ToolCommand`](baun/toolcommand/): A command-line tool with its arguments.
+- [`ToolCommand<TSelf>`](baun/toolcommand-1/): The base class of a tool's typed commands, such as DotNet.Pack(...).
 - [`ToolException`](baun/toolexception/): The exception that Tool throws when a tool exits with a code other than 0.
 - [`ToolLogger`](baun/toollogger/): Writes the output of a tool to the log, line by line, and picks the level of each line.
 - [`ToolOutputLine`](baun/tooloutputline/): A line that a tool wrote.
-- [`ToolResult`](baun/toolresult/): What a tool that Tool ran wrote.
-- [`ToolStream`](baun/toolstream/): The stream of a tool that a line of its output comes from.
+- [`ToolResult`](baun/toolresult/): The exit code and output of a tool that Tool ran.
+- [`ToolStream`](baun/toolstream/): The output stream of a tool that a line came from.
 - [`UsesAttribute<TModule>`](baun/usesattribute-1/): Plugs the module TModule into a build class or another module, so its steps and parameters become part of the build.
 
 ## Baun.CI
@@ -54,7 +54,7 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 
 ## Baun.CI.AzureDevOps
 
-- [`AzurePipelines`](baun-ci-azuredevops/azurepipelines/): Information about the Azure Pipelines pipeline run the build runs in, read from the predefined variables that Azure Pipelines sets.
+- [`AzurePipelines`](baun-ci-azuredevops/azurepipelines/): Information about the Azure Pipelines run that the build runs in, read from the predefined variables that Azure Pipelines sets.
 
 ## Baun.CI.GitHub
 
@@ -75,30 +75,30 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 
 ## Baun.Logging
 
-- [`BuildSummaryContext`](baun-logging/buildsummarycontext/): The result of a run, which LoggingConfiguration.Summary and LoggingConfiguration.ResultLine get.
+- [`BuildSummaryContext`](baun-logging/buildsummarycontext/): The result of a run, passed to LoggingConfiguration.Summary and LoggingConfiguration.ResultLine.
 - [`Log`](baun-logging/log/): Writes log messages, each on a line that starts with the time and the level, such as 14:03:52 INF Restoring.
-- [`LoggingConfiguration`](baun-logging/loggingconfiguration/): How a build writes log messages and step headings, which BaunConfiguration.Logging changes.
+- [`LoggingConfiguration`](baun-logging/loggingconfiguration/): How a build writes log messages and step headings.
 - [`LogLevel`](baun-logging/loglevel/): The level of a log message, from the most detailed to the most severe.
-- [`StepHeaderContext`](baun-logging/stepheadercontext/): The heading to write, which LoggingConfiguration.StepHeader gets.
+- [`StepHeaderContext`](baun-logging/stepheadercontext/): The heading to write, passed to LoggingConfiguration.StepHeader.
 - [`StepHeaders`](baun-logging/stepheaders/): The built-in step headings, to pass to LoggingConfiguration.StepHeader.
-- [`StepResult`](baun-logging/stepresult/): The result of a step of a run, which BuildSummaryContext lists.
+- [`StepResult`](baun-logging/stepresult/): The result of a step in a run, as listed by BuildSummaryContext.
 - [`StepStatus`](baun-logging/stepstatus/): How a step of a run ended.
 - [`Summaries`](baun-logging/summaries/): The built-in summary and result line, to pass to LoggingConfiguration.Summary and LoggingConfiguration.ResultLine.
 
 ## Baun.Tools.DotNet
 
-- [`DotNet`](baun-tools-dotnet/dotnet/): Runs dotnet, with typed commands such as Build, Test and Pack, and writes its output with Logger, which logs errors and warnings of MSBuild as such.
-- [`DotNetBuildCommand`](baun-tools-dotnet/dotnetbuildcommand/): A dotnet build command, which DotNet.Build creates.
-- [`DotNetCleanCommand`](baun-tools-dotnet/dotnetcleancommand/): A dotnet clean command, which DotNet.Clean creates.
-- [`DotNetLogger`](baun-tools-dotnet/dotnetlogger/): Writes the output of dotnet to the log, with errors and warnings of MSBuild and NuGet as LogLevel.Error and LogLevel.Warning.
-- [`DotNetMSBuildCommand<TSelf>`](baun-tools-dotnet/dotnetmsbuildcommand-1/): The base of dotnet commands that run MSBuild, such as dotnet build, with the options they share.
-- [`DotNetNuGetPushCommand`](baun-tools-dotnet/dotnetnugetpushcommand/): A dotnet nuget push command, which DotNet.NuGetPush creates.
-- [`DotNetPackCommand`](baun-tools-dotnet/dotnetpackcommand/): A dotnet pack command, which DotNet.Pack creates.
-- [`DotNetPublishCommand`](baun-tools-dotnet/dotnetpublishcommand/): A dotnet publish command, which DotNet.Publish creates.
-- [`DotNetRestoreCommand`](baun-tools-dotnet/dotnetrestorecommand/): A dotnet restore command, which DotNet.Restore creates.
-- [`DotNetRunCommand`](baun-tools-dotnet/dotnetruncommand/): A dotnet run command, which DotNet.Run creates.
-- [`DotNetTestCommand`](baun-tools-dotnet/dotnettestcommand/): A dotnet test command, which DotNet.Test creates.
-- [`DotNetVerbosity`](baun-tools-dotnet/dotnetverbosity/): The verbosity of MSBuild, which --verbosity of commands such as dotnet build sets.
+- [`DotNet`](baun-tools-dotnet/dotnet/): Runs dotnet through typed commands such as Build, Test and Pack.
+- [`DotNetBuildCommand`](baun-tools-dotnet/dotnetbuildcommand/): A dotnet build command, created by DotNet.Build.
+- [`DotNetCleanCommand`](baun-tools-dotnet/dotnetcleancommand/): A dotnet clean command, created by DotNet.Clean.
+- [`DotNetLogger`](baun-tools-dotnet/dotnetlogger/): Writes the output of dotnet to the log, and logs MSBuild and NuGet errors and warnings as LogLevel.Error and LogLevel.Warning.
+- [`DotNetMSBuildCommand<TSelf>`](baun-tools-dotnet/dotnetmsbuildcommand-1/): The base class of dotnet commands that run MSBuild, such as dotnet build.
+- [`DotNetNuGetPushCommand`](baun-tools-dotnet/dotnetnugetpushcommand/): A dotnet nuget push command, created by DotNet.NuGetPush.
+- [`DotNetPackCommand`](baun-tools-dotnet/dotnetpackcommand/): A dotnet pack command, created by DotNet.Pack.
+- [`DotNetPublishCommand`](baun-tools-dotnet/dotnetpublishcommand/): A dotnet publish command, created by DotNet.Publish.
+- [`DotNetRestoreCommand`](baun-tools-dotnet/dotnetrestorecommand/): A dotnet restore command, created by DotNet.Restore.
+- [`DotNetRunCommand`](baun-tools-dotnet/dotnetruncommand/): A dotnet run command, created by DotNet.Run.
+- [`DotNetTestCommand`](baun-tools-dotnet/dotnettestcommand/): A dotnet test command, created by DotNet.Test.
+- [`DotNetVerbosity`](baun-tools-dotnet/dotnetverbosity/): The verbosity of MSBuild, set with the --verbosity option of commands such as dotnet build.
 - [`Project`](baun-tools-dotnet/project/): A .NET project file, such as src/App/App.csproj.
 - [`Solution`](baun-tools-dotnet/solution/): A .NET solution file in the .sln or .slnx format, with its projects.
 - [`SolutionFormatException`](baun-tools-dotnet/solutionformatexception/): The exception that is thrown when a solution file isn't a valid .sln or .slnx file.
@@ -106,5 +106,5 @@ The public types of the [Baun](https://www.nuget.org/packages/Baun) package by n
 ## Baun.Tools.Git
 
 - [`Git`](baun-tools-git/git/): Runs git and reads information about the repository, such as GetCurrentTagAsync, GetCurrentTagsAsync, GetCurrentBranchAsync, GetBranchesAsync, GetRemoteBranchesAsync and GetDefaultBranchAsync.
-- [`GitLogger`](baun-tools-git/gitlogger/): Writes the output of git to the log, with its errors and warnings as LogLevel.Error and LogLevel.Warning.
-- [`GitRepository`](baun-tools-git/gitrepository/): A git repository, read through a directory in it: GetCurrentTagAsync, GetCurrentTagsAsync, GetDefaultBranchAsync, GetCurrentBranchAsync, GetBranchesAsync and GetRemoteBranchesAsync run git in Directory, like their counterparts on Git.
+- [`GitLogger`](baun-tools-git/gitlogger/): Writes the output of git to the log, and logs git's errors and warnings as LogLevel.Error and LogLevel.Warning.
+- [`GitRepository`](baun-tools-git/gitrepository/): A git repository, accessed through a directory in it.

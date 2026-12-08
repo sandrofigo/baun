@@ -11,7 +11,8 @@ namespace Baun.Tools.DotNet;
 /// </summary>
 /// <remarks>
 /// Read a solution with <see cref="Read"/>, as in <c>Solution.Read(RootDirectory / "App.slnx")</c>. A solution converts
-/// to a <see cref="string"/> with its path implicitly, so it can be passed to a process, as in <c>dotnet test {solution}</c>.
+/// implicitly to a <see cref="string"/> of its path, so it can be passed to a process, as in <c>dotnet test
+/// {solution}</c>.
 /// </remarks>
 public sealed class Solution : IEquatable<Solution>
 {
@@ -103,8 +104,8 @@ public sealed class Solution : IEquatable<Solution>
     }
 
     /// <summary>
-    /// Returns the projects whose name matches any of <paramref name="patterns"/>, ignoring case, sorted by path, such
-    /// as <c>*.Tests</c>.
+    /// Returns the projects whose names match any of <paramref name="patterns"/>, such as <c>*.Tests</c>, sorted by
+    /// path. Matching ignores case.
     /// </summary>
     /// <remarks>
     /// <c>*</c> matches any characters and <c>?</c> matches one character. A pattern that starts with <c>!</c> excludes
@@ -121,7 +122,7 @@ public sealed class Solution : IEquatable<Solution>
     }
 
     /// <summary>
-    /// Converts <paramref name="solution"/> to the <see cref="string"/> of its path.
+    /// Converts <paramref name="solution"/> to its path as a <see cref="string"/>.
     /// </summary>
     public static implicit operator string(Solution solution) => solution.Path;
 

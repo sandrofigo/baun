@@ -1,6 +1,6 @@
 ---
 title: "DotNetCleanCommand"
-description: "A dotnet clean command, which DotNet.Clean creates."
+description: "A dotnet clean command, created by DotNet.Clean."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.DotNet` · Inherits from [`DotNetMSBuildCommand<DotNetCle
 public sealed class DotNetCleanCommand : DotNetMSBuildCommand<DotNetCleanCommand>
 ```
 
-A `dotnet clean` command, which [`DotNet.Clean`](../../baun-tools-dotnet/dotnet/#clean) creates.
+A `dotnet clean` command, created by [`DotNet.Clean`](../../baun-tools-dotnet/dotnet/#clean).
 
 ## Methods
 

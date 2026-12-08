@@ -3,7 +3,7 @@ using Spectre.Console;
 namespace Baun.Logging;
 
 /// <summary>
-/// The heading to write, which <see cref="LoggingConfiguration.StepHeader"/> gets.
+/// The heading to write, passed to <see cref="LoggingConfiguration.StepHeader"/>.
 /// </summary>
 public sealed class StepHeaderContext
 {

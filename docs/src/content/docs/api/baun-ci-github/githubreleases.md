@@ -10,7 +10,7 @@ Namespace: `Baun.CI.GitHub`
 public static class GitHubReleases
 ```
 
-Gets, saves and deletes the releases of a GitHub repository. Get an existing release with [`GetAsync`](#getasync), or create a new one such as `new GitHubRelease { Tag = "v1.2.3" }`, change it, then save it with [`CreateOrUpdateAsync`](#createorupdateasync).
+Gets, saves and deletes the releases of a GitHub repository. Get an existing release with [`GetAsync`](#getasync) or create a new one, such as `new GitHubRelease { Tag = "v1.2.3" }`. Then change it and save it with [`CreateOrUpdateAsync`](#createorupdateasync).
 
 The repository defaults to [`GitHubActions.Repository`](../../baun-ci-github/githubactions/#repository), the token to [`GitHubActions.Token`](../../baun-ci-github/githubactions/#token) and the API URL is [`GitHubActions.ApiUrl`](../../baun-ci-github/githubactions/#apiurl).
 
@@ -22,7 +22,7 @@ The repository defaults to [`GitHubActions.Repository`](../../baun-ci-github/git
 public static GitHubRelease CreateOrUpdate(GitHubRelease release, string? token = null, CancellationToken cancellationToken = default)
 ```
 
-Saves `release` to GitHub, like [`CreateOrUpdateAsync`](#createorupdateasync), but waits for the saving and the uploads to finish.
+Saves `release` to GitHub. Like [`CreateOrUpdateAsync`](#createorupdateasync), but waits until the release is saved and the uploads are done.
 
 Parameters:
 
@@ -44,11 +44,11 @@ Exceptions:
 public static Task<GitHubRelease> CreateOrUpdateAsync(GitHubRelease release, string? token = null, CancellationToken cancellationToken = default)
 ```
 
-Saves `release` to GitHub: creates it, or updates it if it already exists, also as a draft, so a step that calls it can be run again. Then uploads the added assets and deletes the removed ones.
+Saves `release` to GitHub. Creates the release, or updates it if it already exists, even as a draft, so a step that calls this can safely run again. Then uploads the added assets and deletes the removed ones.
 
 A release from [`GetAsync`](#getasync) or an earlier save is updated by its ID. A new release is matched to an existing one by its tag. The title and notes of an existing release are kept if they're `null`, and the draft and prerelease flags are set as they are on `release`.
 
-An added asset replaces an attached asset with the same name. A release with added assets that is to be published is kept a draft until the uploads are done, so it's never visible without them. GitHub creates the tag, if it doesn't exist, when the release is published.
+An added asset replaces an attached asset with the same name. If the release is to be published and has added assets, it stays a draft until the uploads finish, so it's never visible without them. If the tag doesn't exist, GitHub creates it when the release is published.
 
 Afterwards, `release` has the values from GitHub, such as its ID, URL and assets.
 
@@ -78,7 +78,7 @@ Exceptions:
 public static void Delete(GitHubRelease release, string? token = null, CancellationToken cancellationToken = default)
 ```
 
-Deletes `release` from GitHub and keeps its tag, like [`DeleteAsync`](#deleteasync), but waits for GitHub to answer.
+Deletes `release` from GitHub but keeps its tag. Like [`DeleteAsync`](#deleteasync), but waits for GitHub to answer.
 
 Parameters:
 
@@ -97,7 +97,7 @@ Exceptions:
 public static Task DeleteAsync(GitHubRelease release, string? token = null, CancellationToken cancellationToken = default)
 ```
 
-Deletes `release` from GitHub and keeps its tag. Afterwards, the release is new again, so saving it creates it again.
+Deletes `release` from GitHub but keeps its tag. Afterwards, saving `release` creates it again as a new release.
 
 Parameters:
 
@@ -116,7 +116,7 @@ Exceptions:
 public static GitHubRelease? Get(string tag, bool includeDrafts = true, GitHubRepository? repository = null, string? token = null, CancellationToken cancellationToken = default)
 ```
 
-Gets the release for `tag`, or `null` if there's none, like [`GetAsync`](#getasync), but waits for GitHub to answer.
+Gets the release for `tag`, or `null` if there's none. Like [`GetAsync`](#getasync), but waits for GitHub to answer.
 
 Parameters:
 

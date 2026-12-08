@@ -4,8 +4,8 @@ using System.Runtime.CompilerServices;
 namespace Baun;
 
 /// <summary>
-/// Checks text inline. The <c>Is</c> methods return whether a check holds, the <c>Not</c> methods return the checked text
-/// and fail the step like <see cref="Assert"/> when the check doesn't hold:
+/// Checks text inline. The <c>Is</c> methods return whether a check holds. The <c>Not</c> methods return the checked
+/// text, and fail the step like <see cref="Assert"/> when the check doesn't hold:
 /// <code>
 /// string version = Version.NotNullOrWhiteSpace();
 /// if (Tag.IsNullOrEmpty()) { ... }

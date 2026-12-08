@@ -1,6 +1,6 @@
 ---
 title: "GitRepository"
-description: "A git repository, read through a directory in it: GetCurrentTagAsync, GetCurrentTagsAsync, GetDefaultBranchAsync, GetCurrentBranchAsync, GetBranchesAsync and GetRemoteBranchesAsync run git in Directory, like their counterparts on Git."
+description: "A git repository, accessed through a directory in it."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.Git`
 public sealed class GitRepository
 ```
 
-A git repository, read through a directory in it: [`GetCurrentTagAsync`](#getcurrenttagasync), [`GetCurrentTagsAsync`](#getcurrenttagsasync), [`GetDefaultBranchAsync`](#getdefaultbranchasync), [`GetCurrentBranchAsync`](#getcurrentbranchasync), [`GetBranchesAsync`](#getbranchesasync) and [`GetRemoteBranchesAsync`](#getremotebranchesasync) run git in [`Directory`](#directory), like their counterparts on [`Git`](../../baun-tools-git/git/).
+A git repository, accessed through a directory in it. Its methods, such as [`GetCurrentTagAsync`](#getcurrenttagasync) and [`GetCurrentBranchAsync`](#getcurrentbranchasync), run git in [`Directory`](#directory) and work like their counterparts on [`Git`](../../baun-tools-git/git/).
 
 Use [`Current`](#current) for the repository of the build, or create one for another repository, such as `new GitRepository(RootDirectory / "external" / "lib")`. Creating one doesn't run git.
 
@@ -62,7 +62,7 @@ Returns the local branches of the repository, like [`GetBranchesAsync`](#getbran
 
 Parameters:
 
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -78,7 +78,7 @@ Returns the local branches of the repository, such as `main` and `feature/login`
 
 Parameters:
 
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -94,7 +94,7 @@ Returns the branch that is checked out, like [`GetCurrentBranchAsync`](#getcurre
 
 Parameters:
 
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -110,7 +110,7 @@ Returns the branch that is checked out, such as `main`, or `null` if no branch i
 
 Parameters:
 
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -126,7 +126,7 @@ Returns the tag of the commit that is checked out, like [`GetCurrentTagAsync`](#
 
 Parameters:
 
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -142,7 +142,7 @@ Returns the tag of the commit that is checked out, such as `v1.2.3`, or `null` i
 
 Parameters:
 
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -158,7 +158,7 @@ Returns all tags of the commit that is checked out, like [`GetCurrentTagsAsync`]
 
 Parameters:
 
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -174,7 +174,7 @@ Returns all tags of the commit that is checked out, such as `v1.2.3` and `latest
 
 Parameters:
 
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -191,7 +191,7 @@ Returns the default branch of `remote`, like [`GetDefaultBranchAsync`](#getdefau
 Parameters:
 
 - `remote`: The remote whose default branch to return. Defaults to `origin`.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -208,7 +208,7 @@ Returns the default branch of `remote`, such as `main`, or `null` if the reposit
 Parameters:
 
 - `remote`: The remote whose default branch to return. Defaults to `origin`.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -225,7 +225,7 @@ Returns the branches of `remote` without its name, like [`GetRemoteBranchesAsync
 Parameters:
 
 - `remote`: The remote whose branches to return. Defaults to `origin`.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -242,7 +242,7 @@ Returns the branches of `remote` without its name, such as `main` for `origin/ma
 Parameters:
 
 - `remote`: The remote whose branches to return. Defaults to `origin`.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 

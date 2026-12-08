@@ -30,4 +30,4 @@ Gets the supported CI provider the build runs on, or [`CIProviderType.None`](../
 public static bool IsRunning { get; }
 ```
 
-Gets whether the build runs on a CI provider: [`Current`](#current) isn't [`CIProviderType.None`](../../baun-ci/ciprovidertype/), or `CI` is `true`, which most other CI providers set.
+Gets whether the build runs on a CI provider. That's the case when [`Current`](#current) isn't [`CIProviderType.None`](../../baun-ci/ciprovidertype/), or when the variable `CI` is `true`, which most other CI providers set.

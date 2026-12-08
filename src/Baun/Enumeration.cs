@@ -4,7 +4,7 @@ using System.Reflection;
 namespace Baun;
 
 /// <summary>
-/// The base class of an enumeration whose items have a value of any type, such as a string, unlike a C# enum.
+/// The base class of an enumeration whose items can have values of any type, such as strings, unlike a C# enum.
 /// </summary>
 /// <remarks>
 /// Declare each item as a <see langword="public static readonly"/> field (or a get-only static property) of the
@@ -190,7 +190,7 @@ public abstract class Enumeration<TSelf, TValue> : IEquatable<TSelf>, IComparabl
 
         /// <summary>
         /// Reads the items from the static fields and properties of <typeparamref name="TSelf"/>. Reading them runs its
-        /// static constructor, which a call such as <c>Status.FromValue</c> on this base class doesn't.
+        /// static constructor, which a call such as <c>Status.FromValue</c> on this base class doesn't do by itself.
         /// </summary>
         public static Items Load()
         {

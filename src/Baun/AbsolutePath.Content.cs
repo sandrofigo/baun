@@ -30,8 +30,8 @@ partial class AbsolutePath
     public string[] ReadAllLines() => File.ReadAllLines(_path);
 
     /// <summary>
-    /// Writes <paramref name="content"/> to the file at this path as UTF-8, replacing the file if it exists and
-    /// creating its parent directories.
+    /// Writes <paramref name="content"/> to the file at this path as UTF-8. Replaces the file if it exists and creates
+    /// its parent directories if needed.
     /// </summary>
     /// <param name="content">The text to write.</param>
     /// <returns>This path.</returns>
@@ -44,8 +44,8 @@ partial class AbsolutePath
     }
 
     /// <summary>
-    /// Writes <paramref name="lines"/>, each followed by a line break, to the file at this path as UTF-8, replacing the
-    /// file if it exists and creating its parent directories.
+    /// Writes <paramref name="lines"/> to the file at this path as UTF-8, each followed by a line break. Replaces the
+    /// file if it exists and creates its parent directories if needed.
     /// </summary>
     /// <param name="lines">The lines to write.</param>
     /// <returns>This path.</returns>
@@ -72,7 +72,7 @@ partial class AbsolutePath
     }
 
     /// <summary>
-    /// Appends <paramref name="lines"/>, each followed by a line break, to the file at this path as UTF-8, creating the
+    /// Appends <paramref name="lines"/> to the file at this path as UTF-8, each followed by a line break. Creates the
     /// file and its parent directories if they don't exist.
     /// </summary>
     /// <param name="lines">The lines to append.</param>
@@ -86,8 +86,8 @@ partial class AbsolutePath
     }
 
     /// <summary>
-    /// Writes <paramref name="value"/> as JSON to the file at this path, replacing the file if it exists and creating
-    /// its parent directories.
+    /// Writes <paramref name="value"/> as JSON to the file at this path. Replaces the file if it exists and creates its
+    /// parent directories if needed.
     /// </summary>
     /// <remarks>
     /// Properties keep the names they have in C#, unless <paramref name="options"/> sets a naming policy, such as
@@ -113,8 +113,8 @@ partial class AbsolutePath
     /// Reads the JSON in the file at this path as a <typeparamref name="T"/>.
     /// </summary>
     /// <remarks>
-    /// Property names are matched ignoring case, and comments and trailing commas are allowed, unless
-    /// <paramref name="options"/> are given.
+    /// By default, property names are matched case-insensitively, and comments and trailing commas are allowed.
+    /// <paramref name="options"/> replace these defaults.
     /// </remarks>
     /// <param name="options">The options to deserialize with instead of the defaults.</param>
     /// <returns>The value, or <see langword="null"/> if the file contains the JSON <c>null</c>.</returns>
@@ -127,9 +127,9 @@ partial class AbsolutePath
     }
 
     /// <summary>
-    /// Zips the file or the directory at this path to the archive <paramref name="archive"/>, creating its parent
-    /// directories. A directory's files and subdirectories are at the root of the archive, without the directory
-    /// itself; a file is the archive's only entry.
+    /// Zips the file or directory at this path into <paramref name="archive"/>, creating the archive's parent
+    /// directories if needed. For a directory, its files and subdirectories go to the root of the archive, without the
+    /// directory itself. A file becomes the archive's only entry.
     /// </summary>
     /// <param name="archive">The path of the archive, such as <c>artifacts / "app.zip"</c>.</param>
     /// <param name="compressionLevel">How much to compress the files.</param>
@@ -178,8 +178,8 @@ partial class AbsolutePath
     }
 
     /// <summary>
-    /// Extracts the zip archive at this path into <paramref name="directory"/>, creating it. The files are merged into
-    /// an existing directory.
+    /// Extracts the zip archive at this path into <paramref name="directory"/>. Creates the directory if it doesn't
+    /// exist, or merges the extracted files into it if it does.
     /// </summary>
     /// <param name="directory">The directory to extract into.</param>
     /// <param name="overwrite">Whether to overwrite existing files. Otherwise an existing file throws.</param>

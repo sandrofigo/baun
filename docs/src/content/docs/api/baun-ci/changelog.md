@@ -63,7 +63,7 @@ Exceptions:
 public static string FormatText(string text)
 ```
 
-Formats the text of a changelog as [`Format`](#format) formats a file.
+Formats the text of a changelog the same way [`Format`](#format) formats a file.
 
 Returns: The formatted text, with the line endings of the current platform.
 
@@ -89,9 +89,9 @@ Exceptions:
 public string GetReleaseNotes(string version)
 ```
 
-Gets the notes of the release with `version`, such as `1.2.3`: its categories and entries as Markdown, without its `## [version] - date` heading, as [`ChangelogRelease.Notes`](../../baun-ci/changelogrelease/#notes) returns them.
+Gets the notes of the release with `version`, such as `1.2.3`. The notes are the release's categories and entries as Markdown, without its `## [version] - date` heading, the same as [`ChangelogRelease.Notes`](../../baun-ci/changelogrelease/#notes).
 
-The notes fit a GitHub release, which shows its title instead of the heading: `new GitHubRelease { Tag = tag, Notes = changelog.GetReleaseNotes("1.2.3") }`.
+Use them as the notes of a GitHub release, which shows its own title instead of the heading: `new GitHubRelease { Tag = tag, Notes = changelog.GetReleaseNotes("1.2.3") }`.
 
 Exceptions:
 
@@ -103,7 +103,7 @@ Exceptions:
 public static bool IsFormatted(AbsolutePath? path = null)
 ```
 
-Checks whether the changelog file at `path` is valid and already formatted, so [`Format`](#format) wouldn't change it. Line endings are ignored.
+Checks whether the changelog file at `path` is valid and already formatted, meaning [`Format`](#format) wouldn't change it. Line endings are ignored.
 
 Parameters:
 
@@ -121,7 +121,7 @@ Exceptions:
 public static bool IsFormattedText(string text)
 ```
 
-Checks whether the text of a changelog is valid and already formatted, so [`FormatText`](#formattext) wouldn't change it. Line endings are ignored.
+Checks whether the text of a changelog is valid and already formatted, meaning [`FormatText`](#formattext) wouldn't change it. Line endings are ignored.
 
 Returns: `false` if the text isn't formatted or isn't in the Keep a Changelog format.
 
@@ -131,7 +131,7 @@ Returns: `false` if the text isn't formatted or isn't in the Keep a Changelog fo
 public static bool IsValid(AbsolutePath? path = null)
 ```
 
-Checks whether the changelog file at `path` is in the Keep a Changelog format, so [`Read`](#read) doesn't throw a [`ChangelogFormatException`](../../baun-ci/changelogformatexception/).
+Checks whether the changelog file at `path` is in the Keep a Changelog format, meaning [`Read`](#read) won't throw a [`ChangelogFormatException`](../../baun-ci/changelogformatexception/).
 
 Parameters:
 
@@ -147,7 +147,7 @@ Exceptions:
 public static bool IsValidText(string text)
 ```
 
-Checks whether the text of a changelog is in the Keep a Changelog format, so [`Parse`](#parse) doesn't throw a [`ChangelogFormatException`](../../baun-ci/changelogformatexception/).
+Checks whether the text of a changelog is in the Keep a Changelog format, meaning [`Parse`](#parse) won't throw a [`ChangelogFormatException`](../../baun-ci/changelogformatexception/).
 
 ### Parse
 

@@ -3,7 +3,7 @@ using Spectre.Console;
 namespace Baun.Logging;
 
 /// <summary>
-/// The result of a run, which <see cref="LoggingConfiguration.Summary"/> and <see cref="LoggingConfiguration.ResultLine"/> get.
+/// The result of a run, passed to <see cref="LoggingConfiguration.Summary"/> and <see cref="LoggingConfiguration.ResultLine"/>.
 /// </summary>
 public sealed class BuildSummaryContext
 {

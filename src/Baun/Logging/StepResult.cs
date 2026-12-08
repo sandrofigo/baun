@@ -27,7 +27,7 @@ public enum StepStatus
 }
 
 /// <summary>
-/// The result of a step of a run, which <see cref="BuildSummaryContext"/> lists.
+/// The result of a step in a run, as listed by <see cref="BuildSummaryContext"/>.
 /// </summary>
 /// <param name="Name">The name of the step.</param>
 /// <param name="Status">How the step ended.</param>

@@ -45,8 +45,8 @@ public interface IBaunModule
 public interface IBaunBuild : IBaunModule
 {
     /// <summary>
-    /// Gets the step named by <see cref="EntryAttribute"/>, a step of the build class or of a module it uses, or
-    /// <see langword="null"/> when there is none.
+    /// Gets the step named by <see cref="EntryAttribute"/>, or <see langword="null"/> when there is none. It's a step of
+    /// the build class or of a module the class uses.
     /// </summary>
     BaunEntry? Entry => null;
 }
@@ -86,7 +86,7 @@ public sealed record BaunParameter(
 /// <summary>
 /// A module parameter that a parameter passes its value to, registered by the baun source generator.
 /// </summary>
-/// <param name="Module">The type of the build class or of the module that has the step.</param>
+/// <param name="Module">The type of the module that has the parameter.</param>
 /// <param name="Parameter">The name of the module's parameter, without the module's prefix.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed record BaunParameterLink(Type Module, string Parameter);
@@ -96,7 +96,7 @@ public sealed record BaunParameterLink(Type Module, string Parameter);
 /// </summary>
 /// <param name="Type">The type of the module.</param>
 /// <param name="Create">Creates the module.</param>
-/// <param name="Set">Assigns the module's one instance of the run to the class that uses it.</param>
+/// <param name="Set">Assigns the run's single instance of the module to the class that uses it.</param>
 /// <param name="Prefix">The prefix from <see cref="UsesAttribute{TModule}.Prefix"/>, if any.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed record BaunModuleSlot(Type Type, Func<IBaunModule> Create, Action<IBaunModule> Set, string? Prefix = null);

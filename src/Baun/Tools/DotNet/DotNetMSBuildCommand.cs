@@ -1,7 +1,8 @@
 namespace Baun.Tools.DotNet;
 
 /// <summary>
-/// The base of <c>dotnet</c> commands that run MSBuild, such as <c>dotnet build</c>, with the options they share.
+/// The base class of <c>dotnet</c> commands that run MSBuild, such as <c>dotnet build</c>. It has the options these
+/// commands share.
 /// </summary>
 /// <remarks>
 /// It only has options that every <c>dotnet</c> command running MSBuild accepts, including <c>dotnet restore</c> and <c>dotnet clean</c>.

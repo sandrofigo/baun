@@ -1,8 +1,8 @@
 namespace Baun.CI.GitHub;
 
 /// <summary>
-/// Gets, saves and deletes the releases of a GitHub repository. Get an existing release with <see cref="GetAsync"/>,
-/// or create a new one such as <c>new GitHubRelease { Tag = "v1.2.3" }</c>, change it, then save it with
+/// Gets, saves and deletes the releases of a GitHub repository. Get an existing release with <see cref="GetAsync"/> or
+/// create a new one, such as <c>new GitHubRelease { Tag = "v1.2.3" }</c>. Then change it and save it with
 /// <see cref="CreateOrUpdateAsync"/>.
 /// </summary>
 /// <remarks>
@@ -46,8 +46,9 @@ public static class GitHubReleases
     }
 
     /// <summary>
-    /// Saves <paramref name="release"/> to GitHub: creates it, or updates it if it already exists, also as a draft, so
-    /// a step that calls it can be run again. Then uploads the added assets and deletes the removed ones.
+    /// Saves <paramref name="release"/> to GitHub. Creates the release, or updates it if it already exists, even as a
+    /// draft, so a step that calls this can safely run again. Then uploads the added assets and deletes the removed
+    /// ones.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -56,9 +57,9 @@ public static class GitHubReleases
     /// <see langword="null"/>, and the draft and prerelease flags are set as they are on <paramref name="release"/>.
     /// </para>
     /// <para>
-    /// An added asset replaces an attached asset with the same name. A release with added assets that is to be
-    /// published is kept a draft until the uploads are done, so it's never visible without them. GitHub creates the
-    /// tag, if it doesn't exist, when the release is published.
+    /// An added asset replaces an attached asset with the same name. If the release is to be published and has added
+    /// assets, it stays a draft until the uploads finish, so it's never visible without them. If the tag doesn't exist,
+    /// GitHub creates it when the release is published.
     /// </para>
     /// <para>
     /// Afterwards, <paramref name="release"/> has the values from GitHub, such as its ID, URL and assets.
@@ -95,8 +96,8 @@ public static class GitHubReleases
     }
 
     /// <summary>
-    /// Deletes <paramref name="release"/> from GitHub and keeps its tag. Afterwards, the release is new again, so
-    /// saving it creates it again.
+    /// Deletes <paramref name="release"/> from GitHub but keeps its tag. Afterwards, saving <paramref name="release"/>
+    /// creates it again as a new release.
     /// </summary>
     /// <param name="release">The release to delete, from <see cref="GetAsync"/> or <see cref="CreateOrUpdateAsync"/>.</param>
     /// <param name="token">A token that may write releases of the repository. Defaults to <see cref="GitHubActions.Token"/>.</param>
@@ -119,7 +120,7 @@ public static class GitHubReleases
     }
 
     /// <summary>
-    /// Gets the release for <paramref name="tag"/>, or <see langword="null"/> if there's none, like
+    /// Gets the release for <paramref name="tag"/>, or <see langword="null"/> if there's none. Like
     /// <see cref="GetAsync"/>, but waits for GitHub to answer.
     /// </summary>
     /// <param name="tag">The tag of the release, such as <c>v1.2.3</c>.</param>
@@ -142,8 +143,8 @@ public static class GitHubReleases
         GetAsync(tag, includeDrafts, repository, token, cancellationToken).GetAwaiter().GetResult();
 
     /// <summary>
-    /// Saves <paramref name="release"/> to GitHub, like <see cref="CreateOrUpdateAsync"/>, but waits for the saving and
-    /// the uploads to finish.
+    /// Saves <paramref name="release"/> to GitHub. Like <see cref="CreateOrUpdateAsync"/>, but waits until the release
+    /// is saved and the uploads are done.
     /// </summary>
     /// <param name="release">The release to save.</param>
     /// <param name="token">
@@ -163,7 +164,7 @@ public static class GitHubReleases
         CreateOrUpdateAsync(release, token, cancellationToken).GetAwaiter().GetResult();
 
     /// <summary>
-    /// Deletes <paramref name="release"/> from GitHub and keeps its tag, like <see cref="DeleteAsync"/>, but waits for
+    /// Deletes <paramref name="release"/> from GitHub but keeps its tag. Like <see cref="DeleteAsync"/>, but waits for
     /// GitHub to answer.
     /// </summary>
     /// <param name="release">The release to delete, from <see cref="Get"/> or <see cref="CreateOrUpdate"/>.</param>

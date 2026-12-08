@@ -4,15 +4,16 @@ using Baun.Logging;
 namespace Baun.Tools.DotNet;
 
 /// <summary>
-/// Writes the output of <c>dotnet</c> to the log, with errors and warnings of MSBuild and NuGet as
+/// Writes the output of <c>dotnet</c> to the log, and logs MSBuild and NuGet errors and warnings as
 /// <see cref="LogLevel.Error"/> and <see cref="LogLevel.Warning"/>.
 /// </summary>
 /// <remarks>
 /// A line is an error or a warning when it has an MSBuild diagnostic, such as
-/// <c>Program.cs(3,1): error CS1002: ; expected</c> or <c>warning NETSDK1138: ...</c>, or starts with <c>error:</c>,
-/// <c>warning:</c> or <c>warn :</c>, as NuGet writes them. Other lines are logged like <see cref="ToolLogger.Default"/>
-/// does. Override <see cref="GetDiagnosticLevel"/> to detect other diagnostics, or <see cref="GetLevel"/> to pick the
-/// level of any line, and set it with <see cref="DotNet.Logger"/> or <see cref="ToolCommand.Logger"/>.
+/// <c>Program.cs(3,1): error CS1002: ; expected</c> or <c>warning NETSDK1138: ...</c>, or when it starts with
+/// <c>error:</c>, <c>warning:</c> or <c>warn :</c>, as NuGet writes them. Other lines are logged the same way as
+/// <see cref="ToolLogger.Default"/> logs them. To change this, override <see cref="GetDiagnosticLevel"/> to detect
+/// other diagnostics, or <see cref="GetLevel"/> to pick the level of any line. Then use your logger with
+/// <see cref="DotNet.Logger"/> or <see cref="ToolCommand.Logger"/>.
 /// </remarks>
 public partial class DotNetLogger : ToolLogger
 {

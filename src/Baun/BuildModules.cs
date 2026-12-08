@@ -3,9 +3,12 @@ namespace Baun;
 /// <summary>
 /// The build class or a module of a run, with its prefix and its parameters under their full names.
 /// </summary>
-/// <param name="Instance">The build class or the module's one instance of the run.</param>
+/// <param name="Instance">The build class, or the run's single instance of the module.</param>
 /// <param name="Prefix">The prefix of a module's step and parameter names, or <see langword="null"/> for the build class.</param>
-/// <param name="Parameters">The parameters, a module's named with its prefix, such as <c>DotNet.Configuration</c>.</param>
+/// <param name="Parameters">
+/// The parameters under their full names. A module's parameters include its prefix, such as
+/// <c>DotNet.Configuration</c>.
+/// </param>
 internal sealed record BuildOwner(IBaunModule Instance, string? Prefix, IReadOnlyList<BaunParameter> Parameters)
 {
     /// <summary>
@@ -42,7 +45,8 @@ internal sealed class BuildModules
     public IReadOnlyList<ParameterLink> Links { get; }
 
     /// <summary>
-    /// Creates every module <paramref name="build"/> uses, assigns it to the classes that use it and names it.
+    /// Creates every module that <paramref name="build"/> uses, assigns it to the classes that use it, and gives it its
+    /// prefix.
     /// </summary>
     /// <remarks>
     /// A module's prefix is, in order: the one the build class gives it with <see cref="UsesAttribute{TModule}.Prefix"/>,

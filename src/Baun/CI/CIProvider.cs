@@ -48,8 +48,9 @@ public static class CIProvider
     }
 
     /// <summary>
-    /// Gets whether the build runs on a CI provider: <see cref="Current"/> isn't <see cref="CIProviderType.None"/>, or
-    /// <c>CI</c> is <c>true</c>, which most other CI providers set.
+    /// Gets whether the build runs on a CI provider. That's the case when <see cref="Current"/> isn't
+    /// <see cref="CIProviderType.None"/>, or when the variable <c>CI</c> is <c>true</c>, which most other CI providers
+    /// set.
     /// </summary>
     public static bool IsRunning => Current != CIProviderType.None || IsTrue("CI");
 }

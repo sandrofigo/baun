@@ -21,7 +21,7 @@ internal sealed class LogRecap : ILogEventSink
 
     /// <summary>
     /// Gets or sets the name of the step whose messages are collected, or <see langword="null"/> for the messages outside
-    /// a step, such as of the build hooks.
+    /// a step, such as those of the build hooks.
     /// </summary>
     public string? Current { get; set; }
 

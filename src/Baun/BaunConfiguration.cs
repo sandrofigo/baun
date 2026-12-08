@@ -6,9 +6,9 @@ namespace Baun;
 /// The configuration of a build, which <see cref="IConfigureBuild.Configure"/> changes.
 /// </summary>
 /// <remarks>
-/// Each hook can be added more than once. Hooks run in the order they are added, after the hook interface of the same
-/// name when the build implements it, and fail the same way (see <see cref="IOnStepStarted"/> and the other hook
-/// interfaces).
+/// Each hook can be added more than once, and the added hooks run in the order they were added. If the build implements
+/// the hook interface of the same name, such as <see cref="IOnStepStarted"/>, they run after it. They fail the same way
+/// as that interface.
 /// </remarks>
 public sealed class BaunConfiguration
 {

@@ -11,8 +11,8 @@ internal interface IGitHubApi
     /// <param name="repository">The repository of the release.</param>
     /// <param name="tag">The tag of the release, such as <c>v1.2.3</c>.</param>
     /// <param name="includeDrafts">
-    /// Whether to also find a draft release for <paramref name="tag"/>, which needs to list the releases because getting
-    /// a release by its tag doesn't find drafts.
+    /// Whether to also find a draft release for <paramref name="tag"/>. This lists all releases, because getting a
+    /// release by its tag doesn't find drafts.
     /// </param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     Task<GitHubReleaseSnapshot?> GetReleaseByTag(
@@ -21,7 +21,8 @@ internal interface IGitHubApi
     Task<GitHubReleaseSnapshot> CreateRelease(GitHubRepository repository, NewGitHubRelease release, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Changes the values of <paramref name="changes"/> that aren't <see langword="null"/> and keeps the others.
+    /// Updates the release with the values of <paramref name="changes"/> that aren't <see langword="null"/>. The other
+    /// values stay unchanged.
     /// </summary>
     Task<GitHubReleaseSnapshot> UpdateRelease(GitHubRepository repository, long id, GitHubReleaseChanges changes, CancellationToken cancellationToken);
 

@@ -12,7 +12,7 @@ public sealed class Project : IEquatable<Project>
 
 A .NET project file, such as `src/App/App.csproj`.
 
-Read a project with [`Read`](#read), or get the projects of a solution with [`Solution.GetProjects`](../../baun-tools-dotnet/solution/#getprojects). A project converts to a `string` with its path implicitly, so it can be passed to a process, as in `dotnet build {project}`.
+Read a project with [`Read`](#read), or get the projects of a solution with [`Solution.GetProjects`](../../baun-tools-dotnet/solution/#getprojects). A project converts implicitly to a `string` of its path, so it can be passed to a process, as in `dotnet build {project}`.
 
 ## Properties
 
@@ -86,7 +86,7 @@ Returns whether `left` and `right` have the same path.
 public static implicit operator string(Project project)
 ```
 
-Converts `project` to the `string` of its path.
+Converts `project` to its path as a `string`.
 
 ### operator !=(Project?, Project?)
 

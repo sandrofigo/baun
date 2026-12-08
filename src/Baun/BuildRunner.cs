@@ -40,7 +40,7 @@ internal sealed class BuildRunner(
     private readonly Func<string, bool> openInBrowser = openInBrowser ?? Browser.TryOpen;
 
     /// <summary>
-    /// The normalized names of the parameters, which take over built-in options of the same name.
+    /// The normalized names of the parameters. A parameter takes over a built-in option of the same name.
     /// </summary>
     private readonly HashSet<string> parameterNames = [.. build.GetParameters().Select(parameter => ParameterResolver.Normalize(parameter.Name))];
 
@@ -347,8 +347,9 @@ internal sealed class BuildRunner(
     }
 
     /// <summary>
-    /// Returns whether the conditions of <paramref name="step"/> are true, and logs why it's skipped when one isn't. When
-    /// they are, checks the requirements of a step with conditions, which aren't checked before the build starts.
+    /// Returns whether all conditions of <paramref name="step"/> are true, and logs why the step is skipped if one
+    /// isn't. If they're all true, also checks the step's requirements, because requirements of a step with conditions
+    /// aren't checked before the build starts.
     /// </summary>
     /// <exception cref="BuildConfigurationException">A requirement of the step isn't met.</exception>
     private static bool ShouldRun(ResolvedStep step)
@@ -429,8 +430,8 @@ internal sealed class BuildRunner(
     }
 
     /// <summary>
-    /// Logs that <paramref name="step"/> failed with <paramref name="failure"/>. A missing requirement is logged as its
-    /// message only, like before the build starts, and so is a failed <see cref="Assert"/>.
+    /// Logs that <paramref name="step"/> failed with <paramref name="failure"/>. A missing requirement or a failed
+    /// <see cref="Assert"/> is logged as its message only, the same way as before the build starts.
     /// </summary>
     private static void LogFailure(ResolvedStep step, Exception failure)
     {
@@ -464,7 +465,7 @@ internal sealed class BuildRunner(
         [.. Modules.Owners.Select(owner => owner.Instance).OfType<THook>(), .. configuration.GetHooks<THook>()];
 
     /// <summary>
-    /// Runs the hooks of type <typeparamref name="THook"/> in order, and lets the first exception through.
+    /// Runs the hooks of type <typeparamref name="THook"/> in order. The first exception stops them and is rethrown.
     /// </summary>
     private async Task RunHookAsync<THook>(Func<THook, Task> run)
         where THook : class
@@ -694,7 +695,7 @@ internal sealed class BuildRunner(
     private const string StepOption = "step";
 
     /// <summary>
-    /// The option that skips a step of the plan, or every step but the named ones when it has no value.
+    /// The option that skips a step of the plan. Without a value, it skips every step except the named ones.
     /// </summary>
     private const string SkipOption = "skip";
 
@@ -962,8 +963,8 @@ internal sealed class BuildRunner(
     /// Throws if a step of <paramref name="plan"/> requires a value that isn't set, naming every missing value.
     /// </summary>
     /// <remarks>
-    /// Skipped steps aren't checked. Steps with conditions are checked right before they run, when their conditions are
-    /// true, so a step that only runs in CI doesn't need its values locally.
+    /// Skipped steps aren't checked. Steps with conditions are checked right before they run, and only if their
+    /// conditions are true, so a step that only runs in CI doesn't need its values locally.
     /// </remarks>
     private static void CheckRequirements(List<ResolvedStep> plan, HashSet<ResolvedStep> skipped)
     {
@@ -1175,9 +1176,9 @@ internal sealed class BuildRunner(
     /// Returns the steps to run for <paramref name="requested"/>, in the order they run.
     /// </summary>
     /// <remarks>
-    /// The plan holds the requested steps, their dependencies and the steps they trigger, and again the dependencies and
-    /// triggered steps of those. A step runs after its dependencies, and after the steps it runs after or is triggered by
-    /// when they're in the plan. A triggered step runs as soon as it can after the step that triggers it.
+    /// The plan holds the requested steps plus, recursively, their dependencies and the steps they trigger. A step runs
+    /// after its dependencies. It also runs after the steps it's ordered after and the steps that trigger it, if those
+    /// are in the plan. A triggered step runs as soon as possible after the step that triggers it.
     /// </remarks>
     private static List<ResolvedStep> CreateExecutionPlan(List<ResolvedStep> requested)
     {
@@ -1258,14 +1259,14 @@ internal sealed class BuildRunner(
         public StepBuilder Builder { get; } = builder;
 
         /// <summary>
-        /// Gets the build class or module the step belongs to, whose parameters its requirements read.
+        /// Gets the build class or module that the step belongs to. The step's requirements read its parameters.
         /// </summary>
         public BuildOwner Owner { get; } = owner;
 
         public List<ResolvedStep> Dependencies { get; } = [];
 
         /// <summary>
-        /// Gets the steps this step runs after when they run too, from its <see cref="StepBuilder.After"/> and the
+        /// Gets the steps this step runs after if they also run, from its <see cref="StepBuilder.After"/> and the
         /// <see cref="StepBuilder.Before"/> of other steps.
         /// </summary>
         public List<ResolvedStep> OrderedAfter { get; } = [];

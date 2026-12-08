@@ -5,8 +5,8 @@ namespace Baun;
 /// become part of the build.
 /// </summary>
 /// <remarks>
-/// baun adds a property named after the module's class, or <see cref="Property"/>, that returns the module, so steps can
-/// depend on its steps:
+/// baun adds a property that returns the module, named after the module's class or <see cref="Property"/>, so steps
+/// can depend on the module's steps:
 /// <code>
 /// [Uses&lt;DotNetSteps&gt;]
 /// partial class Build
@@ -23,8 +23,9 @@ public sealed class UsesAttribute<TModule> : Attribute
     where TModule : class, IBaunModule, new()
 {
     /// <summary>
-    /// Gets or sets the prefix of the module's step and parameter names, in place of its
-    /// <see cref="ModuleAttribute.Prefix"/>. The prefix of the build class wins over that of a module.
+    /// Gets or sets the prefix of the module's step and parameter names, overriding its
+    /// <see cref="ModuleAttribute.Prefix"/>. If both the build class and a module set a prefix for the same module, the
+    /// build class's prefix wins.
     /// </summary>
     public string? Prefix { get; init; }
 

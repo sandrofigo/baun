@@ -30,7 +30,7 @@ partial class Build
 
 A parameter field can be `readonly`. baun reports a compiler error for a parameter it can't set, such as a `const` field, a property without a setter or an unsupported type.
 
-A parameter of a non-nullable reference type without an initial value, such as `Solution Solution;`, is required: baun fails before any step runs if it has no value, and it doesn't need `= null!`. When only some steps need a parameter, make it nullable and declare it on those steps with [`StepBuilder.Requires`](../../baun/stepbuilder/#requires).
+A parameter of a non-nullable reference type without an initial value, such as `Solution Solution;`, is required. If it has no value, baun fails before any step runs, so it doesn't need `= null!`. When only some steps need a parameter, make it nullable and declare it on those steps with [`StepBuilder.Requires`](../../baun/stepbuilder/#requires).
 
 ## Constructors
 
@@ -60,7 +60,7 @@ partial class Build
 
 A parameter field can be `readonly`. baun reports a compiler error for a parameter it can't set, such as a `const` field, a property without a setter or an unsupported type.
 
-A parameter of a non-nullable reference type without an initial value, such as `Solution Solution;`, is required: baun fails before any step runs if it has no value, and it doesn't need `= null!`. When only some steps need a parameter, make it nullable and declare it on those steps with [`StepBuilder.Requires`](../../baun/stepbuilder/#requires).
+A parameter of a non-nullable reference type without an initial value, such as `Solution Solution;`, is required. If it has no value, baun fails before any step runs, so it doesn't need `= null!`. When only some steps need a parameter, make it nullable and declare it on those steps with [`StepBuilder.Requires`](../../baun/stepbuilder/#requires).
 
 Parameters:
 

@@ -9,8 +9,8 @@ using Spectre.Console.Rendering;
 namespace Baun.Logging;
 
 /// <summary>
-/// Writes log events to a console, one line each, in the form of an output template, such as
-/// <c>HH:mm:ss LVL message</c>, in the theme's colors.
+/// Writes each log event to a console as one line in the theme's colors, formatted by an output template such as
+/// <c>HH:mm:ss LVL message</c>.
 /// </summary>
 /// <remarks>
 /// Property values are written in the primary color. Strings are written without quotes, and values are formatted in the
@@ -32,8 +32,9 @@ internal sealed class AnsiConsoleSink(IAnsiConsole console, MessageTemplate? out
     public void Emit(LogEvent logEvent) => Write(logEvent, fullException: true);
 
     /// <summary>
-    /// Writes <paramref name="logEvent"/> followed by its exception: the whole exception with its stack trace, or, when
-    /// <paramref name="fullException"/> is <see langword="false"/>, only its type and message, indented like the message.
+    /// Writes <paramref name="logEvent"/> followed by its exception. The exception is written in full with its stack
+    /// trace or, when <paramref name="fullException"/> is <see langword="false"/>, as its type and message only,
+    /// indented like the message.
     /// </summary>
     /// <param name="logEvent">The message to write.</param>
     /// <param name="fullException">Whether to write the whole exception or only its type and message.</param>
@@ -85,8 +86,8 @@ internal sealed class AnsiConsoleSink(IAnsiConsole console, MessageTemplate? out
     }
 
     /// <summary>
-    /// Returns a value of the output template other than the message as markup: the timestamp, the level, or a property of
-    /// <paramref name="logEvent"/>, which is empty when the event doesn't have it.
+    /// Returns a value of the output template other than the message, as markup: the timestamp, the level, or a
+    /// property of <paramref name="logEvent"/>. A property the event doesn't have is empty.
     /// </summary>
     private static string RenderProperty(LogEvent logEvent, PropertyToken property)
     {
@@ -157,7 +158,8 @@ internal sealed class AnsiConsoleSink(IAnsiConsole console, MessageTemplate? out
 
     /// <summary>
     /// Renders <paramref name="inner"/> without wrapping it at the console width, so a long line, such as a path in a
-    /// tool's output, stays one line. Terminals wrap it themselves, and CI logs, whose width is a guess, don't break it.
+    /// tool's output, stays one line. Terminals wrap it themselves, and CI logs, whose width is only guessed, keep it
+    /// whole.
     /// </summary>
     private sealed class Unwrapped(IRenderable inner) : IRenderable
     {

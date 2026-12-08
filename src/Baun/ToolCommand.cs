@@ -6,10 +6,10 @@ using Baun.Logging;
 namespace Baun;
 
 /// <summary>
-/// A command-line tool with its arguments, which <see cref="Tool.Command"/> creates.
+/// A command-line tool with its arguments. Create one with <see cref="Tool.Command"/>.
 /// </summary>
 /// <remarks>
-/// A command doesn't change: each method returns a new command, so one can be the base of others.
+/// A command is immutable: each method returns a new command, so one command can serve as the base of others.
 /// <see cref="ToString"/> returns the command as it's logged, with secrets as <c>***</c>.
 /// </remarks>
 public sealed class ToolCommand
@@ -64,13 +64,13 @@ public sealed class ToolCommand
     /// <summary>
     /// Returns a command with <paramref name="arguments"/> added.
     /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
+    /// <param name="arguments">The arguments. An argument with spaces doesn't need quotes.</param>
     public ToolCommand Arguments(params string[] arguments) => Arguments((IEnumerable<string>)arguments);
 
     /// <summary>
     /// Returns a command with <paramref name="arguments"/> added.
     /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
+    /// <param name="arguments">The arguments. An argument with spaces doesn't need quotes.</param>
     public ToolCommand Arguments(IEnumerable<string> arguments)
     {
         ArgumentNullException.ThrowIfNull(arguments);
@@ -87,8 +87,8 @@ public sealed class ToolCommand
     }
 
     /// <summary>
-    /// Returns a command with the secret <paramref name="value"/>, such as an API key, added as an argument. It's
-    /// passed as it is, but logged as <c>***</c>, also in the output of the tool.
+    /// Returns a command with the secret <paramref name="value"/>, such as an API key, added as an argument. The value
+    /// is passed to the tool unchanged, but logged as <c>***</c>, including in the tool's output.
     /// </summary>
     /// <param name="value">The secret.</param>
     public ToolCommand Secret(string value)
@@ -130,8 +130,8 @@ public sealed class ToolCommand
 
     /// <summary>
     /// Returns a command that sets the environment variable <paramref name="name"/> for the tool to the secret
-    /// <paramref name="value"/>, such as an API key. It's passed as it is, but logged as <c>***</c> in the output of
-    /// the tool. Setting a variable again replaces its value.
+    /// <paramref name="value"/>, such as an API key. The value is passed to the tool unchanged, but logged as
+    /// <c>***</c> in the tool's output. Setting a variable again replaces its value.
     /// </summary>
     /// <param name="name">The name of the variable.</param>
     /// <param name="value">The secret.</param>
@@ -164,11 +164,11 @@ public sealed class ToolCommand
     public ToolCommand AllowFailure() => new(FileName, arguments, workingDirectory, logger, allowFailure: true, environment);
 
     /// <summary>
-    /// Runs the tool, and throws if it fails, unless the command was created with <see cref="AllowFailure"/>. Like
+    /// Runs the tool and throws if it fails, unless the command was created with <see cref="AllowFailure"/>. Like
     /// <see cref="RunAsync"/>, but waits for the tool to exit.
     /// </summary>
-    /// <param name="cancellationToken">Stops the tool, with the processes it started, when it's canceled.</param>
-    /// <returns>What the tool wrote, as it wrote it, so including secrets, with its exit code.</returns>
+    /// <param name="cancellationToken">Stops the tool and the processes it started when canceled.</param>
+    /// <returns>The exit code and output of the tool. The output isn't masked, so it includes secrets.</returns>
     /// <exception cref="ToolException">
     /// The tool exited with a code other than 0, and the command wasn't created with <see cref="AllowFailure"/>.
     /// </exception>
@@ -178,10 +178,10 @@ public sealed class ToolCommand
     public ToolResult Run(CancellationToken cancellationToken = default) => RunAsync(cancellationToken).GetAwaiter().GetResult();
 
     /// <summary>
-    /// Runs the tool, and throws if it fails, unless the command was created with <see cref="AllowFailure"/>.
+    /// Runs the tool and throws if it fails, unless the command was created with <see cref="AllowFailure"/>.
     /// </summary>
-    /// <param name="cancellationToken">Stops the tool, with the processes it started, when it's canceled.</param>
-    /// <returns>What the tool wrote, as it wrote it, so including secrets, with its exit code.</returns>
+    /// <param name="cancellationToken">Stops the tool and the processes it started when canceled.</param>
+    /// <returns>The exit code and output of the tool. The output isn't masked, so it includes secrets.</returns>
     /// <exception cref="ToolException">
     /// The tool exited with a code other than 0, and the command wasn't created with <see cref="AllowFailure"/>.
     /// </exception>
@@ -271,7 +271,7 @@ public sealed class ToolCommand
 
     /// <summary>
     /// Returns why the tool couldn't be started. The message of the <see cref="Win32Exception"/> that
-    /// <see cref="Process.Start(ProcessStartInfo)"/> throws is long, so only the reason of the system is used.
+    /// <see cref="Process.Start(ProcessStartInfo)"/> throws is long, so only the system's reason is used.
     /// </summary>
     private string GetStartFailure(int errorCode)
     {

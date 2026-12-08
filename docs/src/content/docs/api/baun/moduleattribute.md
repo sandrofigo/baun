@@ -26,7 +26,7 @@ public partial class DotNetSteps
 }
 ```
 
-Its steps and parameters are named with its prefix, such as `baun DotNet.Compile --dotnet.configuration Debug`. baun reports a compiler error for a parameter whose name matches one of the build or of another module.
+Its steps and parameters are named with its prefix, such as `baun DotNet.Compile --dotnet.configuration Debug`. baun reports a compiler error when a parameter's name matches a parameter of the build or of another module.
 
 ## Constructors
 

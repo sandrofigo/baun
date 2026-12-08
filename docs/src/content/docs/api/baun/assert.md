@@ -12,7 +12,7 @@ public static class Assert
 
 Checks values in a build and fails the step when a check doesn't hold.
 
-A failed check throws an [`AssertionException`](../../baun/assertionexception/), which baun shows as its message only, without a stack trace. Like any failure, it stops the build unless the step has [`StepBuilder.ProceedAfterFailure`](../../baun/stepbuilder/#proceedafterfailure). Every check takes an optional message that replaces the default one, which names the checked expression or path:
+A failed check throws an [`AssertionException`](../../baun/assertionexception/), which baun shows as its message only, without a stack trace. Like any failure, it stops the build unless the step has [`StepBuilder.ProceedAfterFailure`](../../baun/stepbuilder/#proceedafterfailure). Every check takes an optional message to fail with instead of the default one, which names the checked expression or path:
 
 ```csharp
 Assert.NotNullOrWhiteSpace(Version);
@@ -66,7 +66,7 @@ Exceptions:
 public static void Empty(IEnumerable value, string? message = null, string expression = "")
 ```
 
-Fails the step if `value` has items. Use [`NullOrEmpty`](#nulloremptyienumerable-string-string) for a collection that can be `null`; here `null` fails the step.
+Fails the step if `value` has items, or is `null` despite its type. For a collection that can be `null`, use [`NullOrEmpty`](#nulloremptyienumerable-string-string).
 
 Parameters:
 
@@ -84,7 +84,7 @@ Exceptions:
 public static void Empty(string value, string? message = null, string expression = "")
 ```
 
-Fails the step if `value` isn't empty. Use [`NullOrEmpty`](#nulloremptystring-string-string) for text that can be `null`; here `null` fails the step.
+Fails the step if `value` isn't empty, or is `null` despite its type. For text that can be `null`, use [`NullOrEmpty`](#nulloremptystring-string-string).
 
 Parameters:
 
@@ -197,7 +197,7 @@ public static TCollection NotEmpty<TCollection>(TCollection value, string? messa
     where TCollection : IEnumerable
 ```
 
-Fails the step if `value` has no items. Use [`NotNullOrEmpty`](#notnulloremptytcollectiontcollection-string-string) for a collection that can be `null`; here `null` fails the step too.
+Fails the step if `value` has no items, or is `null` despite its type. For a collection that can be `null`, use [`NotNullOrEmpty`](#notnulloremptytcollectiontcollection-string-string).
 
 Type parameters:
 
@@ -221,7 +221,7 @@ Exceptions:
 public static string NotEmpty(string value, string? message = null, string expression = "")
 ```
 
-Fails the step if `value` is empty. Use [`NotNullOrEmpty`](#notnulloremptystring-string-string) for text that can be `null`; here `null` fails the step too.
+Fails the step if `value` is empty, or `null` despite its type. For text that can be `null`, use [`NotNullOrEmpty`](#notnulloremptystring-string-string).
 
 Parameters:
 

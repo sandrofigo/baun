@@ -10,7 +10,7 @@ namespace Baun;
 /// <remarks>
 /// A failed check throws an <see cref="AssertionException"/>, which baun shows as its message only, without a stack trace.
 /// Like any failure, it stops the build unless the step has <see cref="StepBuilder.ProceedAfterFailure"/>. Every check
-/// takes an optional message that replaces the default one, which names the checked expression or path:
+/// takes an optional message to fail with instead of the default one, which names the checked expression or path:
 /// <code>
 /// Assert.NotNullOrWhiteSpace(Version);
 /// AbsolutePath package = Assert.FileExists(OutputDirectory / "Baun.nupkg");
@@ -209,8 +209,8 @@ public static class Assert
     }
 
     /// <summary>
-    /// Fails the step if <paramref name="value"/> is empty. Use <see cref="NotNullOrEmpty(string?, string?, string)"/>
-    /// for text that can be <see langword="null"/>; here <see langword="null"/> fails the step too.
+    /// Fails the step if <paramref name="value"/> is empty, or <see langword="null"/> despite its type. For text that
+    /// can be <see langword="null"/>, use <see cref="NotNullOrEmpty(string?, string?, string)"/>.
     /// </summary>
     /// <param name="value">The text that must not be empty.</param>
     /// <param name="message">The message to fail with instead of the default one.</param>
@@ -233,8 +233,8 @@ public static class Assert
     }
 
     /// <summary>
-    /// Fails the step if <paramref name="value"/> isn't empty. Use <see cref="NullOrEmpty(string?, string?, string)"/>
-    /// for text that can be <see langword="null"/>; here <see langword="null"/> fails the step.
+    /// Fails the step if <paramref name="value"/> isn't empty, or is <see langword="null"/> despite its type. For text
+    /// that can be <see langword="null"/>, use <see cref="NullOrEmpty(string?, string?, string)"/>.
     /// </summary>
     /// <param name="value">The text that must be empty.</param>
     /// <param name="message">The message to fail with instead of the default one.</param>
@@ -295,9 +295,9 @@ public static class Assert
     }
 
     /// <summary>
-    /// Fails the step if <paramref name="value"/> has no items. Use
-    /// <see cref="NotNullOrEmpty{TCollection}(TCollection, string?, string)"/> for a collection that can be
-    /// <see langword="null"/>; here <see langword="null"/> fails the step too.
+    /// Fails the step if <paramref name="value"/> has no items, or is <see langword="null"/> despite its type. For a
+    /// collection that can be <see langword="null"/>, use
+    /// <see cref="NotNullOrEmpty{TCollection}(TCollection, string?, string)"/>.
     /// </summary>
     /// <typeparam name="TCollection">The type of the collection.</typeparam>
     /// <param name="value">The collection that must have items.</param>
@@ -325,8 +325,8 @@ public static class Assert
     }
 
     /// <summary>
-    /// Fails the step if <paramref name="value"/> has items. Use <see cref="NullOrEmpty(IEnumerable?, string?, string)"/>
-    /// for a collection that can be <see langword="null"/>; here <see langword="null"/> fails the step.
+    /// Fails the step if <paramref name="value"/> has items, or is <see langword="null"/> despite its type. For a
+    /// collection that can be <see langword="null"/>, use <see cref="NullOrEmpty(IEnumerable?, string?, string)"/>.
     /// </summary>
     /// <param name="value">The collection that must have no items.</param>
     /// <param name="message">The message to fail with instead of the default one.</param>

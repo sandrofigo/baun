@@ -1,12 +1,12 @@
 namespace Baun;
 
 /// <summary>
-/// The base of typed commands of a tool, such as <c>DotNet.Pack(...)</c>, which add options with methods of their own
-/// and still take any argument with <see cref="Arguments(string[])"/> and <see cref="Secret"/>.
+/// The base class of a tool's typed commands, such as <c>DotNet.Pack(...)</c>. A typed command has its own methods for
+/// options, and still accepts any argument through <see cref="Arguments(string[])"/> and <see cref="Secret"/>.
 /// </summary>
 /// <remarks>
-/// A command doesn't change: each method returns a new command, so one can be the base of others. To add a typed
-/// command for a tool, derive from this class with the derived class as <typeparamref name="TSelf"/>, implement
+/// A command is immutable: each method returns a new command, so one command can serve as the base of others. To add a
+/// typed command for a tool, derive from this class with the derived class as <typeparamref name="TSelf"/>, implement
 /// <see cref="With"/>, and add methods that return <c>Arguments(...)</c>.
 /// </remarks>
 /// <typeparam name="TSelf">The derived command, which the methods return.</typeparam>

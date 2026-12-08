@@ -1,7 +1,7 @@
 namespace Baun.Tools.DotNet;
 
 /// <summary>
-/// The verbosity of MSBuild, which <c>--verbosity</c> of commands such as <c>dotnet build</c> sets.
+/// The verbosity of MSBuild, set with the <c>--verbosity</c> option of commands such as <c>dotnet build</c>.
 /// </summary>
 public enum DotNetVerbosity
 {

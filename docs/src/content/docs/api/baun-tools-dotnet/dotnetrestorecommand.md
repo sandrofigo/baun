@@ -1,6 +1,6 @@
 ---
 title: "DotNetRestoreCommand"
-description: "A dotnet restore command, which DotNet.Restore creates."
+description: "A dotnet restore command, created by DotNet.Restore."
 editUrl: false
 ---
 
@@ -10,4 +10,4 @@ Namespace: `Baun.Tools.DotNet` · Inherits from [`DotNetMSBuildCommand<DotNetRes
 public sealed class DotNetRestoreCommand : DotNetMSBuildCommand<DotNetRestoreCommand>
 ```
 
-A `dotnet restore` command, which [`DotNet.Restore`](../../baun-tools-dotnet/dotnet/#restore) creates.
+A `dotnet restore` command, created by [`DotNet.Restore`](../../baun-tools-dotnet/dotnet/#restore).

@@ -1,6 +1,6 @@
 ---
 title: "DotNetMSBuildCommand<TSelf>"
-description: "The base of dotnet commands that run MSBuild, such as dotnet build, with the options they share."
+description: "The base class of dotnet commands that run MSBuild, such as dotnet build."
 editUrl: false
 ---
 
@@ -11,7 +11,7 @@ public abstract class DotNetMSBuildCommand<TSelf> : ToolCommand<TSelf>
     where TSelf : DotNetMSBuildCommand<TSelf>
 ```
 
-The base of `dotnet` commands that run MSBuild, such as `dotnet build`, with the options they share.
+The base class of `dotnet` commands that run MSBuild, such as `dotnet build`. It has the options these commands share.
 
 It only has options that every `dotnet` command running MSBuild accepts, including `dotnet restore` and `dotnet clean`. Options that only some commands have, such as `--configuration`, belong on those commands.
 

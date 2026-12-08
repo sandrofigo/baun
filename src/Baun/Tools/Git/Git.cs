@@ -2,8 +2,9 @@ namespace Baun.Tools.Git;
 
 /// <summary>
 /// Runs <c>git</c> and reads information about the repository, such as <see cref="GetCurrentTagAsync"/>,
-/// <see cref="GetCurrentTagsAsync"/>, <see cref="GetCurrentBranchAsync"/>, <see cref="GetBranchesAsync"/>, <see cref="GetRemoteBranchesAsync"/> and <see cref="GetDefaultBranchAsync"/>. It writes the output of git with <see cref="Logger"/>, which logs its errors and
-/// warnings as such.
+/// <see cref="GetCurrentTagsAsync"/>, <see cref="GetCurrentBranchAsync"/>, <see cref="GetBranchesAsync"/>,
+/// <see cref="GetRemoteBranchesAsync"/> and <see cref="GetDefaultBranchAsync"/>. The output of git is written with
+/// <see cref="Logger"/>, which logs git's errors and warnings as errors and warnings.
 /// </summary>
 public static class Git
 {
@@ -22,7 +23,7 @@ public static class Git
     private static ToolLogger logger = new GitLogger();
 
     /// <summary>
-    /// Gets or sets the logger of the commands created from now on. Defaults to a <see cref="GitLogger"/>. Set it to a
+    /// Gets or sets the logger that commands created afterwards use. Defaults to a <see cref="GitLogger"/>. Set it to a
     /// class derived from <see cref="GitLogger"/> to change how the output of all <c>git</c> commands is logged, or use
     /// <see cref="ToolCommand.Logger"/> to change it for one command only.
     /// </summary>
@@ -33,10 +34,10 @@ public static class Git
     }
 
     /// <summary>
-    /// Returns a command that runs <c>git</c> with <paramref name="arguments"/>, to add more arguments to and run with
-    /// <see cref="ToolCommand.RunAsync"/>.
+    /// Returns a command that runs <c>git</c> with <paramref name="arguments"/>. Add more arguments with
+    /// <see cref="ToolCommand.Arguments(string[])"/> if needed, then run it with <see cref="ToolCommand.RunAsync"/>.
     /// </summary>
-    /// <param name="arguments">The arguments, each passed as it is, so an argument with spaces doesn't need quotes.</param>
+    /// <param name="arguments">The arguments. An argument with spaces doesn't need quotes.</param>
     public static ToolCommand Command(params string[] arguments) =>
         Tool.Command(FileName).Logger(Logger).Arguments(arguments);
 
@@ -45,7 +46,7 @@ public static class Git
     /// tag. If it has several, it returns the one with the highest version.
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<string?> GetCurrentTagAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
         (await GetCurrentTagsAsync(workingDirectory, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
@@ -55,7 +56,7 @@ public static class Git
     /// with the highest first, or an empty list if it has no tag.
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<IReadOnlyList<string>> GetCurrentTagsAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
@@ -69,7 +70,7 @@ public static class Git
     /// such as when a CI server checks out a tag or a pull request.
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<string?> GetCurrentBranchAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
@@ -83,7 +84,7 @@ public static class Git
     /// empty list if it has none, such as before the first commit.
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<IReadOnlyList<string>> GetBranchesAsync(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default)
     {
@@ -99,7 +100,7 @@ public static class Git
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
     /// <param name="remote">The remote whose branches to return. Defaults to <c>origin</c>.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static async Task<IReadOnlyList<string>> GetRemoteBranchesAsync(
         AbsolutePath? workingDirectory = null, string remote = DefaultRemote, CancellationToken cancellationToken = default)
@@ -124,7 +125,7 @@ public static class Git
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
     /// <param name="remote">The remote whose default branch to return. Defaults to <c>origin</c>.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">
     /// git failed, for example outside a repository or because the remote couldn't be reached.
     /// </exception>
@@ -179,7 +180,7 @@ public static class Git
     /// Returns the tag of the commit that is checked out, like <see cref="GetCurrentTagAsync"/>, but waits for git to exit.
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static string? GetCurrentTag(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
         GetCurrentTagAsync(workingDirectory, cancellationToken).GetAwaiter().GetResult();
@@ -188,7 +189,7 @@ public static class Git
     /// Returns all tags of the commit that is checked out, like <see cref="GetCurrentTagsAsync"/>, but waits for git to exit.
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static IReadOnlyList<string> GetCurrentTags(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
         GetCurrentTagsAsync(workingDirectory, cancellationToken).GetAwaiter().GetResult();
@@ -197,7 +198,7 @@ public static class Git
     /// Returns the branch that is checked out, like <see cref="GetCurrentBranchAsync"/>, but waits for git to exit.
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static string? GetCurrentBranch(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
         GetCurrentBranchAsync(workingDirectory, cancellationToken).GetAwaiter().GetResult();
@@ -206,7 +207,7 @@ public static class Git
     /// Returns the local branches of the repository, like <see cref="GetBranchesAsync"/>, but waits for git to exit.
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static IReadOnlyList<string> GetBranches(AbsolutePath? workingDirectory = null, CancellationToken cancellationToken = default) =>
         GetBranchesAsync(workingDirectory, cancellationToken).GetAwaiter().GetResult();
@@ -217,7 +218,7 @@ public static class Git
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
     /// <param name="remote">The remote whose branches to return. Defaults to <c>origin</c>.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">git failed, for example outside a repository.</exception>
     public static IReadOnlyList<string> GetRemoteBranches(
         AbsolutePath? workingDirectory = null, string remote = DefaultRemote, CancellationToken cancellationToken = default) =>
@@ -229,7 +230,7 @@ public static class Git
     /// </summary>
     /// <param name="workingDirectory">A directory in the repository, or <see langword="null"/> for the current one.</param>
     /// <param name="remote">The remote whose default branch to return. Defaults to <c>origin</c>.</param>
-    /// <param name="cancellationToken">Stops git when it's canceled.</param>
+    /// <param name="cancellationToken">A token to cancel the operation, which stops git.</param>
     /// <exception cref="ToolException">
     /// git failed, for example outside a repository or because the remote couldn't be reached.
     /// </exception>

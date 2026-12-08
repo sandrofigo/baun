@@ -1,6 +1,6 @@
 ---
 title: "LoggingConfiguration"
-description: "How a build writes log messages and step headings, which BaunConfiguration.Logging changes."
+description: "How a build writes log messages and step headings."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Logging`
 public sealed class LoggingConfiguration
 ```
 
-How a build writes log messages and step headings, which [`BaunConfiguration.Logging`](../../baun/baunconfiguration/#logging) changes.
+How a build writes log messages and step headings. Change it with [`BaunConfiguration.Logging`](../../baun/baunconfiguration/#logging).
 
 ## Constructors
 
@@ -62,7 +62,7 @@ Exceptions:
 public LoggingConfiguration ResultLine(Action<BuildSummaryContext> resultLine)
 ```
 
-Sets what writes the last line of a run, after the summary. Defaults to [`Summaries.ResultLine`](../../baun-logging/summaries/#resultline).
+Sets how the last line of a run, after the summary, is written. Defaults to [`Summaries.ResultLine`](../../baun-logging/summaries/#resultline).
 
 If it throws, the error is logged and [`Summaries.ResultLine`](../../baun-logging/summaries/#resultline) is written instead. The result of the build doesn't change.
 
@@ -80,7 +80,7 @@ public LoggingConfiguration Serilog(Action<LoggerConfiguration> configure)
 
 Changes the Serilog logger that writes the messages, such as to add a sink that writes them to a file too.
 
-It runs after baun sets up its own console output and minimum level, and can be called more than once.
+`configure` runs after baun sets up its own console output and minimum level. This method can be called more than once.
 
 Parameters:
 
@@ -94,9 +94,9 @@ Returns: This configuration, to chain further calls.
 public LoggingConfiguration StepHeader(Action<StepHeaderContext> header)
 ```
 
-Sets what writes the heading of each step, and of the warnings and errors before the summary. Defaults to [`StepHeaders.Box`](../../baun-logging/stepheaders/#box).
+Sets how the heading of each step, and of the warnings and errors before the summary, is written. Defaults to [`StepHeaders.Box`](../../baun-logging/stepheaders/#box).
 
-The heading is written outside CI only. On CI, each step is in a log group named after it instead. baun writes nothing around the heading, so it also writes the empty lines it wants before or after it.
+The heading is written outside CI only. On CI, each step is in a log group named after it instead. baun writes nothing around the heading, so `header` also writes any empty lines it wants before or after it.
 
 Parameters:
 
@@ -110,7 +110,7 @@ Returns: This configuration, to chain further calls.
 public LoggingConfiguration Summary(Action<BuildSummaryContext> summary)
 ```
 
-Sets what writes the summary of the steps at the end of a run. Defaults to [`Summaries.Table`](../../baun-logging/summaries/#table).
+Sets how the summary of the steps at the end of a run is written. Defaults to [`Summaries.Table`](../../baun-logging/summaries/#table).
 
 If it throws, the error is logged and [`Summaries.Table`](../../baun-logging/summaries/#table) is written instead. The result of the build doesn't change.
 
@@ -128,4 +128,4 @@ Returns: This configuration, to chain further calls.
 public const string DefaultOutputTemplate = "{Timestamp:HH:mm:ss} {Level:u3} {Message}";
 ```
 
-The template of each log line unless [`OutputTemplate`](#outputtemplate) sets another one, such as `14:03:52 INF Building App`. Build on it to add to the line, such as `"{MachineName} " + LoggingConfiguration.DefaultOutputTemplate`.
+The default template of each log line, which writes lines such as `14:03:52 INF Building App`. [`OutputTemplate`](#outputtemplate) replaces it. To add to the line, build on it, such as `"{MachineName} " + LoggingConfiguration.DefaultOutputTemplate`.

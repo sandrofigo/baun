@@ -3,13 +3,13 @@ using System.Diagnostics.CodeAnalysis;
 namespace Baun.CI.GitHub;
 
 /// <summary>
-/// A release of a GitHub repository. Get an existing one with <see cref="GitHubReleases.GetAsync"/>, or create a new one
-/// such as <c>new GitHubRelease { Tag = "v1.2.3" }</c>, change it, then save it with
+/// A release of a GitHub repository. Get an existing release with <see cref="GitHubReleases.GetAsync"/> or create a new
+/// one, such as <c>new GitHubRelease { Tag = "v1.2.3" }</c>. Then change it and save it with
 /// <see cref="GitHubReleases.CreateOrUpdateAsync"/>.
 /// </summary>
 /// <remarks>
-/// Changing a release doesn't call GitHub. The changes, also the added and removed assets, are sent when the release is
-/// saved.
+/// Changing a release doesn't call GitHub. All changes, including added and removed assets, are sent when the release
+/// is saved.
 /// </remarks>
 public sealed class GitHubRelease
 {
@@ -36,8 +36,8 @@ public sealed class GitHubRelease
     public long? Id { get; private set; }
 
     /// <summary>
-    /// Gets or sets the tag of the release, such as <c>v1.2.3</c>. GitHub creates the tag, if it doesn't exist, when
-    /// the release is published.
+    /// Gets or sets the tag of the release, such as <c>v1.2.3</c>. If the tag doesn't exist, GitHub creates it when the
+    /// release is published.
     /// </summary>
     public required string Tag { get; set; }
 
@@ -76,7 +76,7 @@ public sealed class GitHubRelease
     public Uri? Url { get; private set; }
 
     /// <summary>
-    /// Gets the files attached to the release on GitHub, without the changes that aren't saved yet.
+    /// Gets the files attached to the release on GitHub, not including unsaved changes.
     /// </summary>
     public IReadOnlyList<GitHubReleaseAsset> Assets { get; private set; } = [];
 
@@ -93,8 +93,8 @@ public sealed class GitHubRelease
     internal bool IsDraftOnGitHub { get; private set; }
 
     /// <summary>
-    /// Adds a file to upload when the release is saved, named after the file. It replaces an attached asset with the
-    /// same name.
+    /// Adds a file to upload as an asset when the release is saved. The asset is named after the file and replaces an
+    /// attached asset with the same name.
     /// </summary>
     /// <param name="file">The file to attach.</param>
     /// <returns>This release.</returns>
@@ -113,8 +113,8 @@ public sealed class GitHubRelease
     }
 
     /// <summary>
-    /// Adds files to upload when the release is saved, each named after its file. They replace attached assets with
-    /// the same names.
+    /// Adds files to upload as assets when the release is saved. Each asset is named after its file and replaces an
+    /// attached asset with the same name.
     /// </summary>
     /// <param name="files">The files to attach.</param>
     /// <returns>This release.</returns>
@@ -132,8 +132,8 @@ public sealed class GitHubRelease
     }
 
     /// <summary>
-    /// Removes the asset named <paramref name="name"/>: an added file isn't uploaded, and an attached asset is deleted
-    /// when the release is saved.
+    /// Removes the asset named <paramref name="name"/>. An added file won't be uploaded, and an attached asset is
+    /// deleted when the release is saved.
     /// </summary>
     /// <param name="name">The file name of the asset, ignoring case.</param>
     /// <returns>Whether an asset with the name was added or attached.</returns>

@@ -1,7 +1,7 @@
 namespace Baun.Tools.DotNet;
 
 /// <summary>
-/// A <c>dotnet build</c> command, which <see cref="DotNet.Build"/> creates.
+/// A <c>dotnet build</c> command, created by <see cref="DotNet.Build"/>.
 /// </summary>
 public sealed class DotNetBuildCommand : DotNetMSBuildCommand<DotNetBuildCommand>
 {
@@ -34,7 +34,7 @@ public sealed class DotNetBuildCommand : DotNetMSBuildCommand<DotNetBuildCommand
     public DotNetBuildCommand NoRestore() => Arguments("--no-restore");
 
     /// <summary>
-    /// Adds <c>--self-contained</c> or <c>--no-self-contained</c>, whether to include the .NET runtime with the app.
+    /// Adds <c>--self-contained</c> or <c>--no-self-contained</c>: whether to include the .NET runtime with the app.
     /// </summary>
     /// <param name="selfContained">Whether the app is self-contained.</param>
     public DotNetBuildCommand SelfContained(bool selfContained = true) =>
@@ -45,7 +45,7 @@ public sealed class DotNetBuildCommand : DotNetMSBuildCommand<DotNetBuildCommand
 }
 
 /// <summary>
-/// A <c>dotnet test</c> command, which <see cref="DotNet.Test"/> creates.
+/// A <c>dotnet test</c> command, created by <see cref="DotNet.Test"/>.
 /// </summary>
 public sealed class DotNetTestCommand : DotNetMSBuildCommand<DotNetTestCommand>
 {
@@ -93,7 +93,7 @@ public sealed class DotNetTestCommand : DotNetMSBuildCommand<DotNetTestCommand>
 }
 
 /// <summary>
-/// A <c>dotnet pack</c> command, which <see cref="DotNet.Pack"/> creates.
+/// A <c>dotnet pack</c> command, created by <see cref="DotNet.Pack"/>.
 /// </summary>
 public sealed class DotNetPackCommand : DotNetMSBuildCommand<DotNetPackCommand>
 {
@@ -129,7 +129,7 @@ public sealed class DotNetPackCommand : DotNetMSBuildCommand<DotNetPackCommand>
 }
 
 /// <summary>
-/// A <c>dotnet publish</c> command, which <see cref="DotNet.Publish"/> creates.
+/// A <c>dotnet publish</c> command, created by <see cref="DotNet.Publish"/>.
 /// </summary>
 public sealed class DotNetPublishCommand : DotNetMSBuildCommand<DotNetPublishCommand>
 {
@@ -167,7 +167,7 @@ public sealed class DotNetPublishCommand : DotNetMSBuildCommand<DotNetPublishCom
     public DotNetPublishCommand NoBuild() => Arguments("--no-build");
 
     /// <summary>
-    /// Adds <c>--self-contained</c> or <c>--no-self-contained</c>, whether to publish the .NET runtime with the app.
+    /// Adds <c>--self-contained</c> or <c>--no-self-contained</c>: whether to publish the .NET runtime with the app.
     /// </summary>
     /// <param name="selfContained">Whether the app is self-contained.</param>
     public DotNetPublishCommand SelfContained(bool selfContained = true) =>
@@ -178,7 +178,7 @@ public sealed class DotNetPublishCommand : DotNetMSBuildCommand<DotNetPublishCom
 }
 
 /// <summary>
-/// A <c>dotnet restore</c> command, which <see cref="DotNet.Restore"/> creates.
+/// A <c>dotnet restore</c> command, created by <see cref="DotNet.Restore"/>.
 /// </summary>
 public sealed class DotNetRestoreCommand : DotNetMSBuildCommand<DotNetRestoreCommand>
 {
@@ -192,7 +192,7 @@ public sealed class DotNetRestoreCommand : DotNetMSBuildCommand<DotNetRestoreCom
 }
 
 /// <summary>
-/// A <c>dotnet clean</c> command, which <see cref="DotNet.Clean"/> creates.
+/// A <c>dotnet clean</c> command, created by <see cref="DotNet.Clean"/>.
 /// </summary>
 public sealed class DotNetCleanCommand : DotNetMSBuildCommand<DotNetCleanCommand>
 {
@@ -224,7 +224,7 @@ public sealed class DotNetCleanCommand : DotNetMSBuildCommand<DotNetCleanCommand
 }
 
 /// <summary>
-/// A <c>dotnet run</c> command, which <see cref="DotNet.Run"/> creates.
+/// A <c>dotnet run</c> command, created by <see cref="DotNet.Run"/>.
 /// </summary>
 public sealed class DotNetRunCommand : DotNetMSBuildCommand<DotNetRunCommand>
 {
@@ -300,7 +300,7 @@ public sealed class DotNetRunCommand : DotNetMSBuildCommand<DotNetRunCommand>
     public DotNetRunCommand NoCache() => Arguments("--no-cache");
 
     /// <summary>
-    /// Adds <c>--self-contained</c> or <c>--no-self-contained</c>, whether to include the .NET runtime with the app.
+    /// Adds <c>--self-contained</c> or <c>--no-self-contained</c>: whether to include the .NET runtime with the app.
     /// </summary>
     /// <param name="selfContained">Whether the app is self-contained.</param>
     public DotNetRunCommand SelfContained(bool selfContained = true) =>
@@ -354,7 +354,7 @@ public sealed class DotNetRunCommand : DotNetMSBuildCommand<DotNetRunCommand>
 }
 
 /// <summary>
-/// A <c>dotnet nuget push</c> command, which <see cref="DotNet.NuGetPush"/> creates.
+/// A <c>dotnet nuget push</c> command, created by <see cref="DotNet.NuGetPush"/>.
 /// </summary>
 public sealed class DotNetNuGetPushCommand : ToolCommand<DotNetNuGetPushCommand>
 {

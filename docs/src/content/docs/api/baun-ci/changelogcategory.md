@@ -25,7 +25,7 @@ A category of changes in a release of a changelog, such as `Added` or `Fixed`.
 Parameters:
 
 - `Name`: The name of the category: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`.
-- `Entries`: The entries of the category, without their leading `-`. An entry can span several lines, which end with `\n`.
+- `Entries`: The entries of the category, without their leading `-`. An entry can span several lines, separated by `\n`.
 
 ## Properties
 
@@ -35,7 +35,7 @@ Parameters:
 public IReadOnlyList<string> Entries { get; init; }
 ```
 
-The entries of the category, without their leading `-`. An entry can span several lines, which end with `\n`.
+The entries of the category, without their leading `-`. An entry can span several lines, separated by `\n`.
 
 ### Name
 

@@ -80,7 +80,7 @@ Gets the directory that contains this path, or `null` for a root such as `C:\` o
 public AbsolutePath AppendAllLines(IEnumerable<string> lines)
 ```
 
-Appends `lines`, each followed by a line break, to the file at this path as UTF-8, creating the file and its parent directories if they don't exist.
+Appends `lines` to the file at this path as UTF-8, each followed by a line break. Creates the file and its parent directories if they don't exist.
 
 Parameters:
 
@@ -108,11 +108,11 @@ Returns: This path.
 public AbsolutePath CopyTo(AbsolutePath target, bool overwrite = false)
 ```
 
-Copies the file or the directory, with everything in it, at this path to `target`, creating the parent directories of `target`. A directory is merged into an existing one.
+Copies the file or directory at this path, including everything in the directory, to `target`. Creates the parent directories of `target` if needed. If the target directory already exists, the copied files are merged into it.
 
 Parameters:
 
-- `target`: The path of the copy, not the directory to copy into: use `directory / path.Name` for that.
+- `target`: The path of the copy, not the directory to copy into. To copy into a directory, pass `directory / path.Name`.
 - `overwrite`: Whether to overwrite existing files. Otherwise an existing file throws.
 
 Returns: `target`.
@@ -138,7 +138,7 @@ Returns: This path.
 public AbsolutePath CreateOrCleanDirectory()
 ```
 
-Creates the directory at this path, or deletes everything in it if it already exists, such as for an output directory at the start of a build.
+Creates the directory at this path, or empties it if it already exists. Use it, for example, to start a build with an empty output directory.
 
 Returns: This path.
 
@@ -148,7 +148,7 @@ Returns: This path.
 public void Delete()
 ```
 
-Deletes the file or the directory, with everything in it, at this path. Does nothing if neither exists.
+Deletes the file or directory at this path, including everything in the directory. Does nothing if neither exists.
 
 Read-only files and directories, such as those in a `.git` folder, are deleted too.
 
@@ -158,7 +158,7 @@ Read-only files and directories, such as those in a `.git` folder, are deleted t
 public IReadOnlyList<AbsolutePath> GlobDirectories(params string[] patterns)
 ```
 
-Returns the directories in this directory and its subdirectories that match `patterns`, sorted by path, such as `**/bin`.
+Returns the directories in this directory and its subdirectories that match `patterns`, sorted by path.
 
 The patterns work as in [`GlobFiles`](#globfiles).
 
@@ -186,11 +186,11 @@ Parameters:
 public AbsolutePath MoveTo(AbsolutePath target, bool overwrite = false)
 ```
 
-Moves the file or the directory at this path to `target`, creating the parent directories of `target`.
+Moves the file or directory at this path to `target`. Creates the parent directories of `target` if needed.
 
 Parameters:
 
-- `target`: The new path, not the directory to move into: use `directory / path.Name` for that.
+- `target`: The new path, not the directory to move into. To move into a directory, pass `directory / path.Name`.
 - `overwrite`: Whether to replace an existing file or directory at `target`. Otherwise an existing one throws.
 
 Returns: `target`.
@@ -232,7 +232,7 @@ public T? ReadJson<T>(JsonSerializerOptions? options = null)
 
 Reads the JSON in the file at this path as a `T`.
 
-Property names are matched ignoring case, and comments and trailing commas are allowed, unless `options` are given.
+By default, property names are matched case-insensitively, and comments and trailing commas are allowed. `options` replace these defaults.
 
 Parameters:
 
@@ -259,7 +259,7 @@ Returns the path as a string.
 public AbsolutePath UnzipTo(AbsolutePath directory, bool overwrite = false)
 ```
 
-Extracts the zip archive at this path into `directory`, creating it. The files are merged into an existing directory.
+Extracts the zip archive at this path into `directory`. Creates the directory if it doesn't exist, or merges the extracted files into it if it does.
 
 Parameters:
 
@@ -279,7 +279,7 @@ Exceptions:
 public AbsolutePath WriteAllLines(IEnumerable<string> lines)
 ```
 
-Writes `lines`, each followed by a line break, to the file at this path as UTF-8, replacing the file if it exists and creating its parent directories.
+Writes `lines` to the file at this path as UTF-8, each followed by a line break. Replaces the file if it exists and creates its parent directories if needed.
 
 Parameters:
 
@@ -293,7 +293,7 @@ Returns: This path.
 public AbsolutePath WriteAllText(string content)
 ```
 
-Writes `content` to the file at this path as UTF-8, replacing the file if it exists and creating its parent directories.
+Writes `content` to the file at this path as UTF-8. Replaces the file if it exists and creates its parent directories if needed.
 
 Parameters:
 
@@ -307,7 +307,7 @@ Returns: This path.
 public AbsolutePath WriteJson<T>(T? value, bool indented = true, JsonSerializerOptions? options = null)
 ```
 
-Writes `value` as JSON to the file at this path, replacing the file if it exists and creating its parent directories.
+Writes `value` as JSON to the file at this path. Replaces the file if it exists and creates its parent directories if needed.
 
 Properties keep the names they have in C#, unless `options` sets a naming policy, such as `JsonNamingPolicy.CamelCase`.
 
@@ -325,7 +325,7 @@ Returns: This path.
 public AbsolutePath ZipTo(AbsolutePath archive, CompressionLevel compressionLevel = CompressionLevel.Optimal, bool overwrite = false)
 ```
 
-Zips the file or the directory at this path to the archive `archive`, creating its parent directories. A directory's files and subdirectories are at the root of the archive, without the directory itself; a file is the archive's only entry.
+Zips the file or directory at this path into `archive`, creating the archive's parent directories if needed. For a directory, its files and subdirectories go to the root of the archive, without the directory itself. A file becomes the archive's only entry.
 
 Parameters:
 

@@ -10,7 +10,7 @@ Namespace: `Baun`
 public static class StringExtensions
 ```
 
-Checks text inline. The `Is` methods return whether a check holds, the `Not` methods return the checked text and fail the step like [`Assert`](../../baun/assert/) when the check doesn't hold:
+Checks text inline. The `Is` methods return whether a check holds. The `Not` methods return the checked text, and fail the step like [`Assert`](../../baun/assert/) when the check doesn't hold:
 
 ```csharp
 string version = Version.NotNullOrWhiteSpace();
@@ -73,7 +73,7 @@ Returns: Whether `value` is `null`, empty or only white space.
 public static string NotEmpty(this string value, string? message = null, string expression = "")
 ```
 
-Fails the step if `value` is empty. Use [`Assert.NotNullOrEmpty`](../../baun/assert/#notnulloremptystring-string-string) for text that can be `null`; here `null` fails the step too.
+Fails the step if `value` is empty, or `null` despite its type. For text that can be `null`, use [`Assert.NotNullOrEmpty`](../../baun/assert/#notnulloremptystring-string-string).
 
 Parameters:
 

@@ -1,6 +1,6 @@
 ---
 title: "DotNetVerbosity"
-description: "The verbosity of MSBuild, which --verbosity of commands such as dotnet build sets."
+description: "The verbosity of MSBuild, set with the --verbosity option of commands such as dotnet build."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.DotNet`
 public enum DotNetVerbosity
 ```
 
-The verbosity of MSBuild, which `--verbosity` of commands such as `dotnet build` sets.
+The verbosity of MSBuild, set with the `--verbosity` option of commands such as `dotnet build`.
 
 ## Values
 

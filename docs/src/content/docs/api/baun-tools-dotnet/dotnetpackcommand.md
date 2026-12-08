@@ -1,6 +1,6 @@
 ---
 title: "DotNetPackCommand"
-description: "A dotnet pack command, which DotNet.Pack creates."
+description: "A dotnet pack command, created by DotNet.Pack."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.DotNet` · Inherits from [`DotNetMSBuildCommand<DotNetPac
 public sealed class DotNetPackCommand : DotNetMSBuildCommand<DotNetPackCommand>
 ```
 
-A `dotnet pack` command, which [`DotNet.Pack`](../../baun-tools-dotnet/dotnet/#pack) creates.
+A `dotnet pack` command, created by [`DotNet.Pack`](../../baun-tools-dotnet/dotnet/#pack).
 
 ## Methods
 

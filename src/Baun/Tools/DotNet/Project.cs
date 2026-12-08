@@ -5,7 +5,7 @@ namespace Baun.Tools.DotNet;
 /// </summary>
 /// <remarks>
 /// Read a project with <see cref="Read"/>, or get the projects of a solution with <see cref="Solution.GetProjects"/>.
-/// A project converts to a <see cref="string"/> with its path implicitly, so it can be passed to a process, as in
+/// A project converts implicitly to a <see cref="string"/> of its path, so it can be passed to a process, as in
 /// <c>dotnet build {project}</c>.
 /// </remarks>
 public sealed class Project : IEquatable<Project>
@@ -55,7 +55,7 @@ public sealed class Project : IEquatable<Project>
     }
 
     /// <summary>
-    /// Converts <paramref name="project"/> to the <see cref="string"/> of its path.
+    /// Converts <paramref name="project"/> to its path as a <see cref="string"/>.
     /// </summary>
     public static implicit operator string(Project project) => project.Path;
 

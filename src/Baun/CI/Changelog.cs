@@ -73,14 +73,14 @@ public sealed class Changelog
     }
 
     /// <summary>
-    /// Formats the text of a changelog as <see cref="Format"/> formats a file.
+    /// Formats the text of a changelog the same way <see cref="Format"/> formats a file.
     /// </summary>
     /// <returns>The formatted text, with the line endings of the current platform.</returns>
     /// <exception cref="ChangelogFormatException"><paramref name="text"/> isn't in the Keep a Changelog format.</exception>
     public static string FormatText(string text) => ParseRaw(text).ToString();
 
     /// <summary>
-    /// Checks whether the changelog file at <paramref name="path"/> is valid and already formatted, so
+    /// Checks whether the changelog file at <paramref name="path"/> is valid and already formatted, meaning
     /// <see cref="Format"/> wouldn't change it. Line endings are ignored.
     /// </summary>
     /// <param name="path">The path of the file. Defaults to <c>CHANGELOG.md</c> in <see cref="BaunBuild.RootDirectory"/>.</param>
@@ -89,8 +89,8 @@ public sealed class Changelog
     public static bool IsFormatted(AbsolutePath? path = null) => ParsedChangelog.IsFormattedFile(ResolveExisting(path));
 
     /// <summary>
-    /// Checks whether the text of a changelog is valid and already formatted, so <see cref="FormatText"/> wouldn't
-    /// change it. Line endings are ignored.
+    /// Checks whether the text of a changelog is valid and already formatted, meaning <see cref="FormatText"/>
+    /// wouldn't change it. Line endings are ignored.
     /// </summary>
     /// <returns><see langword="false"/> if the text isn't formatted or isn't in the Keep a Changelog format.</returns>
     public static bool IsFormattedText(string text)
@@ -100,16 +100,16 @@ public sealed class Changelog
     }
 
     /// <summary>
-    /// Checks whether the changelog file at <paramref name="path"/> is in the Keep a Changelog format, so
-    /// <see cref="Read"/> doesn't throw a <see cref="ChangelogFormatException"/>.
+    /// Checks whether the changelog file at <paramref name="path"/> is in the Keep a Changelog format, meaning
+    /// <see cref="Read"/> won't throw a <see cref="ChangelogFormatException"/>.
     /// </summary>
     /// <param name="path">The path of the file. Defaults to <c>CHANGELOG.md</c> in <see cref="BaunBuild.RootDirectory"/>.</param>
     /// <exception cref="FileNotFoundException">The file doesn't exist.</exception>
     public static bool IsValid(AbsolutePath? path = null) => ParsedChangelog.IsValidFile(ResolveExisting(path));
 
     /// <summary>
-    /// Checks whether the text of a changelog is in the Keep a Changelog format, so <see cref="Parse"/> doesn't throw a
-    /// <see cref="ChangelogFormatException"/>.
+    /// Checks whether the text of a changelog is in the Keep a Changelog format, meaning <see cref="Parse"/> won't
+    /// throw a <see cref="ChangelogFormatException"/>.
     /// </summary>
     public static bool IsValidText(string text)
     {
@@ -148,11 +148,12 @@ public sealed class Changelog
                 $"The changelog has no section for version {version}. Rename [Unreleased] to [{version}] with the release date and add a new, empty [Unreleased] section above it.");
 
     /// <summary>
-    /// Gets the notes of the release with <paramref name="version"/>, such as <c>1.2.3</c>: its categories and entries
-    /// as Markdown, without its <c>## [version] - date</c> heading, as <see cref="ChangelogRelease.Notes"/> returns them.
+    /// Gets the notes of the release with <paramref name="version"/>, such as <c>1.2.3</c>. The notes are the release's
+    /// categories and entries as Markdown, without its <c>## [version] - date</c> heading, the same as
+    /// <see cref="ChangelogRelease.Notes"/>.
     /// </summary>
     /// <remarks>
-    /// The notes fit a GitHub release, which shows its title instead of the heading:
+    /// Use them as the notes of a GitHub release, which shows its own title instead of the heading:
     /// <c>new GitHubRelease { Tag = tag, Notes = changelog.GetReleaseNotes("1.2.3") }</c>.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The changelog has no release with <paramref name="version"/>.</exception>

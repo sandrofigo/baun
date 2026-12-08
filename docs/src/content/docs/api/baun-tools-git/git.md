@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.Git`
 public static class Git
 ```
 
-Runs `git` and reads information about the repository, such as [`GetCurrentTagAsync`](#getcurrenttagasync), [`GetCurrentTagsAsync`](#getcurrenttagsasync), [`GetCurrentBranchAsync`](#getcurrentbranchasync), [`GetBranchesAsync`](#getbranchesasync), [`GetRemoteBranchesAsync`](#getremotebranchesasync) and [`GetDefaultBranchAsync`](#getdefaultbranchasync). It writes the output of git with [`Logger`](#logger), which logs its errors and warnings as such.
+Runs `git` and reads information about the repository, such as [`GetCurrentTagAsync`](#getcurrenttagasync), [`GetCurrentTagsAsync`](#getcurrenttagsasync), [`GetCurrentBranchAsync`](#getcurrentbranchasync), [`GetBranchesAsync`](#getbranchesasync), [`GetRemoteBranchesAsync`](#getremotebranchesasync) and [`GetDefaultBranchAsync`](#getdefaultbranchasync). The output of git is written with [`Logger`](#logger), which logs git's errors and warnings as errors and warnings.
 
 ## Properties
 
@@ -20,7 +20,7 @@ Runs `git` and reads information about the repository, such as [`GetCurrentTagAs
 public static ToolLogger Logger { get; set; }
 ```
 
-Gets or sets the logger of the commands created from now on. Defaults to a [`GitLogger`](../../baun-tools-git/gitlogger/). Set it to a class derived from [`GitLogger`](../../baun-tools-git/gitlogger/) to change how the output of all `git` commands is logged, or use [`ToolCommand.Logger`](../../baun/toolcommand/#logger) to change it for one command only.
+Gets or sets the logger that commands created afterwards use. Defaults to a [`GitLogger`](../../baun-tools-git/gitlogger/). Set it to a class derived from [`GitLogger`](../../baun-tools-git/gitlogger/) to change how the output of all `git` commands is logged, or use [`ToolCommand.Logger`](../../baun/toolcommand/#logger) to change it for one command only.
 
 ## Methods
 
@@ -30,11 +30,11 @@ Gets or sets the logger of the commands created from now on. Defaults to a [`Git
 public static ToolCommand Command(params string[] arguments)
 ```
 
-Returns a command that runs `git` with `arguments`, to add more arguments to and run with [`ToolCommand.RunAsync`](../../baun/toolcommand/#runasync).
+Returns a command that runs `git` with `arguments`. Add more arguments with [`ToolCommand.Arguments`](../../baun/toolcommand/#argumentsstring) if needed, then run it with [`ToolCommand.RunAsync`](../../baun/toolcommand/#runasync).
 
 Parameters:
 
-- `arguments`: The arguments, each passed as it is, so an argument with spaces doesn't need quotes.
+- `arguments`: The arguments. An argument with spaces doesn't need quotes.
 
 ### GetBranches
 
@@ -47,7 +47,7 @@ Returns the local branches of the repository, like [`GetBranchesAsync`](#getbran
 Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -64,7 +64,7 @@ Returns the local branches of the repository, such as `main` and `feature/login`
 Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -81,7 +81,7 @@ Returns the branch that is checked out, like [`GetCurrentBranchAsync`](#getcurre
 Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -98,7 +98,7 @@ Returns the branch that is checked out, such as `main`, or `null` if no branch i
 Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -115,7 +115,7 @@ Returns the tag of the commit that is checked out, like [`GetCurrentTagAsync`](#
 Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -132,7 +132,7 @@ Returns the tag of the commit that is checked out, such as `v1.2.3`, or `null` i
 Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -149,7 +149,7 @@ Returns all tags of the commit that is checked out, like [`GetCurrentTagsAsync`]
 Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -166,7 +166,7 @@ Returns all tags of the commit that is checked out, such as `v1.2.3` and `latest
 Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -184,7 +184,7 @@ Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
 - `remote`: The remote whose default branch to return. Defaults to `origin`.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -202,7 +202,7 @@ Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
 - `remote`: The remote whose default branch to return. Defaults to `origin`.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -220,7 +220,7 @@ Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
 - `remote`: The remote whose branches to return. Defaults to `origin`.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 
@@ -238,7 +238,7 @@ Parameters:
 
 - `workingDirectory`: A directory in the repository, or `null` for the current one.
 - `remote`: The remote whose branches to return. Defaults to `origin`.
-- `cancellationToken`: Stops git when it's canceled.
+- `cancellationToken`: A token to cancel the operation, which stops git.
 
 Exceptions:
 

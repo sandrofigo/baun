@@ -20,7 +20,7 @@ Name each module parameter with `nameof`, or with its full name as on the comman
 string Configuration = "Debug";
 ```
 
-A module parameter gets the parameter's value, its initial value included, unless it has a value of its own, such as from `--dotnet.configuration`. baun reports a compiler error for a module parameter it can't find.
+A module parameter gets the parameter's value, including its initial value, unless the module parameter has a value of its own, such as from `--dotnet.configuration`. baun reports a compiler error for a module parameter it can't find.
 
 ## Constructors
 
@@ -40,7 +40,7 @@ Name each module parameter with `nameof`, or with its full name as on the comman
 string Configuration = "Debug";
 ```
 
-A module parameter gets the parameter's value, its initial value included, unless it has a value of its own, such as from `--dotnet.configuration`. baun reports a compiler error for a module parameter it can't find.
+A module parameter gets the parameter's value, including its initial value, unless the module parameter has a value of its own, such as from `--dotnet.configuration`. baun reports a compiler error for a module parameter it can't find.
 
 Parameters:
 

@@ -18,7 +18,7 @@ public sealed class ToolException : Exception
     public string FileName { get; }
 
     /// <summary>
-    /// Gets what the tool wrote, with its exit code.
+    /// Gets the exit code and output of the tool.
     /// </summary>
     public ToolResult Result { get; }
 }

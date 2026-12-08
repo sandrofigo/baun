@@ -1,7 +1,7 @@
 namespace Baun;
 
 /// <summary>
-/// What a tool that <see cref="Tool"/> ran wrote.
+/// The exit code and output of a tool that <see cref="Tool"/> ran.
 /// </summary>
 /// <param name="ExitCode">The exit code of the tool.</param>
 /// <param name="StandardOutput">The lines the tool wrote to its standard output.</param>

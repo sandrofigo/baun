@@ -20,7 +20,7 @@ Configures a [`Step`](../../baun/step/).
 public StepBuilder After(params Step[] steps)
 ```
 
-Declares steps that run before this step when they run too, without making this step depend on them.
+Declares steps that, if they run, run before this step. This step doesn't depend on them.
 
 Unlike [`DependsOn`](#dependson), the steps only run when they're named on the command line or another step needs them. For example, `Restore` with `After(Clean)` runs after `Clean` in `baun Clean Restore`, but `baun Restore` doesn't run `Clean`.
 
@@ -38,7 +38,7 @@ public StepBuilder AlwaysRuns()
 
 Runs this step even when an earlier step failed, for example to clean up.
 
-The step still runs in its place in the order. Its dependencies that didn't run because of the failure aren't run for it. A condition from [`OnlyWhen`](#onlywhen) still applies.
+The step still runs in its place in the order. Dependencies that were skipped because of the failure aren't run for it. A condition from [`OnlyWhen`](#onlywhen) still applies.
 
 Returns: This builder, to chain further calls.
 
@@ -48,7 +48,7 @@ Returns: This builder, to chain further calls.
 public StepBuilder Before(params Step[] steps)
 ```
 
-Declares steps that run after this step when they run too, without making them depend on this step.
+Declares steps that, if they run, run after this step. They don't depend on this step.
 
 This is the reverse of [`After`](#after): `Clean` with `Before(Restore)` orders the steps the same way as `Restore` with `After(Clean)`.
 
@@ -124,7 +124,7 @@ Step Publish => _ => _
     .Executes(() => ...);
 ```
 
-Chain the call to add several conditions, which must all be true. If a condition throws, the step fails. The requirements of a step with a condition are checked when its conditions are true, right before it starts.
+Chain the call to add several conditions, which must all be true. If a condition throws, the step fails. The requirements of a step with conditions are checked right before it starts, and only if its conditions are true.
 
 Parameters:
 
@@ -153,7 +153,7 @@ public StepBuilder Requires(Func<object?> value, string expression = "")
 
 Declares a value this step needs, usually a parameter that only some steps use, such as an API key.
 
-baun checks the requirements of every step it is going to run, including dependencies, after it sets the parameters and before the first step starts. If a value is `null`, `false`, an empty string or an empty array, the build fails without running any step, so it never stops halfway. Because of that, a requirement can't be met by an earlier step of the same run: check values that a step computes in the step that uses them.
+baun checks the requirements of every step it is going to run, including dependencies, after it sets the parameters and before the first step starts. If a value is `null`, `false`, an empty string or an empty array, the build fails without running any step, so it never stops halfway. This also means an earlier step of the same run can't meet a requirement. Check values that a step computes in the step that uses them instead.
 
 ```csharp
 Step Publish => _ => _
@@ -177,7 +177,7 @@ Returns: This builder, to chain further calls.
 public StepBuilder TriggeredBy(params Step[] steps)
 ```
 
-Declares steps that make this step run after them whenever they run.
+Declares steps that trigger this step: whenever one of them runs, this step runs after it.
 
 This is the reverse of [`Triggers`](#triggers): `Notify` with `TriggeredBy(Publish)` is the same as `Publish` with `Triggers(Notify)`.
 

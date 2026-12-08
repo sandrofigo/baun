@@ -4,11 +4,11 @@ namespace Baun.Cli;
 /// The bootstrap scripts <c>baun init</c> creates next to a build, so it runs on machines without the .NET SDK.
 /// </summary>
 /// <remarks>
-/// The scripts use an installed SDK when the one <c>dotnet</c> picks for their folder, which follows a
-/// <c>global.json</c>, is .NET 10 or later. Otherwise they install an SDK into the <c>dotnet</c> folder of the nearest
-/// <c>.baun</c> folder of their folder or its parents, or of a <c>.baun</c> folder next to them, with Microsoft's
-/// <c>dotnet-install</c> script, and reuse it on later runs: the version that <c>global.json</c> sets, or the latest
-/// .NET 10 SDK. Then they run the build with <c>dotnet run</c>, passing all arguments through.
+/// The scripts use the installed SDK if the one <c>dotnet</c> picks for their folder (following any
+/// <c>global.json</c>) is .NET 10 or later. Otherwise they install the SDK version that <c>global.json</c> sets, or
+/// else the latest .NET 10 SDK, with Microsoft's <c>dotnet-install</c> script, and reuse it on later runs. They install
+/// it into the <c>dotnet</c> folder of the nearest <c>.baun</c> folder in their folder or its parents, or of a
+/// <c>.baun</c> folder next to them. Then they run the build with <c>dotnet run</c>, passing all arguments through.
 /// </remarks>
 internal static class BootstrapScripts
 {

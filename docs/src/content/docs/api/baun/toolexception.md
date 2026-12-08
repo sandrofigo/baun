@@ -28,4 +28,4 @@ Gets the tool that failed.
 public ToolResult Result { get; }
 ```
 
-Gets what the tool wrote, with its exit code.
+Gets the exit code and output of the tool.

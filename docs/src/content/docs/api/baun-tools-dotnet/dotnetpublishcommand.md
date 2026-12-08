@@ -1,6 +1,6 @@
 ---
 title: "DotNetPublishCommand"
-description: "A dotnet publish command, which DotNet.Publish creates."
+description: "A dotnet publish command, created by DotNet.Publish."
 editUrl: false
 ---
 
@@ -10,7 +10,7 @@ Namespace: `Baun.Tools.DotNet` · Inherits from [`DotNetMSBuildCommand<DotNetPub
 public sealed class DotNetPublishCommand : DotNetMSBuildCommand<DotNetPublishCommand>
 ```
 
-A `dotnet publish` command, which [`DotNet.Publish`](../../baun-tools-dotnet/dotnet/#publish) creates.
+A `dotnet publish` command, created by [`DotNet.Publish`](../../baun-tools-dotnet/dotnet/#publish).
 
 ## Methods
 
@@ -72,7 +72,7 @@ Parameters:
 public DotNetPublishCommand SelfContained(bool selfContained = true)
 ```
 
-Adds `--self-contained` or `--no-self-contained`, whether to publish the .NET runtime with the app.
+Adds `--self-contained` or `--no-self-contained`: whether to publish the .NET runtime with the app.
 
 Parameters:
 

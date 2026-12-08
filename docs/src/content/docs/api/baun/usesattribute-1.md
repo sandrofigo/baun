@@ -13,7 +13,7 @@ public sealed class UsesAttribute<TModule> : Attribute
 
 Plugs the module `TModule` into a build class or another module, so its steps and parameters become part of the build.
 
-baun adds a property named after the module's class, or [`Property`](#property), that returns the module, so steps can depend on its steps:
+baun adds a property that returns the module, named after the module's class or [`Property`](#property), so steps can depend on the module's steps:
 
 ```csharp
 [Uses<DotNetSteps>]
@@ -46,7 +46,7 @@ public UsesAttribute()
 public string? Prefix { get; init; }
 ```
 
-Gets or sets the prefix of the module's step and parameter names, in place of its [`ModuleAttribute.Prefix`](../../baun/moduleattribute/#prefix). The prefix of the build class wins over that of a module.
+Gets or sets the prefix of the module's step and parameter names, overriding its [`ModuleAttribute.Prefix`](../../baun/moduleattribute/#prefix). If both the build class and a module set a prefix for the same module, the build class's prefix wins.
 
 ### Property
 

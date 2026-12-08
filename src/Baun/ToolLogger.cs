@@ -3,7 +3,7 @@ using Baun.Logging;
 namespace Baun;
 
 /// <summary>
-/// The stream of a tool that a line of its output comes from.
+/// The output stream of a tool that a line came from.
 /// </summary>
 public enum ToolStream
 {
@@ -57,7 +57,7 @@ public class ToolLogger
         line.Stream == ToolStream.StandardError ? LogLevel.Warning : LogLevel.Debug;
 
     /// <summary>
-    /// Writes <paramref name="line"/> to the log, with the level of <see cref="GetLevel"/>.
+    /// Writes <paramref name="line"/> to the log, at the level that <see cref="GetLevel"/> returns.
     /// </summary>
     /// <param name="line">The line the tool wrote.</param>
     protected internal virtual void Write(ToolOutputLine line) => WriteLine(GetLevel(line), line.Text);

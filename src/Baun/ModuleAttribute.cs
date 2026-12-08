@@ -18,7 +18,7 @@ namespace Baun;
 /// }
 /// </code>
 /// Its steps and parameters are named with its prefix, such as <c>baun DotNet.Compile --dotnet.configuration Debug</c>.
-/// baun reports a compiler error for a parameter whose name matches one of the build or of another module.
+/// baun reports a compiler error when a parameter's name matches a parameter of the build or of another module.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class ModuleAttribute : Attribute

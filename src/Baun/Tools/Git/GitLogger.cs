@@ -3,14 +3,14 @@ using Baun.Logging;
 namespace Baun.Tools.Git;
 
 /// <summary>
-/// Writes the output of <c>git</c> to the log, with its errors and warnings as <see cref="LogLevel.Error"/> and
+/// Writes the output of <c>git</c> to the log, and logs git's errors and warnings as <see cref="LogLevel.Error"/> and
 /// <see cref="LogLevel.Warning"/>.
 /// </summary>
 /// <remarks>
-/// git writes progress and hints to its standard error too, so a line there is only an error when it starts with
+/// git also writes progress and hints to its standard error, so a line there is only an error when it starts with
 /// <c>fatal:</c> or <c>error:</c>, and only a warning when it starts with <c>warning:</c>. Other lines are logged as
-/// <see cref="LogLevel.Debug"/>. Override <see cref="GetStandardErrorLevel"/> to change the level of lines on the
-/// standard error, or <see cref="GetLevel"/> for any line, and set it with <see cref="Git.Logger"/> or
+/// <see cref="LogLevel.Debug"/>. To change this, override <see cref="GetStandardErrorLevel"/> for lines on the standard
+/// error, or <see cref="GetLevel"/> for any line. Then use your logger with <see cref="Git.Logger"/> or
 /// <see cref="ToolCommand.Logger"/>.
 /// </remarks>
 public class GitLogger : ToolLogger

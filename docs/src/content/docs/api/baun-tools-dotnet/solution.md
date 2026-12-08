@@ -12,7 +12,7 @@ public sealed class Solution : IEquatable<Solution>
 
 A .NET solution file in the `.sln` or `.slnx` format, with its projects.
 
-Read a solution with [`Read`](#read), as in `Solution.Read(RootDirectory / "App.slnx")`. A solution converts to a `string` with its path implicitly, so it can be passed to a process, as in `dotnet test {solution}`.
+Read a solution with [`Read`](#read), as in `Solution.Read(RootDirectory / "App.slnx")`. A solution converts implicitly to a `string` of its path, so it can be passed to a process, as in `dotnet test {solution}`.
 
 ## Properties
 
@@ -68,7 +68,7 @@ Returns the projects of the solution, sorted by path. Projects in solution folde
 public IReadOnlyList<Project> GlobProjects(params string[] patterns)
 ```
 
-Returns the projects whose name matches any of `patterns`, ignoring case, sorted by path, such as `*.Tests`.
+Returns the projects whose names match any of `patterns`, such as `*.Tests`, sorted by path. Matching ignores case.
 
 `*` matches any characters and `?` matches one character. A pattern that starts with `!` excludes the projects it matches, as in `GlobProjects("*", "!*.Tests")`.
 
@@ -123,7 +123,7 @@ Returns whether `left` and `right` have the same path.
 public static implicit operator string(Solution solution)
 ```
 
-Converts `solution` to the `string` of its path.
+Converts `solution` to its path as a `string`.
 
 ### operator !=(Solution?, Solution?)
 

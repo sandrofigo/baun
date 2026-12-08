@@ -158,7 +158,7 @@ internal static class ParameterResolver
     /// The module parameters that get the value of another parameter when no source has a value for them.
     /// </param>
     /// <exception cref="BuildConfigurationException">
-    /// A value is invalid, the parameters file is, or a required parameter has no value.
+    /// A value or the parameters file is invalid, or a required parameter has no value.
     /// </exception>
     public static void Apply(
         IReadOnlyList<BaunParameter> parameters,
@@ -187,9 +187,9 @@ internal static class ParameterResolver
     }
 
     /// <summary>
-    /// Passes the values of linked parameters to the module parameters that have no value of their own. A link runs once
-    /// no other link can still change its source, so a value passes along a chain such as build, NuGet, DotNet. Links
-    /// come in the order of their owners, so the build's link to a parameter wins over a module's.
+    /// Passes the values of linked parameters to the module parameters that have no value of their own. A link is only
+    /// applied once no other link can still change its source, so a value passes along a chain such as build, NuGet,
+    /// DotNet. Links are applied in the order of their owners, so the build's link to a parameter wins over a module's.
     /// </summary>
     private static void ApplyLinks(IReadOnlyList<ParameterLink> links, Dictionary<BaunParameter, object?> values)
     {
