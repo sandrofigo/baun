@@ -35,6 +35,7 @@ public sealed class CliAppTests : IDisposable
         var process = Assert.Single(startedProcesses);
         Assert.Equal("dotnet", process.FileName);
         Assert.Equal(["run", "--file", root / "Build.cs", "--", "Compile", "Test"], process.ArgumentList);
+        Assert.Matches(@"^\d+\.\d+\.\d+\S*$", process.Environment[BaunVersion.ToolVariable]);
     }
 
     [Fact]

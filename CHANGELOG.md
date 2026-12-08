@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `baun --version` in a build shows the version of the tool before the version of baun the build uses.
+
 ## [0.14.0] - 2026-12-08
 
 ### Added

@@ -8,6 +8,11 @@ namespace Baun;
 internal static class BaunVersion
 {
     /// <summary>
+    /// The environment variable through which the baun tool passes its version to the build it runs.
+    /// </summary>
+    public const string ToolVariable = "BAUN_TOOL_VERSION";
+
+    /// <summary>
     /// Gets the informational version of <paramref name="assembly"/> without build metadata.
     /// </summary>
     public static string Get(Assembly assembly)

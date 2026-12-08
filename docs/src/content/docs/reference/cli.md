@@ -106,7 +106,7 @@ Every build has these built-in options, next to its own [parameters](../../guide
 | Option | Description |
 | --- | --- |
 | `--help`, `-h` | Lists the steps and parameters of the build, see [Help and Version](#help-and-version) |
-| `--version`, `-v` | Shows the version of baun the build uses |
+| `--version`, `-v` | Shows the version of the tool when run with `baun`, then the version of baun the build uses |
 | `--plan` | Opens the steps that would run in the browser without running them, see [Viewing the Plan](#viewing-the-plan) |
 | `--step <name>` | Runs a step, also one whose name is a command of the tool, see [Steps Named Like Commands](#steps-named-like-commands) |
 | `--skip [<step>]` | Skips a step that would run, and can be repeated. Without a step, skips all steps but the named ones, see [Skipping Steps](../../guides/control-flow/#skipping-steps) |
@@ -140,4 +140,4 @@ The plan opens in the browser as a graph of all steps. The steps that run are nu
 
 ## Help and Version
 
-Run `baun --help` to list the steps and parameters of the build, with the entry step marked and those of each [module](../../guides/modules/) under its prefix, and `baun --version` to show the version of baun the build uses. These options also work with the bootstrap scripts, such as `./build.sh --help`. In a folder without a build, they show the help and version of the tool.
+Run `baun --help` to list the steps and parameters of the build, with the entry step marked and those of each [module](../../guides/modules/) under its prefix, and `baun --version` to show the version of the tool and of baun the build uses. These options also work with the bootstrap scripts, such as `./build.sh --help`. In a folder without a build, they show the help and version of the tool.

@@ -102,6 +102,7 @@ internal static class CliApp
     {
         var startInfo = new ProcessStartInfo("dotnet");
 
+        startInfo.Environment[BaunVersion.ToolVariable] = BaunVersion.Get(typeof(CliApp).Assembly);
         startInfo.ArgumentList.Add("run");
 
         if (build.ProjectFile is not null)

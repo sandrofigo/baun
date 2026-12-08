@@ -81,13 +81,13 @@ internal sealed class BuildRunner(
     /// <returns>The process exit code: 0 on success, 1 on failure.</returns>
     public async Task<int> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
     {
+        ParameterSources sources = parameterSources ?? ParameterSources.Default();
+
         if (HasOption(arguments, "version", "-v"))
         {
-            console.WriteLine(BaunVersion.Get(typeof(BuildRunner).Assembly));
+            WriteVersion(sources);
             return 0;
         }
-
-        ParameterSources sources = parameterSources ?? ParameterSources.Default();
 
         // The modules are created first, so they can configure the build too.
         Exception? moduleError = null;
@@ -732,6 +732,26 @@ internal sealed class BuildRunner(
     /// The option that skips a step of the plan. Without a value, it skips every step except the named ones.
     /// </summary>
     private const string SkipOption = "skip";
+
+    /// <summary>
+    /// Writes the version of baun the build uses, after the version of the tool when run by the baun tool.
+    /// </summary>
+    private void WriteVersion(ParameterSources sources)
+    {
+        string buildVersion = BaunVersion.Get(typeof(BuildRunner).Assembly);
+
+        if (!sources.Environment.TryGetValue(BaunVersion.ToolVariable, out string? toolVersion) || string.IsNullOrWhiteSpace(toolVersion))
+        {
+            console.WriteLine(buildVersion);
+            return;
+        }
+
+        console.Write(new Grid()
+            .AddColumn()
+            .AddColumn()
+            .AddRow("Tool", Markup.Escape(toolVersion.Trim()))
+            .AddRow("Build", Markup.Escape(buildVersion)));
+    }
 
     private bool HasOption(IReadOnlyList<string> arguments, string name, string shortName) =>
         arguments.Any(argument => IsOption(argument, name) || string.Equals(argument, shortName, StringComparison.Ordinal));

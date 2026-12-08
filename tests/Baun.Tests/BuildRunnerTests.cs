@@ -368,6 +368,18 @@ public class BuildRunnerTests
     }
 
     [Fact]
+    public async Task Shows_the_tool_version_next_to_the_build_version_when_run_by_the_tool()
+    {
+        var console = new TestConsole().Width(250);
+        var sources = new ParameterSources(new Dictionary<string, string> { [BaunVersion.ToolVariable] = "9.8.7" }, null);
+
+        var exitCode = await new BuildRunner(new SampleBuild(), console, sources, CIProviderType.None).RunAsync(["--version"]);
+
+        Assert.Equal(0, exitCode);
+        Assert.Matches(@"^Tool\s+9\.8\.7\s*\nBuild\s+\d+\.\d+\.\d+\S*\s*$", console.Output.Trim().ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
     public async Task Fails_when_no_step_is_named_and_there_is_no_entry_step()
     {
         var build = new NoEntryBuild();
