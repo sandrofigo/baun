@@ -3,7 +3,7 @@ title: dotnet
 description: Run the .NET CLI from steps with typed commands.
 ---
 
-`DotNet` runs the .NET CLI with typed commands: Build, Test, Pack, Publish, Restore, Clean, Run and NuGetPush. Each takes the project or solution, which is optional except for the package to push, and has methods for its options:
+`DotNet` runs the .NET CLI with typed commands: Build, Test, Pack, Publish, Restore, Clean, Run and NuGetPush. They take an optional project or solution, Run only a project (see [Running an App](#running-an-app)) and NuGetPush the package to push, and have methods for their options:
 
 ```csharp
 DotNet.Pack(Solution)
@@ -76,9 +76,24 @@ The tests then run against the same assemblies that are packed. With `NoBuild`, 
 
 Like with `Tool.Command`, each method returns a new command. The general methods, such as `Arguments`, `Secret` and `AllowFailure`, work on typed commands too, for options without a method of their own (see [Running Tools](../../guides/tools/)).
 
+## Running an App
+
+`DotNet.Run` runs a project with `dotnet run`, such as a tool in your repository that generates files. It takes the project file or its directory, passed as `--project`, since `dotnet run` treats other arguments as the app's own. Pass those with `ApplicationArguments`:
+
+```csharp
+Step GenerateDocs => _ => _
+    .Executes(() => DotNet.Run(RootDirectory / "tools" / "DocsGenerator")
+        .Configuration(Configuration)
+        .Environment("DOCS_THEME", "dark")
+        .ApplicationArguments("--output", RootDirectory / "docs")
+        .Run());
+```
+
+`ApplicationArguments` adds `--` and the arguments after it, so call it last: everything added after it goes to the app, not to `dotnet run`. To run a file-based app, such as `scripts/release.cs`, use `DotNet.Run().File("scripts/release.cs")`.
+
 ## Other Commands
 
-For other commands, `DotNet.Command` returns a plain command, like `Tool.Command`:
+For commands without a typed counterpart, `DotNet.Command` returns a plain command, like `Tool.Command`, that takes any arguments:
 
 ```csharp
 DotNet.Command("format", "--verify-no-changes").Run();
